@@ -263,7 +263,7 @@ QUOTE_CAT['Scen'] = { sub: {
   'Plattformsmoduler': (scenes.modules||[]).filter(p=>p.price).map(p=>({id:p.artno||p.slug,artno:p.artno||'',name:p.name,price:p.price})),
 }};
 QUOTE_CAT['Scentillbehör'] = { products: (scenes.tillbehor||scenes.accessories||[]).filter(p=>p.price).map(p=>({id:p.artno||p.slug||'scen-acc',artno:p.artno||'',name:p.name,price:p.price})) };
-QUOTE_CAT['Pipe & Drape'] = { products: (scenes.pipeDrape||[]).filter(p=>p.price).map(p=>({id:p.artno||p.slug,artno:p.artno||'',name:p.name,price:p.price})) };
+QUOTE_CAT['Pipe & Drape'] = { products: (scenes.pipeDrape||[]).filter(p=>aktiv(p)&&p.price).map(p=>({id:p.artno||p.slug,artno:p.artno||'',name:p.name,price:p.price})) };
 
 // Ljud (paket + mixers)
 QUOTE_CAT['Ljud'] = { sub: {

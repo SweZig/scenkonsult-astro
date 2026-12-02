@@ -6,9 +6,9 @@ import SectionHeader from '../../../../components/SectionHeader.astro';
 import ProductCard from '../../../../components/ProductCard.astro';
 import scenData from '../../../../data/scenes.json';
 
-const products = (scenData as any).pipeDrape as any[];
+const products = ((scenData as any).pipeDrape as any[]).filter((p) => p.active !== false);
 
-const metaTitle = 'Hyra Pipe & Drape Stockholm — Draperivägg & Scenmolton | Från 250 kr/dygn';
+const metaTitle = 'Hyra Pipe & Drape Stockholm — Draperivägg & Scenmolton | Från 350 kr/dygn';
 const metaDescription = 'Hyr Pipe & Drape-system i Stockholm — flexibla draperiväggar upp till 4,2 m höga och 3,0 m breda. Wentex-system med svart scenmolton, startsystem, påbyggnad och komplett vagn. Levereras i Storstockholm. Sedan 1986.';
 const intro = 'Pipe & Drape är ett flexibelt stolp- och draperisystem som bygger snygga, fristående väggar var som helst — utan håltagning eller fast montage. Perfekt för att skapa fonder bakom scenen, dela av lokaler, dölja teknik och lager, rama in mässmontrar eller bygga en elegant bakgrund till bröllop och fest. Alla våra system kan byggas upp till 4,2 meter höga och 3,0 meter breda per sektion, och kombineras i bredd så långt du behöver. Vi levererar till hela Storstockholm.';
 
@@ -23,11 +23,11 @@ const faq = [
   },
   {
     q: 'Hur många moltontyg ingår i den kompletta vagnen?',
-    a: 'Vagnen rymmer upp till 10 sektioner stolpar och bärstänger, men 9 moltontyg — eftersom angränsande sektioner delar stolpe behövs ett tyg mindre än antalet sektioner för att täcka en sammanhängande vägg. Behöver du fler eller andra storlekar kompletterar du enkelt med lösa scenmolton.'
+    a: 'Vagnen rymmer upp till 10 sektioner stolpar och bärstänger, men 9 moltontyg — eftersom angränsande sektioner delar stolpe behövs ett tyg mindre än antalet sektioner för att täcka en sammanhängande vägg. Behöver du fler kompletterar du enkelt med lösa scenmolton.'
   },
   {
     q: 'Vad kostar det att hyra Pipe & Drape i Stockholm?',
-    a: 'Ett startsystem kostar 550 kr/dygn och varje påbyggnadssystem 375 kr/dygn. Scenmolton från 250 kr/dygn. För större ytor finns en komplett vagn med upp till 10 sektioner för 5 995 kr/dygn. Priser exkl. moms. Transport och montering tillkommer och offereras separat. Den kompletta vagnen kräver lätt lastbil för transport på grund av höjden.'
+    a: 'Ett startsystem kostar 550 kr/dygn och varje påbyggnadssystem 375 kr/dygn. Scenmolton 3000×4000 mm kostar 350 kr/dygn. För större ytor finns en komplett vagn med upp till 10 sektioner för 5 995 kr/dygn. Priser exkl. moms. Transport och montering tillkommer och offereras separat. Den kompletta vagnen kräver lätt lastbil för transport på grund av höjden.'
   },
   {
     q: 'Vad används Pipe & Drape till?',
@@ -140,7 +140,7 @@ const _lowInkl = Math.round(_low * 1.25);
         <SectionHeader
           eyebrow="Produkter"
           h2="Pipe & Drape — system & scenmolton"
-          leadHtml="Börja med ett <strong>startsystem</strong> och bygg vidare i bredd med <strong>påbyggnadssystem</strong> — sektion för sektion. Komplettera med svart <strong>scenmolton</strong> (300 g/m²) i två storlekar. Behöver du täcka en stor yta är den <strong>kompletta vagnen</strong> med upp till 10 sektioner det smidigaste valet. <strong>Priserna är exkl. transport och montering, som tillkommer separat.</strong>"
+          leadHtml="Börja med ett <strong>startsystem</strong> och bygg vidare i bredd med <strong>påbyggnadssystem</strong> — sektion för sektion. Komplettera med svart <strong>scenmolton</strong> (300 g/m², 3000×4000 mm). Behöver du täcka en stor yta är den <strong>kompletta vagnen</strong> med upp till 10 sektioner det smidigaste valet. <strong>Priserna är exkl. transport och montering, som tillkommer separat.</strong>"
         />
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map(p => (

@@ -67,7 +67,7 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
     {
       namn: 'Bild', href: '/vara-tjanster/hyra-bild/', lankar: [
         { namn: 'Projektor & skärm', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/' },
-        { namn: 'LED-vägg', href: '/vara-tjanster/hyra-bild-led-vagg/', nytt: true },
+        { namn: 'LED-vägg', href: '/vara-tjanster/hyra-bild-led-vagg/' },
       ],
     },
   ],
