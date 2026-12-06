@@ -44,8 +44,8 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   [
     {
       namn: 'Ljus', href: '/vara-tjanster/hyra-ljus/', lankar: [
-        { namn: 'Färdiga paket', href: '/vara-tjanster/hyra-ljus/fardiga-paket/' },
         { namn: 'Ljuseffekter', href: '/vara-tjanster/hyra-ljus/ljuseffekter/' },
+        { namn: 'Färdiga paket', href: '/vara-tjanster/hyra-ljus/fardiga-paket/' },
         { namn: 'Rök & pyro', href: '/vara-tjanster/hyra-ljus/rok-pyro/' },
         { namn: 'Stativ & tross', href: '/vara-tjanster/hyra-ljus/stativ-tross/' },
       ],
