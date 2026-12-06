@@ -3,8 +3,8 @@ DOC2 = dict(
     slug="Produkter_Data",
     title="Produkter & Data",
     subtitle="JSON-arkitektur, artikelnummerprinciper, kategoriordning, konsolideringar, fraktflaggor",
-    version="v19.1",
-    date="2026-11-23",
+    version="v19.2",
+    date="2026-12-06",
     blocks=[
         ("h1", "1. JSON-first — ofravikligt"),
         ("note", "**Hårdkoda ALDRIG produkter i .astro-filer.** Allt produktinnehåll bor i "
@@ -27,7 +27,10 @@ DOC2 = dict(
             ["scenes.json", "Scen-paket + tillbehör (tillbehor[])"],
             ["ljud.json", "Ljud: portable / event / music / live / mixers"],
             ["ljus.json", "Ljus: paket (paketLayout + gruppen scenpaket, §6), effekter, rök/pyro, stativ/tross, dmx.tillbehor (bord i prisordning → splitter/förstärkare → kablar). Styrenheter har `styrenhet: true` (§6.2)"],
-            ["bild.json", "Bild: `products[]` (projektor, skärm, LED-trailer, LED-vägg på tross), `tillbehor[]` (med `group`: signal, stativ, karaoke …), `dukar[]` — **toppnivå-arrayer**, inte nästlade serier som i ljud.json (§12.4) — plus intro och categories[]"],
+            ["bild.json", "Bild: `products[]` (projektor, skärm, LED-trailer, LED-vägg på tross), `tillbehor[]` (med `group`: signal, stativ, karaoke, streaming-kamera, streaming-ljud, streaming-natverk …), `dukar[]` — **toppnivå-arrayer**, inte nästlade serier som i ljud.json (§12.4) — plus intro och categories[] (sex underkategorier sedan 2026-12-06, §9)"],
+            ["konferensPaket.ts", "**NY 2026-11-23.** Konferenspaketen (Liten, Medelstor, Stor) — en källa för /vara-tjanster/konferens-av/ och /for/konferens/. Bara artikelnummer och etiketter; namn och pris slås upp av `utils/paket.ts`"],
+            ["streamingPaket.ts", "**NY 2026-12-06.** Streamingpaketen (Hybridmöte, Streaming 2 kameror, Streaming Pro 3 kameror) och `STREAMING_TILLVAL` (tekniker, kameratekniker, dator, 5G-router). Samma form som konferenspaketen"],
+            ["bildTillbehor.ts", "**NY 2026-12-06.** Tillbehörsgrupperna på bildsidorna (kablar, signal, stativ, el 230 V, 3-fas, nätverk) och listan per sida (`TILLBEHOR_PROJEKTOR`, `_TV`, `_LED_VAGG`, `_LED_TRAILER`, `_STREAMING`). En ny artikel läggs i rätt grupp här, så syns den på alla sidor som använder gruppen"],
             ["led-paneler.json", "LED-vägg-paneler"],
             ["dj.json", "DJ-paket + djProfiles"],
             ["dj-konkurrentdata.json", "Jämförelsedata DJ-guide"],
@@ -61,6 +64,7 @@ DOC2 = dict(
             ["public/Scenkonsult_Produktkatalog.xlsx", "generate-excel.mjs"],
             ["src/data/montering-catalog.json", "generate-quote-catalog.py (NY 2026-09-28, §5.1)"],
             ["public/llms.txt", "scripts/generate-llms.mjs (NY 2026-10-02 — Dok 3 §7)"],
+            ["src/data/engangs-artiklar.json", "generate-quote-catalog.py (NY 2026-12-06, §5.2) — artno och slug för alla artiklar med `engangspris: true`"],
         ]),
         ("note", "**Utgångna produkter i katalogerna (2026-10-17).** `quote-catalog.json` är "
                  "admins produktväljare i offerter och källan till Excel-katalogen; den utesluter nu "
@@ -98,11 +102,15 @@ DOC2 = dict(
               "(filtrering: `!p.categories || p.categories.includes(\"ljus\")`)."),
 
         ("h2", "4.2 Live ↔ Music-konsolidering"),
-        ("p", "Live-kategorin delar paket med Music via MUS-artnos, men behåller egna unika "
-              "LIV-artiklar. `ljud.json live.products` innehåller LIV-0001 (Small 499), LIV-0002 "
-              "(Medium 1199), LIV-0004 (Medium+ 1399), LIV-0003 (Large 1999), LIV-0005 (Large+ 2299) "
-              "och MUS-0008 (Live, XL 4999). Live-sidan itererar: "
-              "`[...live.products, ...music.products.filter(p => p.categories?.includes(\"live\"))]`."),
+        ("p", "**Omgjord 2026-11-26.** Live-serien har två delar: Small, Medium och Medium+ "
+              "(LIV-0001/0002/0004) och en line array från dB Technologies (DVA MINI G2-toppar, DVA S1518N-sub): "
+              "LIV-0010 Large, LIV-0011 Large+, LIV-0012 XL och LIV-0013 XXL. Gästspann: Large 450–900, "
+              "Large+ 750–1 500, XL 1 200–2 400, XXL 2 400–4 500 — sajtens tak är 4 500 personer. "
+              "Priserna står i `ljud.json`. Till XXL tillkommer lyfttorn eller rigg (SK-LJD-STV-0001)."),
+        ("p", "**Utgått (`active: false`):** LIV-0003, LIV-0005, MUS-0008 (gamla Live XL) och RCF-serien "
+              "MUS-0009/0010/0011 (Line Array Small/Medium/Large). Live-sidan filtrerar bort utgångna. "
+              "Frakt: bara LED-vägg och Live XXL tvingar lastbil. Manualer: `SK-LJD-LIV-0010` (Large, Large+, "
+              "XL) och `SK-LJD-LIV-0013` (XXL)."),
 
         ("h2", "4.3 scenes.json"),
         ("p", "`products[]` (scenpaket), `tillbehor[]` (18 poster 2026-10-02), `pipeDrape[]` och "
@@ -114,6 +122,7 @@ DOC2 = dict(
             "**Benhöjder (ändrat 2026-10-17):** varje plattform har fältet `heights` — 1×1 `[40]`, 1×2 `[20, 40, 60]`. (v18.2 angav 20 cm för 1×1 efter en felaktig uppgift — rättat samma dag i datan, inga sidor behövde ändras.) Konfiguratorn, paketkorten, ytjämförelsen, scensidan, admins scenkonfigurator, Sven och llms.txt läser fältet via `src/utils/scenHojder.ts` (`HOJDER`, `hojdText`, `saknasText`); en höjd som ytan saknar inaktiveras och ett ogiltigt val faller till 40 cm. Vid 20 cm låses trappor till 0 — trappor finns för 40 och 60 cm. `produktregister.test` kontrollerar att varje plattform har höjder och att paketens höjder finns hos någon plattform.",
             "**Underlag:** monteringen förutsätter plant underlag (tumregel ca 5 cm höjdskillnad). Justerbara ben om kunden meddelar vid bokning — står på scensidan (#underlag), i FAQ, i varukorgen och i Svens fakta.",
             "**Nya tillbehör sedan v16:** Filtmatta svart ACC-0015 (149 kr/m²) och Rullstolsramp i aluminium ACC-0016.",
+            "**Pipe & Drape (2026-12-02):** Scenmolton 3000×3000 SK-SCN-PD-0004 är utgången. Sidan filtrerar bort utgångna, och från-priset, FAQ:n och ingressen räknas ur det som är kvar. `QUOTE_CAT['Pipe & Drape']` i `generate-products.mjs` filtrerar på `aktiv()`.",
         ]),
 
         ("h2", "4.4 Tjänster (tjanster.json.services)"),
@@ -240,6 +249,13 @@ DOC2 = dict(
         ("note", "**Rabattstegen är intern prispolicy och publiceras aldrig.** Kundvända vyer visar "
                  "dygnspriset och vad kunden sparar i kronor — aldrig satserna. Testet "
                  "`inga-satser-kundvant` vaktar det. Kunden ser bara `hyresdagar.kundtext`."),
+        ("p", "**Engångspris via flagga (2026-12-06).** Artiklar som inte hyrs per dygn har "
+              "`\"engangspris\": true` i datafilen: förbrukning (rökvätska, granulat, konfettirör, "
+              "fire machine oil, ackrylatbensin), DJ-spelningar och DJ-paket. `generate-quote-catalog.py` "
+              "skriver listan till `src/data/engangs-artiklar.json`; `day-pricing.js`, `_day-display.js` "
+              "och ordersidan läser den. Prefixet `SK-DJ-` styr inte längre — DJ-controllers, DJ-bord och "
+              "hörlurar dygnsprissätts som annan utrustning. En ny förbrukningsartikel får flaggan i datan, "
+              "aldrig en ny regel i koden."),
 
         ("h1", "6. Ljuspaket — omstrukturerade 2026-09-20"),
         ("table", [
@@ -319,10 +335,14 @@ DOC2 = dict(
               "renderad HTML + schema.org FAQPage."),
 
         ("h1", "9. Bild-kategorin"),
-        ("p", "Bild har egen hub `/vara-tjanster/hyra-bild/index.astro` likt ljud/ljus. Sub-sidorna "
-              "ligger på top-level (`hyra-bild-projektorer-skarmar`, `hyra-bild-led-vagg`) av historiska "
-              "skäl — hubben länkar till dem. `bild.json` har `intro` + `categories[]` "
-              "(4 sub-kategorier)."),
+        ("p", "**Bild är en egen toppkategori sedan 2026-12-06** — egen kolumn i Tjänster-menyn och "
+              "hubben `/vara-tjanster/hyra-bild/`. `bild.json → categories[]` har sex underkategorier: "
+              "Projektorer & dukar, TV-skärmar 65″–85″, LED-väggar, LED-trailers, Konferensteknik och "
+              "Streaming & hybridmöten. Undersidorna ligger på toppnivå av historiska skäl: "
+              "`hyra-bild-projektorer-skarmar` (projektorer, dukar och tillbehör — URL:en oförändrad; "
+              "ankarna `#skarm` och `#led-trailer` pekar vidare), `hyra-bild-tv-skarmar`, "
+              "`hyra-bild-led-vagg`, `hyra-bild-led-trailer`, `konferens-av` och "
+              "`streaming-och-hybridmoten` (Dok 3 §2.1)."),
         ("note", "**Hub-omfokusering (2026-07-25):** hubbens meta ändrad till bred intent (\"Hyra Bild & "
                  "AV-teknik Stockholm\") så den inte kannibaliserar projektorer-skarmar-sidans long-tail "
                  "(\"Hyra Projektor & Storbildsskärm\"). Frontpage-kortet pekar på hubben (Dok 3)."),
@@ -332,6 +352,10 @@ DOC2 = dict(
             "**LED-trailrar (2026-11-23):** SK-BLD-0017 Mobil LED-skärm 11 m² (23 999 kr) och SK-BLD-0018 21 m² (39 999 kr) ersätter 0011 (15 m²) och 0012 (28 m²), som är `active: false`. 7 m² (BLD-0006) har ny bild. Texterna på bildhubben, festival- och företagsfestsidan säger 11/21 m²; topplistan pekades om med `2026-11-23_bild_led_trailer_byte.sql`.",
             "**Bildtillbehör (2026-11-23):** ACC-0030 Bärbar dator HP EliteBook 830 (500 kr, grupp `signal`) är datorn som hyrs till presentationer. ACC-0029 Bärbar dator ligger kvar **enbart för karaokebyggaren** (grupp `karaoke`) och visas inte på bild- eller tillbehörssidan. ACC-0031 Scenmonitor 27\" (580 kr). ACC-0032 HDMI-splitter 1×8 (850 kr) bredvid 1×4 och Pro 1×4 under Signal & distribution.",
             "**Beskrivningar utan märke och modellbeteckning** där märket inte tillför något (PureTools-namnet borttaget ur splittrarna). Bildsidans listor filtrerar bort utgångna artiklar.",
+            "**Streaming & hybridmöten (2026-12-06):** SK-BLD-STR-0001–0016 i `tillbehor[]` med grupperna `streaming-kamera` (PTZ-kameror 20x USB och SDI, 30x 4K60, kontroller, bildmixer med SDI, teleprompter med stativ), `streaming-ljud` (ljudmixer, myggsystem, publikmikrofon, konferenshögtalare) och `streaming-natverk` (Cat6-kablar, PoE-switch, 5G-router som reservlina STR-0016). 5G-routern har SIM med 50 GB; vid avbrott kopplar teknikern på plats om. Tjänsten Kameratekniker SK-BLD-TJN-0005 (600 kr/tim). Konferenstekniker är befintliga SK-TJN-0002.",
+            "**Bildmixer (2026-11-23, prisändrad 2026-12-06):** SK-BLD-ACC-0033 ATEM Mini Pro, 750 kr/dygn, grupp `signal` — visas på projektor-, konferens- och streamingsidan.",
+            "**RØDE Interview PRO** kräver RØDE-mottagare eller -mixer och listas därför inte som allmän trådlös mikrofon (konferensteknik); den hör till streamingpaketen som publikmikrofon (STR-0008).",
+            "**Kamerastativet ingår** med telepromptern (STR-0010) — ingen egen artikel. STR-0001 använder samma produktbild som SDI-modellen.",
         ]),
 
         ("h1", "10. Karaokebyggaren (NY 2026-10-05)"),
@@ -369,8 +393,8 @@ DOC2 = dict(
             "rabatteras inte om raden (Tillägg).",
             "**Kundens egna saker** (egen skärm, egen dator) visas i sammanfattningen med `ownLabel`, t.ex. "
             "\"Karaokeappen körs på er egen dator eller telefon\". De läggs inte i varukorgen.",
-            "**Karaokevärd SK-TJN-0004** (900 kr/tim, `tjanster.json → services`, `type: service`, resa "
-            "tillkommer). Valen 2/3/4 timmar sätter `qty` = timmar. Byggaren summerar värden separat "
+            "**Karaokevärd SK-TJN-0004** (600 kr/tim sedan 2026-12-06, `tjanster.json → services`, `type: service`, resa "
+            "tillkommer; byggarens notis, FAQ:n och varukorgens infopopup läser priset ur datan via `{pris}`/`{vardpris}`). Valen 2/3/4 timmar sätter `qty` = timmar. Byggaren summerar värden separat "
             "från dygnshyran, och raden dygnsprissätts aldrig (SK-TJN-prefixet).",
             "Builder-alternativen anger artikeln i fältet **`art`**, inte `artno` — annars läser "
             "katalog- och monteringsgeneratorerna dem som egna produkter och skapar falska alias "
@@ -494,7 +518,12 @@ DOC2 = dict(
               "`hub.studentflak` — de visas först när det finns rader i /admin/referenscase/ för "
               "kategorin. Migration: `supabase/migrations/2026-10-18_startsida_kurering.sql`. "
               "**Kategorin `installation`** (2026-11-13) ger installationssidans referensrad: German Beer Hall "
-              "Gallerian och Uppsala samt Ulvsunda idrottscentrum (`2026-11-13_installation.sql`)."),
+              "Gallerian och Uppsala samt Ulvsunda idrottscentrum (`2026-11-13_installation.sql`). "
+              "**Kategorin `streaming`** (2026-12-06, `2026-12-06_streaming_kategori.sql`) finns utan "
+              "grupper och rader: streamingsidans topplista och referensrad renderar ingenting förrän de "
+              "första uppdragen är levererade. `popular.json` har motsvarande tom fallback. "
+              "**Konferenshubbens referensrad** börjar med Content Creation Conference på Hilton "
+              "(`case-hilton-content-creation-conference`, `2026-11-23_hilton_content_creation.sql`)."),
         ("note", "**Topplistans artiklar måste ha en produktsida** (`src/lib/produkt-sidor.mjs`) — testet "
                  "kräver att varje rad kan länka till sitt kort. Mikrofoner utan egen sida föll därför "
                  "ur konferensgruppen 2026-10-18."),
@@ -514,6 +543,13 @@ DOC2 = dict(
         ("h1", "14. Ändringshistorik"),
         ("table", [
             ["Version", "Datum", "Ändring"],
+            ["v19.2", "2026-12-06",
+             "§2 konferensPaket.ts, streamingPaket.ts, bildTillbehor.ts; bild.json-grupper för streaming. §2.1 "
+             "engangs-artiklar.json. §4.2 omskriven: Live line array LIV-0010–0013 (XXL 14 999 kr), RCF-serien och "
+             "gamla Large/XL utgångna, gästspann, lyfttorn till XXL. §4.3 SCN-PD-0004 utgången. §5.2 engångspris via "
+             "flaggan `engangspris` i stället för SK-DJ-prefixet. §9 Bild som toppkategori med sex underkategorier, "
+             "streamingartiklarna STR-0001–0016, Kameratekniker TJN-0005, ATEM 750 kr, RØDE Interview PRO. §10 Karaokevärd 600 kr/tim, priset läses ur datan. §12.6 "
+             "kategorin streaming (tom), Hilton först i konferensraden."],
             ["v19.1", "2026-11-23",
              "§2 installation.json, styrenhet-flaggan, bild.json-grupper. §5 leveranspriserna justerade 2026-11-23, "
              "extern_lev heter Transport, LED-trailrarna 0017/0018, beslutet att SK-BLD-0013 kontrolleras för hand vid "

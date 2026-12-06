@@ -3,8 +3,8 @@ DOC5 = dict(
     slug="Order_Admin_Infra",
     title="Order, Admin & Infra",
     subtitle="Varukorg, admin-panel, fakturering, innehålls-admin, Supabase, GitHub API, git & deploy",
-    version="v19.1",
-    date="2026-11-23",
+    version="v19.2",
+    date="2026-12-06",
     blocks=[
         ("h1", "1. Infrastruktur — snabbreferens"),
         ("table", [
@@ -62,7 +62,7 @@ DOC5 = dict(
             "Konfigurator-paneler (scen/led/frakt/montering) lyfts till `document.body` vid showApp (`_liftConfigPanelsToBody`) — fixed-modal med backdrop (z 8800/8900). Target-context `_configTarget=quote|productsTab`.",
             "`askDirtyChoice` 3-vals-dialog ersätter tysta förkasta-promptar — kritiskt innan utgående mail.",
             "Oläst-räknare sammanslagen (📬 Oläst (N)). 🕒 Aktivitet-drawer joinar messages + audit_log + carts. ✓ Markera som läst i panel-header.",
-            "Topbar: 🕒 Aktivitet · ↻ Uppdatera (shift = hård reload) · Ny offert · Sajten · Sven · Katalog · Produkter · Innehåll ▾ · Logga ut.",
+            "Topbar (ordning sedan 2026-12-06, samma i mobilmenyn): ↻ Uppdatera (shift = hård reload) · 🕒 Aktivitet · Ny offert · Sajten · Sven · Katalog · Produkter · Innehåll ▾ · Logga ut.",
         ]),
 
         ("p", "**Montering i offerten:** monteringsrutan har knappen \"Beräkna från offertens "
@@ -290,6 +290,11 @@ DOC5 = dict(
               "`git -c push.negotiate=true push origin HEAD:main`. Ingen PAT och ingen fil på datorn "
               "behövs. Kopplingen ger ett eget svar om repot inte är åtkomligt — pröva den innan någon "
               "annan väg."),
+        ("p", "**Förhandsvisning före main (2026-11-22):** pusha till en gren `preview/…` och öppna en PR — "
+              "Netlify bygger en deploy preview, och `main` rörs inte förrän användaren godkänt. "
+              "**Push till `main` kräver ett uttryckligt ja från användaren** i samtalet; en molnsession "
+              "som pushar utan det stoppas. Bild-strukturen (PR #11) och streamingtopplistan (PR #12) gick "
+              "den vägen 2026-12-06."),
         ("note", "**Bundle-vägen via datorns VM är stängd (2026-11-23).** VM:en svarar \"Cowork blocked this "
                  "request: only git clone, git fetch and plain downloads from GitHub work here, not git "
                  "push\" (403). Receptet nedan gäller bara push från **datorns egen terminal**."),
@@ -353,6 +358,7 @@ DOC5 = dict(
         ("h1", "7. Manualer & dokumentation"),
         ("ul", [
             "**Manual-generator:** `manual_generator.py` i **repot** är originalet. Kopian som ligger som projektdokument är en äldre gren med platshållarnummer — använd den inte. Arbeta i en färsk klon och kontrollera lediga artikelnummer i `src/data/ljus.json`, inte i anteckningar. Manualer i Supabase Storage: `manualer/[ARTNO].pdf`.",
+            "**Manualer sedan v19.1:** SK-LJD-LIV-0010 (Live Large, Large+ och XL) och SK-LJD-LIV-0013 (XXL, med lyfttornet). Hjälprutans telefontid läses ur `site.json` i stället för inskrivna klockslag.",
             "**Manualer sedan v19.0:** SK-LJS-EFF-0025 (översatt från tillverkarens engelska), SK-LJS-DMX-0019 (svensk snabbguide, 6 sidor) och de reserverade EFF-0023 (6-i-1 Moving Head, med lasersäkerhet) och EFF-0024 (LED Bar 9×RGBW).",
             "Manualer namnges efter **paketets** artikelnummer, inte armaturens — se Dok 2 §7.",
             "**Spec-docx genereras av `spec_builder.py` + `spec_doc1–6.py`** (python-docx). Ramverk och innehåll ligger i samma uppsättning filer så att en enskild paragraf kan ändras och alla sex dokument byggas om med ett kommando.",
@@ -367,6 +373,9 @@ DOC5 = dict(
         ("h1", "8. Ändringshistorik"),
         ("table", [
             ["Version", "Datum", "Ändring"],
+            ["v19.2", "2026-12-06",
+             "§3.2 topbaren: Uppdatera före Aktivitet. §6.2 förhandsvisning via preview-gren och PR; push till main "
+             "kräver uttryckligt ja. §7 manualer för Live line array, telefontid ur site.json."],
             ["v19.1", "2026-11-23",
              "§1 NETLIFY_BUILD_HOOK och Node 24. §3.1 kryssrutan utländsk företagskund. Ny §3.3.1 momsfri utländsk "
              "företagskund (moms.cjs, NON-VAT INVOICE, momsreg.nr, låsning). §3.5 nytt bygge efter innehållsändring, "

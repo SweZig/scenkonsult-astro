@@ -3,8 +3,8 @@ DOC6 = dict(
     slug="Lardomar_Roadmap",
     title="Lärdomar & Roadmap",
     subtitle="Build-buggar, CSS-mönster, felsökning, backlog, öppna punkter, versionshistorik",
-    version="v19.1",
-    date="2026-11-23",
+    version="v19.2",
+    date="2026-12-06",
     blocks=[
         ("h1", "1. Arbetssätt"),
         ("p", "Implementera → build-verifiera → safety check → commit → push → Netlify auto-deploy "
@@ -109,6 +109,25 @@ DOC6 = dict(
         ("p", "robots.txt släpper in alla AI-crawlers och llms.txt är aktuell. Externa omnämnanden är "
               "få: allabolag anger branschen \"företagsutveckling\", Eniro/Hitta-poster syntes inte. "
               "Åtgärder i §9.4."),
+
+        ("h2", "6.5 Google Ads — kontot och regler (NY 2026-12-06)"),
+        ("p", "Konto 273-540-9601, svenskt gränssnitt sedan 2026-11-28. Fem sökkampanjer per kategori: LJUD, "
+              "BILD, SCEN, LJUS och DJ (DJ pausad 2026-12-06 — städas senare). BILD har annonsgrupperna "
+              "Hyra projektor, TV-skärmar, LED-väggar, LED-trailers, Konferensteknik och Streaming & "
+              "hybridmöten; SCEN har Hyra scen och Pipe & Drape. Underlag och vad som gjordes: "
+              "`claude/Google_Ads_Sokord_2026-12-06.md`, `Google_Ads_Genomfort_2026-12-06.md`, "
+              "`Google_Ads_Helgenomgang_2026-12-06.md`."),
+        ("ul", [
+            "**Budgivning:** en portföljstrategi, *Portfölj tCPA – alla kampanjer*, Mål-CPA 250 kr (höjd från 160 kr 2026-12-06 — faktisk CPA var 244 kr och kontot använde ~24 kr/dag av 260 kr/dag). Portföljen delar konverteringshistoriken från LJUD med de nya kampanjerna; kvalitetsresultat och sökordsstatistik följer inte med. Utvärdera runt 2026-12-27.",
+            "**En annonsgrupp per ämne och kampanj.** De gamla kopiorna i LJUD (Skärm & TV, Ljuseffekter, Rök & Pyro, Hyra projektor, Hyra scen) är pausade, inte borttagna — dubbletter gör att Google väljer kopian med historik och de nya kampanjerna svälter.",
+            "**Fras och exakt matchning.** Breda sökord drog konkurrentnamn och engelska sökningar; de är pausade i Ljudpaket & Fest och ersatta med fraser.",
+            "**Negativa sökord:** den delade listan *Generella negativa – alla kampanjer* (köp, gratis, jobb, utbildning, kurs, app, svt, tv4, logga in, manual, bruksanvisning, konkurrentnamn, uppsala) är kopplad till alla fem kampanjerna. Gruppnegativa på TV-skärmar (tv4, hyrfilm …) och Pipe & Drape (tyg, gardin, ikea …). Google avvisade \"streama konferens\" som upphovsrättsskyddat innehåll.",
+            "**Annonstexter** följer sajtens regler: inga svarstidslöften, aldrig \"ingår\" om montering eller frakt (\"montering tillkommer\"). Rubriker ≤ 30 tecken, beskrivningar ≤ 90.",
+            "**Automatiska rekommendationer** för budgivning och sökord är avstängda (2026-12-06) — Google kunde annars byta budstrategi och ta bort sökord utan godkännande.",
+            "**Konverteringar:** *Submit lead form* räknar besök på `/tack/` — därför får bara offert- och kontaktflödet landa där (feedback går till `/feedback/mottaget/`). *Calls from ads* räknar En per klick.",
+            "**Platser:** inriktning *Närvaro*, 24 orter i Storstockholm. Botkyrka, Södertälje, Salem, Rinkeby och Tensta är uteslutna (användarens beslut). Google har ingen plats \"Nacka kommun\" — bara stadsdelen Nacka.",
+            "**Tillägg:** highlights på kontonivå (Uthyrning sedan 1986, Tekniker på plats, Hela Storstockholm, Hyr per dygn, Färdiga paket, Personlig rådgivning), webbplatslänkar per kampanj till undersidorna, pristillägget med \"Från\"-priser som måste följa sajtens priser. Google-företagsprofilen är kopplad (platstillägg).",
+        ]),
 
         ("h2", "6.2 Cookies — lärdomar (NY 2026-10-02)"),
         ("ul", [
@@ -232,6 +251,18 @@ DOC6 = dict(
             "**En meny som visar 8 av 23 guider gömmer innehåll som redan rankar.** När menyn fick plats för fler grupper blev det billigt att lyfta fram dem — FAQ:n och HDMI/SDI-guiden hade nästan inga interna länkar.",
         ]),
 
+        ("h2", "7.10 Lärdomar 2026-11-24 – 2026-12-06 (NY)"),
+        ("ul", [
+            "**En tacksida är en mätpunkt.** Feedbackformuläret delade `/tack/` med offertflödet — feedback räknades som lead i Google Ads och tömde dessutom kundens varukorg. Varje formulär som inte är en förfrågan får en egen tacksida.",
+            "**Prisregler hör hemma i datan, inte i artikelnummer.** Engångspriset styrdes av prefixet `SK-DJ-`, så DJ-utrustning fick engångspris och förbrukning saknade regel. Flaggan `engangspris` i datan ersatte det (Dok 2 §5.2) — samma lärdom som `styrenhet`.",
+            "**Priser i annonser och tillägg är en kopia som glider.** Pristillägget i Ads visade ljuspaket Small för 399 kr i ett år efter att sajten sänkt till 199 kr. Kontrollera Ads-tilläggen vid prisändringar.",
+            "**Dubbletter i Ads svälter nya kampanjer.** Samma annonsgrupp i två kampanjer gör att Google väljer kopian med historik. Pausa den gamla när strukturen flyttas.",
+            "**Ett Mål-CPA under den faktiska kostnaden stryper visningarna, inte budgeten.** 76–90 % av visningarna förlorades på rankning medan nästan hela budgeten låg oanvänd.",
+            "**Bilder med `object-cover` i en modal beskär höga produkter.** Lyfttornet blev en remsa; produktbilder ska alltid vara `object-contain` på vit platta, även i modaler och miniatyrer.",
+            "**Formuleringar om egna verktyg:** \"egenutvecklad app som bygger på 40 års erfarenhet\" i stället för \"vi har byggt det själva\"; interna hjälpmedel (Excelmallen) beskrivs som funktion (planeringsverktyg), inte som fil.",
+            "**Förhandsvisa stora strukturändringar i en preview-gren** (PR + Netlify deploy preview) — Bild som toppkategori granskades sida för sida där innan main.",
+        ]),
+
         ("h1", "8. Verktyg & felsökning"),
         ("ul", [
             "**health-endpoint:** `GET /.netlify/functions/health` — öppen, läcker aldrig nyckelvärden. Rapporterar env-vars satta, Supabase-reachability, carts_query (namnger saknad kolumn). Första anhalten när admin strular.",
@@ -323,7 +354,9 @@ DOC6 = dict(
             "**Sökord där sajten inte syns (NY 2026-10-18):** \"hyra högtalare stockholm\" (/hyra-ljud/ har termen i titel och h1 — följ i GSC innan en egen sida övervägs), \"hyra karaoke stockholm\" (sidan är ny), \"hyra ljus stockholm\" (/hyra-ljud-och-ljus/ syns före /hyra-ljus/), \"hyra scen stockholm\" (startsidan före /hyra-scen/), engelska frågor (/en/).",
             "**Eventsidornas referensrad (NY 2026-10-18):** komponenten finns på bröllop, företagsfest, festival och studentflak men visar inget förrän det finns rader i /admin/referenscase/ för kategorin (konferens har rader).",
             "**Varukorg, order och signering** fick inte den fulla omdesignen 2026-10-18 — kundflödet testas. Gör en skiss när flödet är klart.",
-            "**Google Ads:** lägg till annonsgrupper (Phrase Match), radera gamla svaga keywords. Importera GA4 conversion events när de börjar landa.",
+            "**Google Ads (uppdaterad 2026-12-06):** omstruktureringen är gjord (§6.5). Följ upp runt 2026-12-27: Mål-CPA 250 kr, söktermsrapporten för de nya grupperna (\"konferensteknik\", \"hybridmöte\", \"videokonferensutrustning\", \"hyra tv\"), annonsstyrkan för Konferensteknik. Verifiera företagsnamnet i Ads. DJ-kampanjen städas upp av användaren. Planen *Plan from Dec 6, 2026* i Sökordsplaneraren kan tas bort.",
+            "**Streaming — topplista och referensrad (NY 2026-12-06):** kategorin `streaming` är tom; lägg in grupper och case i admin när de första uppdragen är levererade.",
+            "**Live line array (NY 2026-11-26):** följ upp att lyfttorn/rigg till XXL kommer med i offerterna.",
             "**Laserfrågan (NY 2026-11-13).** Kaleidoskopet i Ljuspaket Small+ (PAK-0020) har röd och grön laser (\"LS\" = laser), och den reserverade 6-i-1 Moving Head (EFF-0023) likaså. Avgör laserklass, publikriktning och vad produkttexten får säga innan EFF-0023 läggs upp; skärp laserskrivningen i PAK-0020-manualen. Notera spänning och effekt från märkskylten på EFF-0023 när den kommer.",
             "**AI-synlighet (NY 2026-11-02):** bröllops-DJ — förmöte, musikplanering, längre speltid, namngivna DJ:er och en `Service` med `Offer` i JSON-LD på /hyra-dj/ och i bröllopsguiden; begär omindexering av /hyra-ljud/ i GSC (indexet har den gamla titeln utan \"högtalare\"); fler tredjepartsomdömen, överväg en Reco-profil.",
             "**SK-BLD-0013 vid fraktändringar (NY 2026-11-23):** kontrollera paketets leveransrad och `monteringFast` för hand (Dok 2 §5).",
@@ -335,6 +368,11 @@ DOC6 = dict(
         ("h1", "10. Versionshistorik"),
         ("table", [
             ["Version", "Datum", "Ändring"],
+            ["v19.2", "2026-12-06",
+             "Genomgång av 16 commits sedan v19.1 plus Google Ads-arbetet 2026-12-06: konferens-AV med paket och "
+             "Hilton-case, Scenkonsult Konferens, Live line array, Bild som toppkategori med TV-skärmar, LED-trailers "
+             "och Streaming & hybridmöten, engångspris via flagga, karaokevärd 600 kr/tim, menyordning, adminknappar, "
+             "feedbackens tacksida. Ny §6.5 Google Ads, ny §7.10 lärdomar, §9.4 uppföljning."],
             ["v19.1", "2026-11-23",
              "Genomgång av 32 commits sedan v19.0 (plus admin-ändringar): menyn, installationssidan, momsfri utländsk "
              "kund, recensioner live och build hook, Sven-korten, Astro 5 och Node 24, nya produkter, logotyperna, "
@@ -390,12 +428,12 @@ DOC6 = dict(
         ("h1", "11. Dokumentstruktur"),
         ("table", [
             ["Dok", "Innehåll", "Version"],
-            ["Dok 1", "Grund & Design", "v19.1 (2026-11-23)"],
-            ["Dok 2", "Produkter & Data", "v19.1 (2026-11-23)"],
-            ["Dok 3", "Sidor & Navigation", "v19.1 (2026-11-23)"],
-            ["Dok 4", "Kommunikation", "v19.1 (2026-11-23)"],
-            ["Dok 5", "Order, Admin & Infra", "v19.1 (2026-11-23)"],
-            ["Dok 6", "Lärdomar & Roadmap (detta)", "v19.1 (2026-11-23)"],
+            ["Dok 1", "Grund & Design", "v19.2 (2026-12-06)"],
+            ["Dok 2", "Produkter & Data", "v19.2 (2026-12-06)"],
+            ["Dok 3", "Sidor & Navigation", "v19.2 (2026-12-06)"],
+            ["Dok 4", "Kommunikation", "v19.2 (2026-12-06)"],
+            ["Dok 5", "Order, Admin & Infra", "v19.2 (2026-12-06)"],
+            ["Dok 6", "Lärdomar & Roadmap (detta)", "v19.2 (2026-12-06)"],
         ]),
         ("note", "**Princip:** inget addendum-staplande. När en uppgift ändras — rätta den på plats i "
                  "rätt dokument och bumpa versionsraden. Repots `main` är alltid facit; specen "

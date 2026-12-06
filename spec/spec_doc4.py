@@ -3,8 +3,8 @@ DOC4 = dict(
     slug="Kommunikation",
     title="Kommunikation",
     subtitle="E-post (Resend/SES), DNS & DMARC, SMS (46elks), Sven-chatbot",
-    version="v19.1",
-    date="2026-11-23",
+    version="v19.2",
+    date="2026-12-06",
     blocks=[
         ("h1", "1. E-postsystem (Resend)"),
         ("h2", "1.1 Arkitektur"),
@@ -190,8 +190,8 @@ DOC4 = dict(
               "ingen importerar."),
         ("p", "`buildSvenProducts` hoppar över `active: false` sedan 2026-10-17 — tretton "
               "utgångna produkter låg tidigare i registret, bl.a. PAK-0004 under sluggen `ljus-medium`. "
-              "Byggkörningen 2026-11-23 gav **312 cart-ID:n** (307 den 2026-10-17), 176 produktrader, "
-              "368 poster i QUOTE_CATALOG och 72 rader i SVEN_FACTS. Siffrorna ändras "
+              "Byggkörningen 2026-12-06 gav **330 cart-ID:n** (312 den 2026-11-23), 191 produktrader, "
+              "388 poster i QUOTE_CATALOG och 72 rader i SVEN_FACTS. Siffrorna ändras "
               "med sortimentet — läs dem ur bygget (`generate-products.mjs` skriver ut dem), inte härifrån."),
         ("p", "**SVEN_FACTS** byggs ur `site.json` och `tjanster.json`: kontaktuppgifter med öppettider "
               "ur `company.openingHours` (\"mån–fre 09:00–17:00, lör–sön 12:00–15:00\" sedan "
@@ -207,6 +207,7 @@ DOC4 = dict(
             "-0006 ligger kvar i QUOTE_CATALOG för gamla ordrar.",
             "**Ljud & ljus (2026-10-12):** registret har ett avsnitt om konfiguratorns paket. Utgångna "
             "produkter (`active: false`, t.ex. 190\"-dukarna) filtreras bort ur prislistan.",
+            "**Live och bild (2026-11-26 / 2026-12-06):** Svens exempel och fraktfakta följer Live-serien med line array — bara LED-vägg och Live XXL tvingar lastbil (tidigare stod \"line array och Live XL\"). Registret pekar på de nya bildsidorna och tar med streamingartiklarna (STR-0001–0016) och Kameratekniker.",
         ]),
         ("note", "**Rättelse:** flera äldre beskrivningar talade om \"80 produkter i "
                  "`SVEN_PRODUCTS`-objektet i `Layout.astro`\". Det stämmer inte sedan `d63a3f86`. "
@@ -245,6 +246,9 @@ DOC4 = dict(
         ("h1", "5. Ändringshistorik"),
         ("table", [
             ["Version", "Datum", "Ändring"],
+            ["v19.2", "2026-12-06",
+             "§4.1 330 cart-ID:n. Frakt- och sortimentsfakta följer Live line array (bara LED-vägg och Live XXL tvingar "
+             "lastbil) och de nya bildsidorna med streaming. Feedbackmailet: formuläret landar på /feedback/mottaget/ (Dok 3 §2.5)."],
             ["v19.1", "2026-11-23",
              "§1.7 momsfri utländsk företagskund i mailen. §4.1 SVEN_PRODUKTER importeras, 312 cart-ID:n. "
              "§4.2 Svens ärendekort får med produkterna ur hela samtalet."],

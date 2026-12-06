@@ -3,8 +3,8 @@ DOC1 = dict(
     slug="Grund_Design",
     title="Grund & Design",
     subtitle="Repo, stack, designsystem, bildkonventioner, layout, komponenter, företagsdata",
-    version="v19.1",
-    date="2026-11-23",
+    version="v19.2",
+    date="2026-12-06",
     blocks=[
         ("h1", "1. Repo, stack & deploy"),
         ("table", [
@@ -165,6 +165,8 @@ DOC1 = dict(
              "NY 2026-10-17 — produktbild på vit botten, alltså samma regel som ProductCard"],
             ["EventBilder.astro (referensraden)", "object-cover + aspect-ratio:4/3, valfri `object-position` ur `pos`",
              "Eventfoto med fylld komposition. `pos` sätts per hubbrad när motivet hamnar utanför 4:3-utsnittet"],
+            ["Produktmodalen (huvudbild och miniatyrer)", "object-contain på vit platta",
+             "Ändrat 2026-11-26 — med object-cover beskars höga produkter (lyfttornet) till en remsa"],
         ]),
         ("p", "Storlek på korten styrs av **grid-kolumnbredden**, inte av komponenten. "
               "Bannerbilder/eventbilder (fylld komposition) använder `object-cover h-48`. "
@@ -327,7 +329,7 @@ DOC1 = dict(
               "Kompakta listor (`ProduktRader`) bär samma Product/Offer-mikrodata via `ErbjudandeMeta` "
               "— en ny produktlista utan mikrodata tappar data som Google läser."),
 
-        ("h2", "5.1 Komponentöversikt (verifierad mot repo 2026-11-23 — 41 filer)"),
+        ("h2", "5.1 Komponentöversikt (verifierad mot repo 2026-12-06 — 45 filer)"),
         ("table", [
             ["Komponent", "Status / roll"],
             ["ModernHero.astro", "Hero på hubb-, produkt-, konfigurator- och eventsidor (~30). Props `bild` (eventfoto till höger, 7/5-grid) och `knappar` sedan 2026-10-18"],
@@ -335,7 +337,7 @@ DOC1 = dict(
             ["GuideLayout.astro", "**NY 2026-10-18.** Mall för alla guider och de två långguiderna: rubrikyta, textspalt, fast sidokolumn (innehållsförteckning ur h2:or, Fråga Sven-ruta, länk till sortimentet), slutruta"],
             ["KategoriKort.astro", "**NY 2026-10-18.** Hubbarnas fotokort per underkategori; läser `kortbild`, `kortNamn`, `serie` i datan och räknar från-pris och gästspann"],
             ["TreSteg.astro", "**NY 2026-10-18.** Numrerade steg med slot för knappar; valfri `eyebrow` sedan 2026-11-13"],
-            ["event/EventOmraden, EventPaket, EventChecklista, ProduktRader, EventFaq, SlutRuta, KundRad", "**NYA 2026-10-18.** Byggstenarna för För ditt event-sidorna; ProduktRader, EventFaq, SlutRuta och KundRad används även på ortssidor, konfiguratorsidor och informationssidor (Dok 3 §2). SlutRuta har valfri huvudknapp sedan 2026-11-13; KundRad tar logotyperna ur `KUNDLOGOTYPER` med fulla rader (§3.3), rubriken bryts på max 16rem"],
+            ["event/EventOmraden, EventPaket, EventChecklista, ProduktRader, EventFaq, SlutRuta, KundRad", "**NYA 2026-10-18.** Byggstenarna för För ditt event-sidorna; ProduktRader, EventFaq, SlutRuta och KundRad används även på ortssidor, konfiguratorsidor och informationssidor (Dok 3 §2). SlutRuta har valfri huvudknapp sedan 2026-11-13; ProduktRader har valfri `id`-prop (ankare) sedan 2026-11-23; KundRad tar logotyperna ur `KUNDLOGOTYPER` med fulla rader (§3.3), rubriken bryts på max 16rem"],
             ["ErbjudandeMeta.astro", "**NY 2026-10-18.** Dold Product/Offer-mikrodata för kompakta produktlistor (samma fält som ProductCard)"],
             ["ProductCard.astro", "Produktkortet (§5, §3.2)"],
             ["CartButton.astro", "Köpknapp (pill)"],
@@ -351,6 +353,10 @@ DOC1 = dict(
             ["LeveransMonteringEl.astro", "Hubbarnas ruta Leverans, montering & el (hårfint rutnät)"],
             ["PopularaPaket.astro", "Topplistan med flikar per grupp; tar alla produktlistor i en serie (även `live.lineArray`)"],
             ["EventBilder.astro", "Referensraden \"Från våra event\""],
+            ["BildTillbehor.astro", "**NY 2026-12-06.** Tillbehörssektionen på alla bildsidor, grupper ur `src/data/bildTillbehor.ts` (Dok 2 §2, Dok 3 §2.1)"],
+            ["BildVidare.astro", "**NY 2026-12-06.** \"Mer inom bild\" — fotokort till de andra bildsidorna"],
+            ["StreamingPlugg.astro", "**NY 2026-12-06.** Plugg till Streaming & hybridmöten på hubben, projektor-, TV-, konferens- och /for/konferens/-sidan"],
+            ["KonferensAppPromo.astro", "**NY 2026-11-26.** Ruta om Scenkonsult Konferens (ingår när vår tekniker kör) — en källa för bildhubben, projektorsidan, konferens-AV, /for/konferens/ och två guider"],
             ["SectionHeader.astro", "Sektionsrubrik"],
             ["MediaCard.astro / MixerModelCard.astro / MixerVariantCard.astro", "Galleri- och varianttyper"],
             ["ThrowCalculator.astro", "I ProductCard"],
@@ -429,6 +435,9 @@ DOC1 = dict(
         ("h1", "10. Ändringshistorik"),
         ("table", [
             ["Version", "Datum", "Ändring"],
+            ["v19.2", "2026-12-06",
+             "§3.2 produktmodalen object-contain på vit platta. §5.1 45 filer: BildTillbehor, BildVidare, StreamingPlugg, "
+             "KonferensAppPromo; ProduktRader med id-prop."],
             ["v19.1", "2026-11-23",
              "§1 Astro 5 och Node 24. §1.3 push från molnet via GitHub-kopplingen; VM:en kan inte längre pusha. "
              "§2.5 ikonregler (emojifri meny, U+FE0E, SVG i menyn). §3.3 kundlogotyperna omskrivna: KUNDLOGOTYPER, "

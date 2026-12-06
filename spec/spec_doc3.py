@@ -3,8 +3,8 @@ DOC3 = dict(
     slug="Sidor_Navigation",
     title="Sidor & Navigation",
     subtitle="Nav-struktur, sidträd, nav-offset, referenssida, bokningsflöde, SEO- och AI-filer",
-    version="v19.1",
-    date="2026-11-23",
+    version="v19.2",
+    date="2026-12-06",
     blocks=[
         ("h1", "1. Navigationsstruktur (omskriven 2026-11-23)"),
         ("note", "**En källa: `src/data/meny.ts`.** `Layout.astro` renderar både datorns megameny och "
@@ -18,8 +18,8 @@ DOC3 = dict(
         ("h2", "1.2 Menyerna"),
         ("table", [
             ["Meny", "Innehåll (`meny.ts`)"],
-            ["Tjänster", "`TJANSTER_KOLUMNER`: fyra kolumner med grupperna Ljud · Ljus + Ljud & ljus · Scen + Bild · DJ + Karaoke. Gruppnamnet länkar till hubben; raderna under till undersidor. Scen har rader till sektionerna på /hyra-scen/ (Scenpodier – bygg din scen `#scen-konfigurator`, Färdiga scenpaket `#scenpaket`, Scenkjol & tillbehör `#scenkjol`) plus Pipe & Drape. LED-vägg har etiketten Nytt. `TJANSTER_PANEL`: tonad ruta med Komplett event, Fast installation och Begär offert"],
-            ["Event", "`EVENT_LANKAR` under rubriken För ditt event: Bröllop, Företagsfest & kickoff, Konferens & föreläsning, Festival & utomhus, Studentflak. `EVENT_PLANERA` (2026-11-23) under rubriken Planera: Konferensteknik (/vara-tjanster/konferens-av/), Eventlokaler i Stockholm, Minnesvärda fester, Referenser, och sist `EVENT_ALLA` → /for/ (Alla tillfällen)"],
+            ["Tjänster", "`TJANSTER_KOLUMNER` (fem kolumner sedan 2026-12-06): **Ljud** · **Ljus** + Ljud & ljus · **Bild** · **Scen** · **Karaoke** + **DJ**. Gruppnamnet länkar till hubben; raderna under till undersidor. Ljus: Ljuseffekter före Färdiga paket. Bild: Projektorer & dukar, TV-skärmar, LED-väggar, LED-trailers, Konferensteknik, Streaming & hybridmöten (Nytt). Scen har rader till sektionerna på /hyra-scen/ (Scenpodier – bygg din scen `#scen-konfigurator`, Färdiga scenpaket `#scenpaket`, Scenkjol & tillbehör `#scenkjol`) plus Pipe & Drape. Antalet kolumner styr megamenyns rutnät (`--tj-kol` i Layout.astro). `TJANSTER_PANEL`: tonad ruta med Komplett event, Fast installation och Begär offert"],
+            ["Event", "`EVENT_LANKAR` under rubriken För ditt event: Bröllop, Företagsfest & kickoff, Konferens & föreläsning, Festival & utomhus, Studentflak. `EVENT_PLANERA` (2026-11-23) under rubriken Planera: Konferensteknik (/vara-tjanster/konferens-av/), Scenkonsult Konferens (Nytt, 2026-11-26), Eventlokaler i Stockholm, Minnesvärda fester, Referenser, och sist `EVENT_ALLA` → /for/ (Alla tillfällen)"],
             ["Kunskap", "`KUNSKAP_FRAMHAVD` Svens Kunskapsskola överst, sedan `KUNSKAP_GRUPPER` i fyra kolumner (2026-11-23): **Dimensionera rätt** (Hur stor PA?, Hur stor scen?, Hyra PA-system, Ljud utomhus, Trådlös mikrofon) · **Ljus & bild** (Ljussättningstips, Uplights, DMX-styrning, Rökmaskin, Projektor – pris, HDMI, SDI & fiber) · **Planera & budget** (Checklista för event, Vad kostar uthyrning?, Hyra scen – pris, Konferens AV-checklista, Studentflak-checklista, Vanliga frågor) · **Fest & bröllop** (DJ till bröllop – pris, Ljud till bröllop, Ljus till bröllop, Ljud till företagsfest, DJ eller liveband?), och `KUNSKAP_ALLA` → /for/guider/"],
         ]),
         ("ul", [
@@ -42,10 +42,10 @@ DOC3 = dict(
               "Dok 1 §9.1) · Hyresvillkor · **In English** (`/en/`)."),
 
         ("h1", "2. Sidträd"),
-        ("note", "**Sidräkning (2026-11-23): 87 `.astro`-filer i `src/pages/` som bygger 112 "
-                 "sidor.** 86 statiska filer plus `hyra-ljud-scen-[ort].astro`, som genererar 26 "
-                 "ortssidor via `getStaticPaths`. Ny sedan v19.0: "
-                 "`/vara-tjanster/projektering-och-installation/`."),
+        ("note", "**Sidräkning (2026-12-06): 92 `.astro`-filer i `src/pages/` som bygger 117 "
+                 "HTML-sidor.** 91 statiska filer plus `hyra-ljud-scen-[ort].astro`, som genererar 26 "
+                 "ortssidor via `getStaticPaths`. Nya sedan v19.1: Scenkonsult Konferens, TV-skärmar, "
+                 "LED-trailer, Streaming & hybridmöten och /feedback/mottaget/."),
         ("note", "**Sidlistan nedan är en inventarielista och blir inaktuell inom en månad.** Den bör "
                  "genereras ur `src/pages/` i stället för att handskrivas — se Dok 6 §9.2. "
                  "Läs den som en karta över strukturen, inte som facit på vilka filer som finns."),
@@ -66,7 +66,10 @@ DOC3 = dict(
             ["— Portable / Event / Music / Live", "/vara-tjanster/hyra-ljud/{portable,event,music,live}/"],
             ["— Kolumnhögtalare", "/vara-tjanster/hyra-ljud/kolumnhogtalare/"],
             ["Hyra bild (hub)", "/vara-tjanster/hyra-bild/"],
-            ["— Projektor & skärm / LED-vägg", "/vara-tjanster/{hyra-bild-projektorer-skarmar,hyra-bild-led-vagg}/"],
+            ["— Projektorer & dukar", "/vara-tjanster/hyra-bild-projektorer-skarmar/ (URL oförändrad; sedan 2026-12-06 bara projektorer, dukar och tillbehör)"],
+            ["— TV-skärmar / LED-vägg / LED-trailer", "/vara-tjanster/{hyra-bild-tv-skarmar,hyra-bild-led-vagg,hyra-bild-led-trailer}/ — TV och LED-trailer NYA 2026-12-06"],
+            ["— Streaming & hybridmöten", "/vara-tjanster/streaming-och-hybridmoten/ — NY 2026-12-06"],
+            ["— Scenkonsult Konferens", "/vara-tjanster/konferens-av/scenkonsult-konferens/ — NY 2026-11-26"],
             ["Hyra ljus (hub) + undersidor", "/vara-tjanster/hyra-ljus/ (fardiga-paket, ljuseffekter, rok-pyro, stativ-tross, moving-heads)"],
             ["Hyra ljud och ljus (konfigurator)", "/vara-tjanster/hyra-ljud-och-ljus/ — NY 2026-10-12, Dok 2 §11"],
             ["Hyra DJ / DJ-utrustning", "/vara-tjanster/{hyra-dj,hyra-dj-utrustning}/"],
@@ -87,8 +90,34 @@ DOC3 = dict(
                  "Music-paketen och från-pris ur datan. ChatGPT svarade på \"högtalare till fest\" med "
                  "Event-serien och placerade Scenkonsult sist (Dok 6 §6.1). FAQ:n i `ljud.json` säger samma "
                  "sak."),
-        ("note", "**Bild-par:** /hyra-bild/ = SEO-hub (bred intent), /hyra-bild-projektorer-skarmar/ = "
-                 "den \"riktiga\" produktsidan (long-tail). **DJ-par:** /hyra-dj/ = boka DJ (tjänst), "
+        ("note", "**Bildsidorna (2026-12-06).** /hyra-bild/ är hubben (bred intent) med kategorikort för "
+                 "de sex underkategorierna. Varje bildsida har samma tillbehörssektion, `BildTillbehor` ur "
+                 "`src/data/bildTillbehor.ts` (kablar, signal, stativ, el; 3-fas på LED-vägg och LED-trailer, "
+                 "nätverk på streaming), `BildVidare` (\"Mer inom bild\", länkar alla bildsidor till varandra) "
+                 "och `StreamingPlugg` (hubben, projektor-, TV-, konferens- och /for/konferens/-sidan). "
+                 "Projektorsidans gamla ankare `#skarm` och `#led-trailer` pekar vidare till de nya sidorna. "
+                 "**Streamingsidan** har tre paket ur `streamingPaket.ts` (Hybridmöte, Streaming 2 kameror, "
+                 "Streaming Pro 3 kameror) med tillval (tekniker, kameratekniker, dator, 5G-router), "
+                 "topplista och referensrad ur kategorin `streaming` (tomma tills vidare, Dok 2 §12.6). "
+                 "LED-trailerkortet på hubben och i \"Mer inom bild\" visar 11 m²-trailern "
+                 "(`plugg_bild_led-trailer-11m2`)."),
+        ("note", "**Konferens-AV (2026-11-23).** /vara-tjanster/konferens-av/ börjar med köpbara "
+                 "paket (`EventPaket` ur `src/data/konferensPaket.ts` — samma källa som /for/konferens/), "
+                 "sedan tillval (tekniker SK-TJN-0002, bildmixer, dator) och kompakta `ProduktRader` för "
+                 "mikrofoner, bild, presentation och ljud. Ankarna `#mikrofoner`, `#projektor`, "
+                 "`#presentation`, `#ljud`. Hero och första referenscase: Content Creation Conference "
+                 "(Impactic) på Hilton i Stockholm. RØDE Interview PRO är inte med bland mikrofonerna "
+                 "(kräver RØDE-mottagare)."),
+        ("note", "**Scenkonsult Konferens (2026-11-26).** Egen sida "
+                 "/vara-tjanster/konferens-av/scenkonsult-konferens/ för vår egenutvecklade "
+                 "konferensapp (scenskärm, talarmanus, nedräkning): nyttor, funktioner med skärmdumpar, "
+                 "fyra steg, tekniker och utrustning, FAQ (Service + FAQPage). **Appen hyrs inte ut** — "
+                 "den ingår när vår tekniker kör konferensen, och texterna säger det rakt ut. Formuleringar: "
+                 "\"egenutvecklad app som bygger på 40 års erfarenhet\", \"planeringsverktyg\" (Excelmallen "
+                 "nämns inte utåt), \"presentationsskärm\" i rubrikerna på projektorsidan och "
+                 "projektorguiden. `KonferensAppPromo` är rutan på bildhubben, projektorsidan, konferens-AV, "
+                 "/for/konferens/ och guiderna (konferens-AV-checklistan, hyra projektor)."),
+        ("note", "**DJ-par:** /hyra-dj/ = boka DJ (tjänst), "
                  "/hyra-dj-utrustning/ = hyra hårdvara — separerade på intent, ingen kannibalisering."),
         ("note", "**Ljud-paret (2026-10-02, titeln justerad 2026-10-12):** /hyra-ljud/ äger \"hyra ljud\", "
                  "\"hyra högtalare\" och \"ljudanläggning\" (titel **\"Hyra Ljud Stockholm — Högtalare & "
@@ -175,13 +204,14 @@ DOC3 = dict(
         ("h2", "2.5 Övrigt"),
         ("p", "Frontpage `/`, Varukorg, Bokningssida, Om oss, Kontakt, FAQ, Eventlokal-guide, "
               "Festguide, Hyresvillkor (hub + privatperson/foretag), Personuppgiftpolicy, Feedback, "
-              "Referenser, Kundorder `/order/`, `/sign/`, `/tack/`, `/svens-kunskapsskola/`, "
-              "**`/en/`**."),
+              "Referenser, Kundorder `/order/`, `/sign/`, `/tack/`, `/feedback/mottaget/`, "
+              "`/svens-kunskapsskola/`, **`/en/`**."),
         ("ul", [
             "**`/en/` (NY 2026-10-02)** — engelsk landningssida för internationella företag, ambassader och organisationer samt utländska eventbyråer. Tjänster med \"från\"-priser ur datan, referenskunder ur `clients.json`, FAQ med `FAQPage`-schema (`inLanguage: en`). Detaljlänkar går till de svenska produktsidorna. Formuläret postar till `skicka-kontakt` med `typ: Företag`, `sendCopy: false` (kundkvittot finns bara på svenska) och meddelandet märkt **\"[ENGLISH ENQUIRY — svara på engelska]\"**. Tack visas på sidan. `lang=\"en\"` + hreflang (Dok 1 §4.8).",
             "**/kontakt/** — kartan (Google Maps) laddas automatiskt för besökare som godkänt cookies, annars vid klick på \"Visa karta\" (Dok 1 §9.1). Öppet/stängt-pillen räknas ur `site.json → company.openingHours` (byggs server-side som `data-periods`), inte längre ur Google Places API. **Sedan 2026-10-11** märks helgtiderna som depåtider för hämtning och återlämning, och telefonen på helger som jour vid pågående uthyrning Samma budskap på bokningssida, order, studentflak-FAQ, ortssidor och /en/; klockslagen hämtas sedan 2026-10-17 via `src/utils/hours.ts` (Dok 1 §8).",
             "**Informationssidorna (2026-10-18)** — om oss, kontakt, referenser, FAQ, hyresvillkor (3), personuppgiftspolicy, Svens kunskapsskola, feedback, tack och bokningssidan har `SidHuvud` som rubrikyta; villkor och policy använder `.sk-prosa`. Våra tjänster och För ditt event har fotokort med riktiga länkar (tjänstekorten var tidigare onclick-divar som Google inte följer). /tack/ är `noindex`.",
             "**/om-oss/ (2026-11-22/23)** — \"Vår historia\" utgår från Gävles revy- och operettradition: Pers pappa Lars Sigvard (amatörtävling utanför Ljusdal i slutet av 1940-talet, Gefle Lyriska Teater, turnerade med Tjaddenrevyn, startade Gävlerevyn, nyårsrevyn Go'natt Gävle 1979/80), Vita hästen 1983 med folkparksturné 1984 där Per skötte tekniken, DAV Produktion 1986 i Mackmyra utanför Gävle, retailåren 1992–2018 och nystarten efter pandemin. Avsnittet har tre rader (Lars / 1983–1986 / i dag) med familjens egna bilder i `public/images/om-oss/`. **Stavningen är Per, inte Pär.** Mackmyra nämns i historien, inte i startsidans faktarad.",
+            "**/feedback/mottaget/ (NY 2026-12-06)** — feedbackformulärets tacksida, `noindex` och utesluten ur sitemap. Feedback gick tidigare till /tack/, som Google Ads räknar som en lead och som tömmer varukorgen. **Bara offert- och kontaktflödena får landa på /tack/.**",
             "**Eventlokal-guiden** — faktagranskad 2026-10-02 (3Arena, Spegelsalen 70–300, Münchenbryggeriet 10–3 500, Annexet, Cirkus m.fl.). Antalet år sedan 1986 räknas fram.",
         ]),
 
@@ -307,7 +337,8 @@ DOC3 = dict(
             ["/hyra-bild/", "Ja — 3 grupper, 9 rader", "EA Sports FC 27 · Tele2 · 100 Knivar"],
             ["/hyra-scen/", "Nej", "Strawberry Arena (UF) · Jazz & Blues Konserthuset · Storytel"],
             ["/hyra-dj/", "Nej", "Mr French · Skridskodisco · Djursholms Slott (alla med DJ)"],
-            ["/konferens-av/", "Nej", "Solna Näringsliv · ABG Sundal Collier · Tele2"],
+            ["/konferens-av/", "Nej", "Content Creation Conference (Hilton) · Solna Näringsliv · ABG Sundal Collier"],
+            ["/streaming-och-hybridmoten/", "Ja — kategorin `streaming`, tom tills vidare", "Ja — tom tills vidare"],
             ["/hyra-karaoke/", "Nej", "Nej"],
             ["/hyra-ljud-och-ljus/", "Ja — 3 egna grupper, 10 rader (ljud och ljus blandat), efter konfiguratorn. \"Se alla\"-länken döljs eftersom den pekar på sidan själv", "Nej"],
         ]),
@@ -360,6 +391,12 @@ DOC3 = dict(
         ("h1", "9. Ändringshistorik"),
         ("table", [
             ["Version", "Datum", "Ändring"],
+            ["v19.2", "2026-12-06",
+             "§1.2 Tjänster i fem kolumner med Bild som egen kolumn, Karaoke före DJ, Ljuseffekter före Färdiga paket; "
+             "Event → Scenkonsult Konferens. §2 92 filer / 117 sidor. §2.1 nya bildsidor (TV-skärmar, LED-trailer, Streaming & hybridmöten), "
+             "projektorsidan renodlad, BildTillbehor/BildVidare/StreamingPlugg, konferens-AV med paket och Hilton, "
+             "Scenkonsult Konferens. §2.5 /feedback/mottaget/ — bara offert och kontakt landar på /tack/. §6 "
+             "konferensens referensrad, streamingsidan."],
             ["v19.1", "2026-11-23",
              "§1 omskriven: menyn ur meny.ts, toppnivå Tjänster · Event · Kunskap · Kontakta oss + Begär offert, "
              "Event med Planera, Kunskap med fyra grupper och 22 länkar, menyregeln, mobilens dragspel. §2 87 filer / "
