@@ -15,6 +15,7 @@ export default defineConfig({
         !page.includes('/order/') &&
         !page.includes('/sign/') &&
         !page.includes('/tack/') &&
+        !page.includes('/feedback/mottaget/') &&
         // 301-omdirigering till LED-väggssidan — hör inte hemma i sitemap
         !page.includes('/for/guider/led-vagg-kalkylator/'),
     }),
