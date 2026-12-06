@@ -5,13 +5,13 @@ import ModernHero from '../../../components/ModernHero.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import CartButton from '../../../components/CartButton.astro';
-import ElTillbehorCard from '../../../components/ElTillbehorCard.astro';
 import KonferensAppPromo from '../../../components/KonferensAppPromo.astro';
 import StreamingPlugg from '../../../components/StreamingPlugg.astro';
 import BildVidare from '../../../components/BildVidare.astro';
+import BildTillbehor from '../../../components/BildTillbehor.astro';
+import { EL_230V } from '../../../data/bildTillbehor';
 import bildData from '../../../data/bild.json';
 import _tjansterData from '../../../data/tjanster.json';
-import _ljusData from '../../../data/ljus.json';
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -42,6 +42,14 @@ const _low = (items: any[]) => Math.min(...items.filter((x: any) => x?.price).ma
 const _heroFranExcl = _low((bildData as any).products.filter((x: any) => x.section === 'projektor' && x.active !== false));
 const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
 const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
+// Tillbehören per grupp i bild.json (karaoke- och streaminggrupperna hör hemma på andra sidor).
+const _grp = (g: string) => (bildData.tillbehor as any[]).filter((t) => t.group === g && t.active !== false).map((t) => t.artno);
+const tillbehorGrupper = [
+  { rubrik: 'Kablar & adaptrar', artnos: _grp('kablar') },
+  { rubrik: 'Signal & distribution', artnos: _grp('signal') },
+  { rubrik: 'Stativ, skärmar & övrigt', artnos: [..._grp('stativ'), 'SK-LJS-STV-ACC-0006'] },
+  { rubrik: 'El', artnos: EL_230V },
+];
 ---
 <Layout
   schemaExtra={faqSchema}
@@ -153,41 +161,10 @@ const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
     </div>
   </section>
 
-  <!-- TILLBEHÖR BILD -->
-  <section id="tillbehor" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16" style="scroll-margin-top:180px">
-    <SectionHeader
-      eyebrow="Komplettera"
-      h2="Tillbehör"
-      lead="Allt för att koppla ihop bilden — från korta HDMI-kablar till långa SDI-dragningar, signaldistribution och stativ. Osäker på vad du behöver? Lägg till det du tror och skriv vad du ska göra, så kompletterar vi rätt."
-      marginBottom="1.5rem"
-    />
-
-    <h3 class="text-white font-semibold text-base mb-3" style="font-family:'Space Grotesk',sans-serif;">Kablar & adaptrar</h3>
-    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-10">
-      {bildData.tillbehor.filter(t => t.group === 'kablar' && t.active !== false).map(t => (
-        <ElTillbehorCard img={t.image} name={t.name} excl={t.price} desc={t.description} category="Projektor tillbehör" artno={t.artno} slug={t.slug} />
-      ))}
-    </div>
-
-    <h3 class="text-white font-semibold text-base mb-3" style="font-family:'Space Grotesk',sans-serif;">Signal & distribution</h3>
-    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-10">
-      {bildData.tillbehor.filter(t => t.group === 'signal' && t.active !== false).map(t => (
-        <ElTillbehorCard img={t.image} name={t.name} excl={t.price} desc={t.description} category="Projektor tillbehör" artno={t.artno} slug={t.slug} />
-      ))}
-    </div>
-
-    <h3 class="text-white font-semibold text-base mb-3" style="font-family:'Space Grotesk',sans-serif;">Stativ, skärmar & övrigt</h3>
-    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-      {bildData.tillbehor.filter(t => t.group === 'stativ' && t.active !== false).map(t => (
-        <ElTillbehorCard img={t.image} name={t.name} excl={t.price} desc={t.description} category="Projektor tillbehör" artno={t.artno} slug={t.slug} />
-      ))}
-      {(_ljusData.stativ?.tillbehor?.filter((p:any) => p.artno === 'SK-LJS-STV-ACC-0006') ?? []).map((p: any) => (
-        <ElTillbehorCard img={p.image} name={p.name} excl={p.price} desc={p.description ?? ''} category="Projektor tillbehör" artno={p.artno} priceNote={p.priceNote ?? '/st/dygn'} />
-      ))}
-    </div>
-  </section>
-
-
+  <!-- TILLBEHÖR BILD — standardformen för bildsidorna (BildTillbehor). Här
+       visas hela bildtillbehörslistan per grupp i bild.json, så att nya
+       tillbehör syns utan att någon lista behöver ändras. -->
+  <BildTillbehor grupper={tillbehorGrupper} lead="Allt för att koppla ihop bilden — från korta HDMI-kablar till långa SDI-dragningar, signaldistribution, stativ och el. Osäker på vad du behöver? Lägg till det du tror och skriv vad du ska göra, så kompletterar vi rätt." />
 
   <StreamingPlugg />
 

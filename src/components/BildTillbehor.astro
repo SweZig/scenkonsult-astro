@@ -1,0 +1,68 @@
+---
+/**
+ * BildTillbehor — tillbehörssektionen på bildsidorna, i en och samma form:
+ * en rubrik per grupp och små tillbehörskort (ElTillbehorCard) i rutnät.
+ *
+ * Grupperna kommer från src/data/bildTillbehor.ts (eller räknas i sidan) och
+ * anger bara artikelnummer. Uppslaget går över bild-, el-, ljud- och
+ * ljusfilerna; utgångna artiklar hoppas över, och en grupp utan aktiva
+ * artiklar visas inte.
+ */
+import SectionHeader from './SectionHeader.astro';
+import ElTillbehorCard from './ElTillbehorCard.astro';
+import bildData from '../data/bild.json';
+import elData from '../data/el.json';
+import ljudData from '../data/ljud.json';
+import ljusData from '../data/ljus.json';
+import type { TillbehorsGrupp } from '../data/bildTillbehor';
+
+interface Props {
+  grupper: TillbehorsGrupp[];
+  id?: string;
+  eyebrow?: string;
+  rubrik?: string;
+  lead?: string;
+}
+const {
+  grupper,
+  id = 'tillbehor',
+  eyebrow = 'Komplettera',
+  rubrik = 'Tillbehör',
+  lead = 'Det som får bilden att fungera hela vägen — kablar, signal, stativ och el. Osäker på vad du behöver? Lägg till det du tror och skriv vad du ska göra, så kompletterar vi rätt.',
+} = Astro.props;
+
+const alla: any[] = [
+  ...(bildData as any).products, ...(bildData as any).tillbehor, ...((bildData as any).dukar ?? []),
+  ...((elData as any).products ?? []),
+  ...((ljudData as any).tillbehor_mikrofon ?? []), ...((ljudData as any).tillbehor_ljud ?? []),
+  ...((ljusData as any).stativ?.tillbehor ?? []),
+];
+const hitta = (a: string) => alla.find((x) => x && x.artno === a && x.active !== false && typeof x.price === 'number');
+const KAT: Record<string, string> = { BLD: 'Bild tillbehör', EL: 'El-tillbehör', LJD: 'Ljud tillbehör', LJS: 'Ljus tillbehör' };
+const lista = grupper
+  .map((g) => ({ rubrik: g.rubrik, items: [...new Set(g.artnos)].map(hitta).filter(Boolean) as any[] }))
+  .filter((g) => g.items.length);
+---
+<section id={id} class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16" style="scroll-margin-top:180px">
+  <SectionHeader eyebrow={eyebrow} h2={rubrik} lead={lead} marginBottom="1.5rem" />
+  {lista.map((g, i) => (
+    <>
+      <h3 class="text-white font-semibold text-base mb-3" style="font-family:'Space Grotesk',sans-serif;">{g.rubrik}</h3>
+      <div class:list={['grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3', { 'mb-10': i < lista.length - 1 }]}>
+        {g.items.map((t) => (
+          <ElTillbehorCard
+            img={t.image}
+            name={t.name}
+            excl={t.price}
+            desc={t.description ?? t.desc ?? ''}
+            category={KAT[String(t.artno).split('-')[1]] ?? 'Tillbehör'}
+            artno={t.artno}
+            slug={String(t.artno).startsWith('SK-BLD-') ? t.slug : undefined}
+            priceNote={t.priceNote ?? '/dygn'}
+            bulky={t.bulky ?? false}
+          />
+        ))}
+      </div>
+    </>
+  ))}
+</section>

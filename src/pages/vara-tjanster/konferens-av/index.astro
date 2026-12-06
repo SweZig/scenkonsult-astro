@@ -14,6 +14,7 @@ import BildVidare from '../../../components/BildVidare.astro';
 import bildData from '../../../data/bild.json';
 import ljudData from '../../../data/ljud.json';
 import tjansterData from '../../../data/tjanster.json';
+import elData from '../../../data/el.json';
 import { KONFERENS_PAKET, KONFERENS_TILLVAL } from '../../../data/konferensPaket';
 import { buildPaket3 } from '../../../utils/paket';
 
@@ -26,6 +27,7 @@ const _alla: any[] = [
   ...(bildData as any).dukar ?? [],
   ...bildData.tillbehor,
   ...(tjansterData as any).services ?? [],
+  ...(elData as any).products ?? [],
 ];
 const p = (artno: string) => _alla.find((x) => x.artno === artno && x.active !== false);
 const rad = (artno: string, not: string, kategori: string) => ({ produkt: p(artno), not, kategori });
@@ -67,6 +69,15 @@ const presentation = [
   rad('SK-BLD-ACC-0001', 'Stabilt bord för projektorn', 'Bild'),
   rad('SK-BLD-ACC-0004', 'Från talarens dator till projektorn', 'Bild'),
   rad('SK-BLD-STR-0010', 'Talaren läser manus och tittar rakt in i kameran', 'Bild'),
+];
+const kablar = [
+  rad('SK-BLD-ACC-0005', 'HDMI 10 m — från talarpulten till projektorn', 'Bild'),
+  rad('SK-BLD-ACC-0027', 'HDMI 20 m — när projektorn står längst bak', 'Bild'),
+  rad('SK-BLD-ACC-0016', 'Fiberoptisk HDMI 25 m utan signalförlust', 'Bild'),
+  rad('SK-BLD-ACC-0014', 'Talarens dator med USB-C till HDMI', 'Bild'),
+  rad('SK-BLD-ACC-0006', 'Samma bild på duk, skärm och scenmonitor', 'Bild'),
+  rad('SK-EL-0008', 'Grenuttag på rulle, 25 m — el till scenen', 'El'),
+  rad('SK-EL-0006', 'Överkörningsskydd över kablar i gången', 'El'),
 ];
 const ljud = [
   rad('SK-LJD-POR-0003', 'Kolumnhögtalare, 40–80 deltagare', 'Ljud'),
@@ -174,6 +185,15 @@ const kr = (n: number) => n.toLocaleString('sv-SE');
     lead="Diskreta kolumnhögtalare — smal design, jämn ljudspridning och minimalt eko i konferenslokalen."
     rader={ljud}
     lankar={[{ label: 'Alla kolumnhögtalare', href: '/vara-tjanster/hyra-ljud/kolumnhogtalare/' }]}
+  />
+
+  <ProduktRader
+    id="kablar"
+    eyebrow="Komplettera"
+    rubrik="Kablar, adaptrar och el"
+    lead="Det som oftast saknas på plats: en HDMI-kabel som räcker, adapter till talarens dator och el till scenen."
+    rader={kablar}
+    lankar={[{ label: 'Alla bildtillbehör', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/#tillbehor' }]}
   />
 
   <EventBilder kategori="konferens" />

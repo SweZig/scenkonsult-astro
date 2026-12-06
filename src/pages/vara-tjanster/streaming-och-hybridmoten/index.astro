@@ -4,7 +4,8 @@ import KunskapBlock from '../../../components/KunskapBlock.astro';
 import ModernHero from '../../../components/ModernHero.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
 import ProductCard from '../../../components/ProductCard.astro';
-import ElTillbehorCard from '../../../components/ElTillbehorCard.astro';
+import BildTillbehor from '../../../components/BildTillbehor.astro';
+import { TILLBEHOR_STREAMING } from '../../../data/bildTillbehor';
 import TreSteg from '../../../components/TreSteg.astro';
 import EventPaket from '../../../components/event/EventPaket.astro';
 import ProduktRader from '../../../components/event/ProduktRader.astro';
@@ -21,9 +22,12 @@ import { buildPaket3 } from '../../../utils/paket';
 // Allt slås upp på artikelnummer eller grupp — aldrig på plats i listan.
 const aktiv = (x: any) => x && x.active !== false;
 const grupp = (g: string) => (bildData.tillbehor as any[]).filter((t) => t.group === g && aktiv(t));
-const kameror = grupp('streaming-kamera');
+// ATEM Mini Pro står med bland bildmixrarna (den ligger i grupp signal i bild.json).
+const _k = grupp('streaming-kamera');
+const _atem = (bildData.tillbehor as any[]).find((t) => t.artno === 'SK-BLD-ACC-0033' && aktiv(t));
+const _iProCast = _k.findIndex((t) => t.artno === 'SK-BLD-STR-0005');
+const kameror = _atem ? [..._k.slice(0, _iProCast + 1), _atem, ..._k.slice(_iProCast + 1)] : _k;
 const ljudprod = grupp('streaming-ljud');
-const natverk = grupp('streaming-natverk');
 
 const _alla: any[] = [
   ...bildData.products,
@@ -57,11 +61,7 @@ const bildTillagg = [
   rad('SK-BLD-0004', 'Visar deltagarna på distans för salen'),
   rad('SK-BLD-ACC-0003', 'Golvstativ till skärmen'),
   rad('SK-BLD-ACC-0031', 'Moderatorn ser chatten och frågorna från distans'),
-  rad('SK-BLD-ACC-0033', 'Bildmixer för HDMI-kameror och datorer, streamar direkt'),
-  rad('SK-BLD-ACC-0020', 'Kopplar SDI-kamera till HDMI-skärm eller vice versa'),
-  rad('SK-BLD-ACC-0016', 'Långa HDMI-dragningar utan signalförlust'),
 ];
-const sdiKablar = ['SK-BLD-ACC-0022', 'SK-BLD-ACC-0023', 'SK-BLD-ACC-0024', 'SK-BLD-ACC-0025'].map(p).filter(Boolean);
 
 const franPaket = Math.min(...paket.map((x) => x.franPris));
 const kr = (n: number) => n.toLocaleString('sv-SE');
@@ -137,7 +137,7 @@ const faqSchema = {
     <SectionHeader
       eyebrow="Bild"
       h2="Kameror, bildmixer och styrning"
-      lead="PTZ-kameror som följer talaren automatiskt, bildmixer som styr upp till fyra kameror och joystick för mjuka rörelser. Klicka på en produkt för full specifikation."
+      lead="PTZ-kameror som följer talaren automatiskt, bildmixer med SDI som styr upp till fyra kameror, ATEM Mini Pro för HDMI-källor och joystick för mjuka rörelser. Klicka på en produkt för full specifikation."
       marginBottom="1.5rem"
     />
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -170,25 +170,13 @@ const faqSchema = {
     lankar={[{ label: 'Konferensteknik', href: '/vara-tjanster/konferens-av/' }]}
   />
 
-  <section id="natverk" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-12" style="scroll-margin-top:180px">
-    <SectionHeader
-      eyebrow="Nätverk & kablar"
-      h2="Nätverk, SDI och kablar"
-      lead="PTZ-kamerorna får bild, styrning och ström över en nätverkskabel via PoE-switchen. SDI tar bilden till bildmixern över långa avstånd."
-      marginBottom="1.5rem"
-    />
-    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-      {[...natverk, ...sdiKablar].map((t: any) => (
-        <ElTillbehorCard img={t.image} name={t.name} excl={t.price} desc={t.description} category="Streaming" artno={t.artno} slug={t.slug} />
-      ))}
-    </div>
-  </section>
+  <BildTillbehor id="natverk" grupper={TILLBEHOR_STREAMING} eyebrow="Nätverk & kablar" rubrik="Nätverk, kablar och el" lead="PTZ-kamerorna får bild, styrning och ström över en nätverkskabel via PoE-switchen. SDI tar bilden till bildmixern över långa avstånd, HDMI kopplar datorer och skärmar." />
 
   <ProduktRader
     id="bild-i-salen"
     eyebrow="Från bildsortimentet"
     rubrik="Bild i salen"
-    lead="Skärm så att salen ser deltagarna på distans, scenmonitor för moderatorn och konverterare som får allt att prata med varandra."
+    lead="Skärm så att salen ser deltagarna på distans och scenmonitor så att moderatorn ser chatten och frågorna."
     rader={bildTillagg}
     lankar={[{ label: 'TV-skärmar', href: '/vara-tjanster/hyra-bild-tv-skarmar/' }]}
   />
