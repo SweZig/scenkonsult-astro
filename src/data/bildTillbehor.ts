@@ -15,7 +15,7 @@ export const HDMI_FIBER = ['SK-BLD-ACC-0016', 'SK-BLD-ACC-0017', 'SK-BLD-ACC-001
 export const ADAPTRAR = ['SK-BLD-ACC-0014', 'SK-BLD-ACC-0015'];
 export const SDI_KABLAR = ['SK-BLD-ACC-0022', 'SK-BLD-ACC-0023', 'SK-BLD-ACC-0024', 'SK-BLD-ACC-0025'];
 export const SDI_KONVERTER = ['SK-BLD-ACC-0020', 'SK-BLD-ACC-0021'];
-export const NATVERK = ['SK-BLD-STR-0011', 'SK-BLD-STR-0012', 'SK-BLD-STR-0013', 'SK-BLD-STR-0014', 'SK-BLD-STR-0015'];
+export const NATVERK = ['SK-BLD-STR-0016', 'SK-BLD-STR-0015', 'SK-BLD-STR-0011', 'SK-BLD-STR-0012', 'SK-BLD-STR-0013', 'SK-BLD-STR-0014'];
 
 // ── Signal och uppspelning ────────────────────────────────────────────────
 export const SPLITTRAR = ['SK-BLD-ACC-0006', 'SK-BLD-ACC-0019', 'SK-BLD-ACC-0032'];

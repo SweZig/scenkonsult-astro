@@ -55,4 +55,4 @@ export const STREAMING_PAKET: PaketDef[] = [
 ];
 
 /** Tillval som visas under paketen — inte en del av paketpriset. */
-export const STREAMING_TILLVAL = ['SK-BLD-TJN-0005', 'SK-TJN-0002', 'SK-BLD-ACC-0030'];
+export const STREAMING_TILLVAL = ['SK-BLD-TJN-0005', 'SK-TJN-0002', 'SK-BLD-STR-0016', 'SK-BLD-ACC-0030'];

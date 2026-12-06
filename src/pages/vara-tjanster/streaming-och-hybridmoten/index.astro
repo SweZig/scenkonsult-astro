@@ -45,6 +45,7 @@ const paket = buildPaket3(STREAMING_PAKET);
 const tillvalNot: Record<string, string> = {
   'SK-BLD-TJN-0005': 'Kör kamerorna, bildmixern och strömmen — minst 2 timmar',
   'SK-TJN-0002': 'Sköter ljud och presentationer i salen — minst 2 timmar',
+  'SK-BLD-STR-0016': 'Reservlina över 5G om lokalens internet bryts',
   'SK-BLD-ACC-0030': 'Streamingdator eller dator för Teams och Zoom',
 };
 const tillval = STREAMING_TILLVAL.map((a) => rad(a, tillvalNot[a], a.includes('TJN') ? 'Tjänster' : 'Bild'));
@@ -71,7 +72,7 @@ const faq = [
   { q: 'Varför är ljudet så viktigt i ett hybridmöte?', a: 'Deltagarna på distans klagar sällan på bilden men ofta på ljudet: eko, för låg nivå eller att publikens frågor inte hörs. Ljudmixern för hybridmöten skickar salens mikrofoner till Teams eller Zoom och spelar upp deltagarna på distans i salen utan att de hör sitt eget eko (mix-minus). Med en publikmikrofon hörs även frågorna från salen.' },
   { q: 'Vad är en PTZ-kamera?', a: 'En fjärrstyrd kamera som kan panorera, tilta och zooma (pan, tilt, zoom). Den sitter på ett stativ eller en vägg och styrs från en joystick, bildmixern eller en webbläsare. Våra kameror kan dessutom följa talaren automatiskt, så att en enda tekniker kan köra flera kameror.' },
   { q: 'Behöver vi en tekniker?', a: 'Hybridmöte-paketet kopplar ni själva till er dator med USB. För streaming med flera kameror rekommenderar vi en kameratekniker som kör kamerorna, bildmixern och strömmen, så att ni kan fokusera på innehållet. Tekniker bokas per timme, minst 2 timmar, och tillkommer.' },
-  { q: 'Vilket internet behövs för att streama?', a: 'En stabil trådad uppkoppling är viktigast — hotellens och kontorens wifi är den vanligaste orsaken till att en sändning bryts. Be lokalen om ett nätverksuttag med fast uppkoppling till streamingdatorn och testa i förväg. Vi kontrollerar uppkopplingen före start när vår tekniker kör sändningen.' },
+  { q: 'Vilket internet behövs för att streama?', a: 'En stabil trådad uppkoppling är viktigast — hotellens och kontorens wifi är den vanligaste orsaken till att en sändning bryts. Be lokalen om ett nätverksuttag med fast uppkoppling till streamingdatorn och testa i förväg. Hyr gärna vår 5G-router som reservlina, så fortsätter sändningen över mobilnätet om lokalens internet bryts. Vi kontrollerar uppkopplingen före start när vår tekniker kör sändningen.' },
   { q: 'Kan vi spela in konferensen?', a: 'Ja. Bildmixern spelar in den färdiga bilden på USB, och ljudmixern spelar in alla mikrofoner på separata spår. Ni får filerna efter eventet och kan klippa dem eller lägga upp dem direkt.' },
   { q: 'Ingår leverans och uppkoppling?', a: 'Nej. Utrustningen hyrs per dygn; leverans, montering och tekniker tillkommer och räknas fram i kassan eller offereras separat. Hämtar ni själva i Vällingby går allt att hyra som det är.' },
 ];
@@ -129,7 +130,7 @@ const faqSchema = {
   <ProduktRader
     eyebrow="Tillval"
     rubrik="Vi kör sändningen åt er"
-    lead="Kameratekniker kör kamerorna, bildmixern och strömmen och kontrollerar internet och ljud före start. Konferenstekniker sköter ljud och presentationer i salen."
+    lead="Kameratekniker kör kamerorna, bildmixern och strömmen och kontrollerar internet och ljud före start. Konferenstekniker sköter ljud och presentationer i salen. Och med 5G-routern som reservlina står sändningen inte och faller med lokalens internet."
     rader={tillval}
   />
 
