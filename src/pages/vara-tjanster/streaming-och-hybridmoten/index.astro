@@ -12,6 +12,8 @@ import ProduktRader from '../../../components/event/ProduktRader.astro';
 import EventFaq from '../../../components/event/EventFaq.astro';
 import SlutRuta from '../../../components/event/SlutRuta.astro';
 import BildVidare from '../../../components/BildVidare.astro';
+import PopularaPaket from '../../../components/PopularaPaket.astro';
+import EventBilder from '../../../components/EventBilder.astro';
 import bildData from '../../../data/bild.json';
 import ljudData from '../../../data/ljud.json';
 import tjansterData from '../../../data/tjanster.json';
@@ -127,6 +129,11 @@ const faqSchema = {
     notis="Priserna är summan av paketets artiklar per dygn. Leverans, montering och tekniker tillkommer och offereras separat."
   />
 
+  <!-- Topplista och referensrad ur Supabase (kategori "streaming", /admin/topplistor/
+       och /admin/referenscase/). Utan rader renderar de ingenting — fylls när
+       de första uppdragen är levererade. -->
+  <PopularaPaket data={bildData} kategori="streaming" category="Streaming" />
+
   <ProduktRader
     eyebrow="Tillval"
     rubrik="Vi kör sändningen åt er"
@@ -181,6 +188,8 @@ const faqSchema = {
     rader={bildTillagg}
     lankar={[{ label: 'TV-skärmar', href: '/vara-tjanster/hyra-bild-tv-skarmar/' }]}
   />
+
+  <EventBilder kategori="streaming" />
 
   <EventFaq rubrik="Vanliga frågor om streaming och hybridmöten" faq={faq} />
 
