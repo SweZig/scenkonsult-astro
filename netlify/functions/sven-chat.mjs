@@ -251,7 +251,11 @@ Kolumnhögtalare:/vara-tjanster/hyra-ljud/kolumnhogtalare/
 — Bild
 Bild (hub):   /vara-tjanster/hyra-bild/
 Projektor:    /vara-tjanster/hyra-bild-projektorer-skarmar/
+TV-skärm:     /vara-tjanster/hyra-bild-tv-skarmar/
 LED-vägg:     /vara-tjanster/hyra-bild-led-vagg/
+LED-trailer:  /vara-tjanster/hyra-bild-led-trailer/
+Konferens-AV: /vara-tjanster/konferens-av/
+Streaming & hybridmöten: /vara-tjanster/streaming-och-hybridmoten/
 
 — Ljus
 Ljus (hub):   /vara-tjanster/hyra-ljus/

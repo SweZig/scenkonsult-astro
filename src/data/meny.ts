@@ -26,7 +26,8 @@ export interface MenyPanelRad {
   beskrivning?: string;
 }
 
-/** Tjänster: fyra kolumner med grupper (dator), samma ordning uppifrån och ner (mobil) */
+/** Tjänster: fem kolumner med grupper (dator), samma ordning uppifrån och ner (mobil).
+ *  Antalet kolumner styr megamenyns rutnät (--tj-kol i Layout.astro). */
 export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   [
     {
@@ -57,17 +58,23 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   ],
   [
     {
+      namn: 'Bild', href: '/vara-tjanster/hyra-bild/', lankar: [
+        { namn: 'Projektorer & dukar', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/' },
+        { namn: 'TV-skärmar', href: '/vara-tjanster/hyra-bild-tv-skarmar/' },
+        { namn: 'LED-väggar', href: '/vara-tjanster/hyra-bild-led-vagg/' },
+        { namn: 'LED-trailers', href: '/vara-tjanster/hyra-bild-led-trailer/' },
+        { namn: 'Konferensteknik', href: '/vara-tjanster/konferens-av/' },
+        { namn: 'Streaming & hybridmöten', href: '/vara-tjanster/streaming-och-hybridmoten/', nytt: true },
+      ],
+    },
+  ],
+  [
+    {
       namn: 'Scen', href: '/vara-tjanster/hyra-scen/', lankar: [
         { namn: 'Scenpodier – bygg din scen', href: '/vara-tjanster/hyra-scen/#scen-konfigurator', framhavd: true },
         { namn: 'Färdiga scenpaket', href: '/vara-tjanster/hyra-scen/#scenpaket' },
         { namn: 'Scenkjol & tillbehör', href: '/vara-tjanster/hyra-scen/#scenkjol' },
         { namn: 'Pipe & Drape', href: '/vara-tjanster/hyra-scen/pipe-drape/' },
-      ],
-    },
-    {
-      namn: 'Bild', href: '/vara-tjanster/hyra-bild/', lankar: [
-        { namn: 'Projektor & skärm', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/' },
-        { namn: 'LED-vägg', href: '/vara-tjanster/hyra-bild-led-vagg/' },
       ],
     },
   ],

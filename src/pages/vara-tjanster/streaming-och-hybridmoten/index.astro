@@ -1,0 +1,214 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import KunskapBlock from '../../../components/KunskapBlock.astro';
+import ModernHero from '../../../components/ModernHero.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import ElTillbehorCard from '../../../components/ElTillbehorCard.astro';
+import TreSteg from '../../../components/TreSteg.astro';
+import EventPaket from '../../../components/event/EventPaket.astro';
+import ProduktRader from '../../../components/event/ProduktRader.astro';
+import EventFaq from '../../../components/event/EventFaq.astro';
+import SlutRuta from '../../../components/event/SlutRuta.astro';
+import BildVidare from '../../../components/BildVidare.astro';
+import bildData from '../../../data/bild.json';
+import ljudData from '../../../data/ljud.json';
+import tjansterData from '../../../data/tjanster.json';
+import { STREAMING_PAKET, STREAMING_TILLVAL } from '../../../data/streamingPaket';
+import { buildPaket3 } from '../../../utils/paket';
+
+// Streamingsortimentet: bild.json → tillbehor med group "streaming-*".
+// Allt slås upp på artikelnummer eller grupp — aldrig på plats i listan.
+const aktiv = (x: any) => x && x.active !== false;
+const grupp = (g: string) => (bildData.tillbehor as any[]).filter((t) => t.group === g && aktiv(t));
+const kameror = grupp('streaming-kamera');
+const ljudprod = grupp('streaming-ljud');
+const natverk = grupp('streaming-natverk');
+
+const _alla: any[] = [
+  ...bildData.products,
+  ...bildData.tillbehor,
+  ...(ljudData as any).mikrofoner ?? [],
+  ...(ljudData as any).tillbehor_mikrofon ?? [],
+  ...(ljudData as any).tillbehor_ljud ?? [],
+  ...(tjansterData as any).services ?? [],
+];
+const p = (artno: string) => _alla.find((x) => x.artno === artno && aktiv(x));
+const rad = (artno: string, not: string, kategori = 'Bild') => ({ produkt: p(artno), not, kategori });
+
+const paket = buildPaket3(STREAMING_PAKET);
+
+const tillvalNot: Record<string, string> = {
+  'SK-BLD-TJN-0005': 'Kör kamerorna, bildmixern och strömmen — minst 2 timmar',
+  'SK-TJN-0002': 'Sköter ljud och presentationer i salen — minst 2 timmar',
+  'SK-BLD-ACC-0030': 'Streamingdator eller dator för Teams och Zoom',
+};
+const tillval = STREAMING_TILLVAL.map((a) => rad(a, tillvalNot[a], a.includes('TJN') ? 'Tjänster' : 'Bild'));
+
+// Från övriga sortimentet: det som brukar behövas runt en sändning.
+const ljudTillagg = [
+  rad('SK-LJD-MIK-0022', 'Mygga för talare och moderator — rent ljud i strömmen', 'Ljud'),
+  rad('SK-LJD-MIK-0023', 'Headset när talaren rör sig på scen', 'Ljud'),
+  rad('SK-LJD-MIK-0026', 'Två handmikrofoner för panel och frågestund', 'Ljud'),
+  rad('SK-LJD-MIK-0013', 'Tar bort brum när datorns ljud kopplas till mixern', 'Ljud'),
+  rad('SK-LJD-MIK-0002', 'XLR-kablar till mikrofonmottagarna', 'Ljud'),
+];
+const bildTillagg = [
+  rad('SK-BLD-0004', 'Visar deltagarna på distans för salen'),
+  rad('SK-BLD-ACC-0003', 'Golvstativ till skärmen'),
+  rad('SK-BLD-ACC-0031', 'Moderatorn ser chatten och frågorna från distans'),
+  rad('SK-BLD-ACC-0033', 'Bildmixer för HDMI-kameror och datorer, streamar direkt'),
+  rad('SK-BLD-ACC-0020', 'Kopplar SDI-kamera till HDMI-skärm eller vice versa'),
+  rad('SK-BLD-ACC-0016', 'Långa HDMI-dragningar utan signalförlust'),
+];
+const sdiKablar = ['SK-BLD-ACC-0022', 'SK-BLD-ACC-0023', 'SK-BLD-ACC-0024', 'SK-BLD-ACC-0025'].map(p).filter(Boolean);
+
+const franPaket = Math.min(...paket.map((x) => x.franPris));
+const kr = (n: number) => n.toLocaleString('sv-SE');
+
+const faq = [
+  { q: 'Vad är skillnaden mellan hybridmöte och streaming?', a: 'I ett hybridmöte deltar personer på distans aktivt, oftast i Teams eller Zoom — de ska både se och höras i salen. Vid streaming sänds konferensen ut till tittare som bara lyssnar och tittar, till exempel på YouTube, LinkedIn eller en egen plattform. Utrustningen överlappar, men hybridmötet kräver att ljudet fungerar åt båda hållen.' },
+  { q: 'Varför är ljudet så viktigt i ett hybridmöte?', a: 'Deltagarna på distans klagar sällan på bilden men ofta på ljudet: eko, för låg nivå eller att publikens frågor inte hörs. Ljudmixern för hybridmöten skickar salens mikrofoner till Teams eller Zoom och spelar upp deltagarna på distans i salen utan att de hör sitt eget eko (mix-minus). Med en publikmikrofon hörs även frågorna från salen.' },
+  { q: 'Vad är en PTZ-kamera?', a: 'En fjärrstyrd kamera som kan panorera, tilta och zooma (pan, tilt, zoom). Den sitter på ett stativ eller en vägg och styrs från en joystick, bildmixern eller en webbläsare. Våra kameror kan dessutom följa talaren automatiskt, så att en enda tekniker kan köra flera kameror.' },
+  { q: 'Behöver vi en tekniker?', a: 'Hybridmöte-paketet kopplar ni själva till er dator med USB. För streaming med flera kameror rekommenderar vi en kameratekniker som kör kamerorna, bildmixern och strömmen, så att ni kan fokusera på innehållet. Tekniker bokas per timme, minst 2 timmar, och tillkommer.' },
+  { q: 'Vilket internet behövs för att streama?', a: 'En stabil trådad uppkoppling är viktigast — hotellens och kontorens wifi är den vanligaste orsaken till att en sändning bryts. Be lokalen om ett nätverksuttag med fast uppkoppling till streamingdatorn och testa i förväg. Vi kontrollerar uppkopplingen före start när vår tekniker kör sändningen.' },
+  { q: 'Kan vi spela in konferensen?', a: 'Ja. Bildmixern spelar in den färdiga bilden på USB, och ljudmixern spelar in alla mikrofoner på separata spår. Ni får filerna efter eventet och kan klippa dem eller lägga upp dem direkt.' },
+  { q: 'Ingår leverans och uppkoppling?', a: 'Nej. Utrustningen hyrs per dygn; leverans, montering och tekniker tillkommer och räknas fram i kassan eller offereras separat. Hämtar ni själva i Vällingby går allt att hyra som det är.' },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Layout
+  title="Hyra Streamingutrustning & Hybridmöte i Stockholm"
+  description={`Hyr streaming- och videokonferensutrustning i Stockholm: PTZ-kameror, bildmixer och ljud för hybridmöten. Paket från ${kr(franPaket)} kr/dygn, kameratekniker som tillval.`}
+  schemaExtra={faqSchema}
+>
+
+  <ModernHero
+    bild={{ src: '/images/tjanster/plugg_bild_streaming.webp', w: 800, h: 1000, alt: 'PTZ-kamera med 30x zoom för streaming och hybridmöten' }}
+    knappar={[{ label: 'Se paketen', href: '#paket' }, { label: 'Begär offert', href: '/varukorg/' }]}
+    eyebrow="Bild · Streaming & hybridmöten"
+    h1="Streaming & hybridmöten i"
+    h1Accent="Stockholm"
+    intro="Hyr kameror, bildmixer och ljud som gör att deltagarna på distans ser och hör lika bra som salen. PTZ-kameror som följer talaren, en ljudmixer byggd för Teams och Zoom, och nätverk som håller hela dagen. Hyr utrustningen som den är, eller låt vår kameratekniker köra sändningen."
+    breadcrumbs={[
+      { label: 'Hem', href: '/' },
+      { label: 'Våra tjänster', href: '/vara-tjanster/' },
+      { label: 'Hyra bild', href: '/vara-tjanster/hyra-bild/' },
+      { label: 'Streaming & hybridmöten' },
+    ]}
+    chips={[
+      { html: `Paket från <span data-exkl="${franPaket}">${kr(franPaket)}</span>&nbsp;kr / dygn` },
+      'PTZ-kameror 20x–30x',
+      'Ljud utan eko i Teams & Zoom',
+      'Kameratekniker',
+      'Leverans i Storstockholm',
+    ]}
+  />
+
+  <TreSteg rubrik="Hybridmöte, streaming eller båda?" lead="Tre frågor som avgör vad ni behöver." steg={[
+    { rubrik: 'Ska distans delta eller titta?', text: 'Delta i Teams eller Zoom → hybridmöte: kamera, skärm för deltagarna på distans och ljud åt båda hållen. Bara titta → streaming: kameror och bildmixer, ljudet går en väg.' },
+    { rubrik: 'Hur stort är rummet?', text: 'Runt ett bord med upp till ca 12 personer räcker en USB-kamera och en konferenshögtalare. I en sal med scen behövs PTZ-kameror, mikrofoner och ljudmixer för hybridmöten.' },
+    { rubrik: 'Vem kör sändningen?', text: 'Hybridmöte-paketet kopplar ni själva till er dator. Vid flera kameror kör vår kameratekniker kameror, bildmixer och ström, medan konferenstekniker sköter salen.' },
+  ]}>
+    <a href="#paket" class="sk-knapp sk-knapp-p">Se paketen</a>
+    <a href="/vara-tjanster/konferens-av/" class="sk-knapp">Konferensteknik i salen</a>
+  </TreSteg>
+
+  <EventPaket
+    eyebrow="Paket"
+    rubrik="Från hybridmöte till flerkamerasändning"
+    lead="Tre utgångspunkter. Lägg paketet i varukorgen som det är, eller begär offert så justerar vi efter lokalen och antalet kameror."
+    paket={paket}
+    notis="Priserna är summan av paketets artiklar per dygn. Leverans, montering och tekniker tillkommer och offereras separat."
+  />
+
+  <ProduktRader
+    eyebrow="Tillval"
+    rubrik="Vi kör sändningen åt er"
+    lead="Kameratekniker kör kamerorna, bildmixern och strömmen och kontrollerar internet och ljud före start. Konferenstekniker sköter ljud och presentationer i salen."
+    rader={tillval}
+  />
+
+  <section id="kameror" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12" style="scroll-margin-top:180px">
+    <SectionHeader
+      eyebrow="Bild"
+      h2="Kameror, bildmixer och styrning"
+      lead="PTZ-kameror som följer talaren automatiskt, bildmixer som styr upp till fyra kameror och joystick för mjuka rörelser. Klicka på en produkt för full specifikation."
+      marginBottom="1.5rem"
+    />
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {kameror.map((k) => (
+        <ProductCard id={k.artno} artno={k.artno} name={k.name} price={k.price} priceNote={k.priceNote} image={k.image} alt={k.name} description={k.description} specs={k.specs ?? []} category="Streaming" bulky={k.bulky} forceLeverans={k.forceLeverans} />
+      ))}
+    </div>
+  </section>
+
+  <section id="ljud" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12" style="scroll-margin-top:180px">
+    <SectionHeader
+      eyebrow="Ljud"
+      h2="Ljud för hybridmöten"
+      lead="Det är ljudet som avgör om ett hybridmöte fungerar. Ljudmixern skickar salens mikrofoner till Teams eller Zoom och spelar upp deltagarna på distans i salen — utan att de hör sitt eget eko."
+      marginBottom="1.5rem"
+    />
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {ljudprod.map((l) => (
+        <ProductCard id={l.artno} artno={l.artno} name={l.name} price={l.price} priceNote={l.priceNote} image={l.image} alt={l.name} description={l.description} specs={l.specs ?? []} category="Streaming" bulky={l.bulky} forceLeverans={l.forceLeverans} />
+      ))}
+    </div>
+  </section>
+
+  <ProduktRader
+    id="mikrofoner"
+    eyebrow="Från ljudsortimentet"
+    rubrik="Mikrofoner och kablar"
+    lead="Shure SLXD för talare och panel, och en aktiv DI-box som tar bort brum när datorns ljud kopplas in."
+    rader={ljudTillagg}
+    lankar={[{ label: 'Konferensteknik', href: '/vara-tjanster/konferens-av/' }]}
+  />
+
+  <section id="natverk" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-12" style="scroll-margin-top:180px">
+    <SectionHeader
+      eyebrow="Nätverk & kablar"
+      h2="Nätverk, SDI och kablar"
+      lead="PTZ-kamerorna får bild, styrning och ström över en nätverkskabel via PoE-switchen. SDI tar bilden till bildmixern över långa avstånd."
+      marginBottom="1.5rem"
+    />
+    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      {[...natverk, ...sdiKablar].map((t: any) => (
+        <ElTillbehorCard img={t.image} name={t.name} excl={t.price} desc={t.description} category="Streaming" artno={t.artno} slug={t.slug} />
+      ))}
+    </div>
+  </section>
+
+  <ProduktRader
+    id="bild-i-salen"
+    eyebrow="Från bildsortimentet"
+    rubrik="Bild i salen"
+    lead="Skärm så att salen ser deltagarna på distans, scenmonitor för moderatorn och konverterare som får allt att prata med varandra."
+    rader={bildTillagg}
+    lankar={[{ label: 'TV-skärmar', href: '/vara-tjanster/hyra-bild-tv-skarmar/' }]}
+  />
+
+  <EventFaq rubrik="Vanliga frågor om streaming och hybridmöten" faq={faq} />
+
+  <BildVidare nuvarande="/vara-tjanster/streaming-och-hybridmoten/" />
+
+  <SlutRuta rubrik="Berätta om mötet — vi föreslår en lösning." text="Antal i salen, antal på distans, plattform och datum räcker." />
+
+  <KunskapBlock
+    guides={[
+      { href: '/for/guider/sdi-hdmi-fiber-guide/', label: 'HDMI, SDI & fiber' },
+      { href: '/for/guider/konferens-av-checklista/', label: 'Konferens AV — checklista' },
+      { href: '/for/guider/hyra-tradlos-mikrofon/', label: 'Hyra trådlös mikrofon' },
+    ]}
+    videos={[
+      { slug: 'kontakter-bild', label: 'Kontakter inom bild' },
+      { slug: 'hur-det-fungerar', label: 'Hur det fungerar att hyra hos oss' },
+    ]}
+  />
+
+</Layout>

@@ -6,10 +6,10 @@ import SectionHeader from '../../../components/SectionHeader.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import CartButton from '../../../components/CartButton.astro';
 import ElTillbehorCard from '../../../components/ElTillbehorCard.astro';
-import TrossPromoBanner from '../../../components/TrossPromoBanner.astro';
 import KonferensAppPromo from '../../../components/KonferensAppPromo.astro';
+import StreamingPlugg from '../../../components/StreamingPlugg.astro';
+import BildVidare from '../../../components/BildVidare.astro';
 import bildData from '../../../data/bild.json';
-import ledData from '../../../data/led-paneler.json';
 import _tjansterData from '../../../data/tjanster.json';
 import _ljusData from '../../../data/ljus.json';
 const faqSchema = {
@@ -39,37 +39,32 @@ const dukSkJson = (d: any) => JSON.stringify({
   manualUrl: d.manualUrl ?? '',
 });
 const _low = (items: any[]) => Math.min(...items.filter((x: any) => x?.price).map((x: any) => x.price));
-const _heroFranExcl = _low((bildData as any).products);
+const _heroFranExcl = _low((bildData as any).products.filter((x: any) => x.section === 'projektor' && x.active !== false));
 const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
-// LED-banderollen: priserna räknas ur led-paneler.json (stod inskrivna och hade glidit).
-const _ledIndoor = Math.min(...(ledData.paneler as any[]).filter((p: any) => p.indoor_outdoor === 'indoor').map((p: any) => p.price_per_day_excl));
-const _ledOutdoor = Math.min(...(ledData.paneler as any[]).filter((p: any) => p.indoor_outdoor === 'outdoor').map((p: any) => p.price_per_day_excl));
-const _ledRigg = (ledData.tillbehor as any).rigg?.price_per_column;
-const _ledTross = (ledData.tillbehor as any).tross?.price_per_column;
 const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
 ---
 <Layout
   schemaExtra={faqSchema}
-  title="Hyra Projektor & Storbildsskärm Stockholm — Från 399 kr/dygn"
-  description="Hyr projektor och storbildsskärm i Stockholm från 399 kr/dygn. FHD, 4K, 65–85″ Samsung-skärmar och utomhusskärmar. Levereras klart i Storstockholm. ✓ Sedan 1986"
+  title={`Hyra Projektor & Projektorduk Stockholm — Från ${_kr(_heroFranExcl)} kr/dygn`}
+  description={`Hyr projektor och projektorduk i Stockholm från ${_kr(_heroFranExcl)} kr/dygn. Full HD och 4K som klarar dagsljus, dukar 70–200″ och tillbehör. Leverans i Storstockholm.`}
 >
 
   <ModernHero
-    eyebrow="Bild · Projektor & skärm"
-    h1="Hyr projektor & skärm i"
+    eyebrow="Bild · Projektorer & dukar"
+    h1="Hyr projektor & duk i"
     h1Accent="Stockholm"
-    intro="Hyr projektor, storbildsskärm eller moduluppbyggd LED-vägg för konferens, presentation och event i Stockholm. Vi levererar hela lösningen med stativ, duk och kablar. Transport och montering tillkommer separat."
+    intro="Hyr projektor och projektorduk för konferens, föreläsning och visning i Stockholm — BenQ i Full HD och 4K UHD som klarar dagsljus, dukar från 70 till 200″ och kablar, stativ och clickers som får allt att fungera. Transport och montering tillkommer separat."
     breadcrumbs={[
       { label: "Hem", href: "/" },
       { label: "Våra tjänster", href: "/vara-tjanster/" },
       { label: "Hyra bild", href: "/vara-tjanster/hyra-bild/" },
-      { label: "Projektor & skärm" }
+      { label: "Projektorer & dukar" }
     ]}
     chips={[
       { html: `Från <span class="sk-price-excl">${_heroFranExcl.toLocaleString('sv')}&nbsp;kr</span><span class="sk-price-incl hidden">${_heroFranInkl.toLocaleString('sv')}&nbsp;kr</span> / dygn` },
       "Klarar dagsljus",
       "Full HD och 4K",
-      "LED-vägg & trailerscen",
+      "Dukar 70–200″",
       "Leverans i Storstockholm",
     ]}
   />
@@ -104,115 +99,21 @@ const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
     </div>
   </section>
 
-  <!-- LED SKÄRMAR -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
-    <SectionHeader
-      eyebrow="Sortiment"
-      h2="LED Skärmar"
-      lead="Professionella 4K-skärmar från Samsung i 65&quot;, 75&quot; och 85&quot; för konferens, mässa, showroom och event."
-      marginBottom="1.5rem"
-    />
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {bildData.products.filter(p => p.section === 'skarm' && p.active !== false).map(p => (
-        <ProductCard
-          id={p.artno}
-          artno={p.artno}
-          name={p.name}
-          price={p.price}
-          priceNote={p.priceNote}
-          image={p.image}
-          alt={p.alt}
-          description={p.description}
-          specs={p.specs ?? []}
-          category="Projektor & skärm"
-          bulky={p.bulky}
-          forceLeverans={p.forceLeverans}
-          manualUrl={p.manualUrl}
-        />
-      ))}
+  <!-- ANDRA BILDVAL — skärmar och LED har egna sidor sedan 2026-12-06. Ankarna
+       #skarm och #led-trailer ligger kvar så att äldre länkar landar rätt. -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <div class="ab-rad">
+      <span class="ab-text"><strong>Ljust rum eller utomhus?</strong> Då är skärm eller LED rätt val.</span>
+      <span class="ab-lankar">
+        <a id="skarm" href="/vara-tjanster/hyra-bild-tv-skarmar/" class="sk-knapp">TV-skärmar 65″–85″</a>
+        <a href="/vara-tjanster/hyra-bild-led-vagg/" class="sk-knapp">LED-väggar</a>
+        <a id="led-trailer" href="/vara-tjanster/hyra-bild-led-trailer/" class="sk-knapp">LED-trailers</a>
+      </span>
     </div>
-
-    <!-- Tips-banner: leder till tillbehörsavsnittet -->
-    <a href="#projektorduk" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin:2rem 0 0;padding:1rem 1.4rem;background:rgba(196,181,244,0.07);border:1px solid rgba(196,181,244,0.22);border-radius:12px;text-decoration:none;transition:background 0.18s, border-color 0.18s;" onmouseover="this.style.background='rgba(196,181,244,0.12)';this.style.borderColor='rgba(196,181,244,0.4)'" onmouseout="this.style.background='rgba(196,181,244,0.07)';this.style.borderColor='rgba(196,181,244,0.22)'">
-      <span style="display:flex;align-items:center;gap:0.7rem;color:rgba(255,255,255,0.82);font-size:0.92rem;line-height:1.5;">
-        <span aria-hidden="true" style="font-size:1.15rem;line-height:1;flex-shrink:0;">💡</span>
-        <span><strong style="color:white;font-weight:600;">Glöm inte tillbehören</strong> — projektordukar, HDMI- och SDI-kablar, golvstativ, splitters, mediaspelare och clickers kompletterar bilden.</span>
-      </span>
-      <span style="display:inline-flex;align-items:center;gap:0.4rem;color:#c4b5f4;font-family:'Space Grotesk',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;flex-shrink:0;">
-        Se tillbehör
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-      </span>
-    </a>
   </section>
 
   <!-- Scenkonsult Konferens — vårt körverktyg, ingår med tekniker -->
   <KonferensAppPromo rubrik="Presentationsskärm till konferensen? Vi kör presentationerna åt er" />
-
-  <!-- LED-VÄGG — kampanjbanner (mellan LED-skärmar och trailer) -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
-    <SectionHeader
-      eyebrow="Sortiment"
-      h2="LED-vägg"
-      lead="Sömlös storbild för konferens, mässa och event — färdig kampanjlösning på tross, eller bygg din egen modulvägg i konfiguratorn."
-      marginBottom="1.5rem"
-    />
-    <TrossPromoBanner />
-  </section>
-
-  <!-- LED-VÄGG CTA-BANNER — leder till konfigurator -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-    <a href="/vara-tjanster/hyra-bild-led-vagg/" class="led-cta-banner" aria-label="Bygg din egen LED-vägg">
-      <div class="led-cta-bg" aria-hidden="true"></div>
-      <div class="led-cta-images" aria-hidden="true">
-        <img src="/images/bild/pp_bld_led_500x500.webp" alt="" loading="lazy" class="led-cab-1" width="180" height="180" />
-        <img src="/images/bild/pp_bld_led_500x1000.webp" alt="" loading="lazy" class="led-cab-2" width="120" height="240" />
-      </div>
-      <div class="led-cta-content">
-        <span class="led-cta-tag">Bygg din egen · Bild & video</span>
-        <h2 class="led-cta-title">Hyr LED-vägg — bygg den exakt som du vill</h2>
-        <p class="led-cta-desc">Modulära kabinett för indoor och outdoor. Räkna ut storlek, upplösning, effekt och pris i vår konfigurator.</p>
-        <ul class="led-cta-bullets">
-          <li><strong>Indoor</strong> P1.95 / P2.604 från <strong>{_kr(_ledIndoor)} kr/dygn</strong></li>
-          <li><strong>Outdoor</strong> P3.91 IP65 från <strong>{_kr(_ledOutdoor)} kr/dygn</strong></li>
-          <li>Ground support från <strong>{_kr(_ledRigg)} kr</strong> eller tross från <strong>{_kr(_ledTross)} kr</strong> per kolumn</li>
-        </ul>
-        <span class="led-cta-btn">
-          Bygg din LED-vägg
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </span>
-      </div>
-    </a>
-  </section>
-
-  <!-- MOBILA LED SKÄRMAR PÅ TRAILER -->
-  <section id="led-trailer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10" style="scroll-margin-top:180px">
-    <SectionHeader
-      eyebrow="Sortiment"
-      h2="Mobila LED skärmar på Trailer"
-      lead="Storbildslösningar för utomhusevent, festival och sportarrangemang. Levereras färdigriggat på trailer — 7 m², 11 m² eller 21 m² LED-yta med pixelpitch P3.9."
-      marginBottom="1.5rem"
-    />
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {bildData.products.filter(p => p.section === 'trailer' && p.active !== false).map(p => (
-        <ProductCard
-          id={p.artno}
-          artno={p.artno}
-          name={p.name}
-          price={p.price}
-          priceNote={p.priceNote}
-          image={p.image}
-          alt={p.alt}
-          description={p.description}
-          specs={p.specs ?? []}
-          videoSrc={p.video}
-          category="Projektor & skärm"
-          bulky={p.bulky}
-          forceLeverans={p.forceLeverans}
-          manualUrl={p.manualUrl}
-        />
-      ))}
-    </div>
-  </section>
 
   <!-- PROJEKTORDUKAR -->
   <section id="projektorduk" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16" style="scroll-margin-top:180px">
@@ -288,6 +189,8 @@ const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
 
 
 
+  <StreamingPlugg />
+
   <!-- MEDIA & INNEHÅLLSTJÄNSTER -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
     <SectionHeader
@@ -297,7 +200,7 @@ const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
       marginBottom="1.5rem"
     />
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      {_tjansterData.services?.filter((s:any) => s.categories?.includes('bild')).map((svc: any) => (
+      {_tjansterData.services?.filter((s:any) => s.categories?.includes('bild') && s.artno !== 'SK-BLD-TJN-0005').map((svc: any) => (
         <article class="bg-brand-navy border border-white/10 hover:border-brand-orange/40 rounded-2xl overflow-hidden transition-all group flex flex-col">
           <div class="bg-brand-dark overflow-hidden" style="aspect-ratio:1024/853">
             <img src={svc.image} alt={svc.alt ?? svc.name} width="800" height="665" loading="lazy"
@@ -334,144 +237,11 @@ const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
 
 
 <style>
-  .led-cta-banner {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    border-radius: 20px;
-    text-decoration: none;
-    color: inherit;
-    background: linear-gradient(135deg, #2a1f6b 0%, #1e1850 50%, #0c0a24 100%);
-    border: 1px solid rgba(196, 181, 244, 0.25);
-    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  }
-  .led-cta-banner:hover {
-    border-color: rgba(196, 181, 244, 0.6);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 48px rgba(196, 181, 244, 0.15);
-  }
-  .led-cta-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 20% 50%, rgba(196, 181, 244, 0.15) 0%, transparent 50%),
-      radial-gradient(circle at 80% 30%, rgba(196, 181, 244, 0.08) 0%, transparent 50%);
-    pointer-events: none;
-  }
-  .led-cta-banner::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(196, 181, 244, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(196, 181, 244, 0.04) 1px, transparent 1px);
-    background-size: 32px 32px;
-    pointer-events: none;
-  }
-  .led-cta-images {
-    position: absolute;
-    right: clamp(1.5rem, 4vw, 3.5rem);
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: flex-end;
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-    pointer-events: none;
-  }
-  .led-cab-1 {
-    height: clamp(120px, 18vw, 200px);
-    width: auto;
-    filter: drop-shadow(0 8px 24px rgba(196, 181, 244, 0.3));
-    opacity: 0.95;
-  }
-  .led-cab-2 {
-    height: clamp(160px, 24vw, 280px);
-    width: auto;
-    filter: drop-shadow(0 8px 24px rgba(196, 181, 244, 0.3));
-    opacity: 0.95;
-  }
-  @media (max-width: 768px) {
-    .led-cta-images { display: none; }
-  }
-  .led-cta-content {
-    position: relative;
-    padding: clamp(1.5rem, 4vw, 2.75rem);
-    max-width: 65%;
-  }
-  @media (max-width: 768px) {
-    .led-cta-content { max-width: 100%; }
-  }
-  .led-cta-tag {
-    display: inline-block;
-    background: rgba(196, 181, 244, 0.18);
-    color: #c4b5f4;
-    padding: 0.35rem 0.85rem;
-    border-radius: 99px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    border: 1px solid rgba(196, 181, 244, 0.3);
-    margin-bottom: 1rem;
-  }
-  .led-cta-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-    line-height: 1.15;
-    color: white;
-    margin: 0 0 0.75rem;
-  }
-  .led-cta-desc {
-    color: rgba(255, 255, 255, 0.72);
-    font-size: clamp(0.9rem, 1.6vw, 1rem);
-    line-height: 1.55;
-    margin: 0 0 1.25rem;
-  }
-  .led-cta-bullets {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-  .led-cta-bullets li {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.88rem;
-    padding-left: 1.25rem;
-    position: relative;
-  }
-  .led-cta-bullets li::before {
-    content: "→";
-    position: absolute;
-    left: 0;
-    color: #c4b5f4;
-    font-weight: 700;
-  }
-  .led-cta-bullets strong {
-    color: white;
-    font-weight: 600;
-  }
-  .led-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    background: #c4b5f4;
-    color: #0c0a24;
-    padding: 0.85rem 1.5rem;
-    border-radius: 10px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    transition: background 0.2s, transform 0.2s;
-  }
-  .led-cta-banner:hover .led-cta-btn {
-    background: #e2dcfb;
-    transform: translateX(4px);
-  }
+  .ab-rad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.4rem; border-radius: 14px; background: rgba(196,181,244,0.07); border: 1px solid rgba(196,181,244,0.22); }
+  .ab-text { color: rgba(255,255,255,0.82); font-size: 0.95rem; }
+  .ab-text strong { color: #fff; font-weight: 600; }
+  .ab-lankar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .ab-lankar .sk-knapp { font-size: 0.85rem; padding: 0.55rem 1rem; scroll-margin-top: 220px; }
 
   /* ── PROJEKTORDUKAR — Grid + kort ───────────────────────────── */
   .duk-grid {
@@ -557,6 +327,8 @@ const _kr = (n: number) => new Intl.NumberFormat('sv-SE').format(n);
   }
 
 </style>
+
+  <BildVidare nuvarande="/vara-tjanster/hyra-bild-projektorer-skarmar/" />
 
   <KunskapBlock
     guides={[

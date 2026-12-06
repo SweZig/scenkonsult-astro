@@ -992,8 +992,11 @@ input[type="time"].field-input::-webkit-calendar-picker-indicator {
       };
     }
     // Bild
-    add(_bildJson.products,  'Projektor & skärm', '/vara-tjanster/hyra-bild-projektorer-skarmar/');
-    add(_bildJson.tillbehor, 'Projektor & skärm', '/vara-tjanster/hyra-bild-projektorer-skarmar/');
+    add(_bildJson.products.filter((p: any) => p.section === 'skarm'),   'TV-skärm',    '/vara-tjanster/hyra-bild-tv-skarmar/');
+    add(_bildJson.products.filter((p: any) => p.section === 'trailer'), 'LED-trailer', '/vara-tjanster/hyra-bild-led-trailer/');
+    add(_bildJson.products.filter((p: any) => p.section !== 'skarm' && p.section !== 'trailer'), 'Projektor & skärm', '/vara-tjanster/hyra-bild-projektorer-skarmar/');
+    add(_bildJson.tillbehor.filter((p: any) => String(p.group || '').startsWith('streaming-')), 'Streaming', '/vara-tjanster/streaming-och-hybridmoten/');
+    add(_bildJson.tillbehor.filter((p: any) => !String(p.group || '').startsWith('streaming-')), 'Projektor & skärm', '/vara-tjanster/hyra-bild-projektorer-skarmar/');
     add(_bildJson.dukar,     'Projektorduk',      '/vara-tjanster/hyra-bild-projektorer-skarmar/#projektorduk');
     // Ljus — DMX-styrning + förbruknings-/stativtillbehör (saknades tidigare)
     add(_ljusJson.dmx?.tillbehor,    'DMX-styrning',          '/vara-tjanster/hyra-ljus/ljuseffekter/');

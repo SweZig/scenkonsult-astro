@@ -9,6 +9,8 @@ import SlutRuta from '../../../components/event/SlutRuta.astro';
 import KundRad from '../../../components/event/KundRad.astro';
 import EventBilder from '../../../components/EventBilder.astro';
 import KonferensAppPromo from '../../../components/KonferensAppPromo.astro';
+import StreamingPlugg from '../../../components/StreamingPlugg.astro';
+import BildVidare from '../../../components/BildVidare.astro';
 import bildData from '../../../data/bild.json';
 import ljudData from '../../../data/ljud.json';
 import tjansterData from '../../../data/tjanster.json';
@@ -43,6 +45,7 @@ const mikrofoner = [
   rad('SK-LJD-MIK-0022', 'Mygga på kavajslaget — för panel och moderator', 'Ljud'),
   rad('SK-LJD-MIK-0028', 'Två talare eller moderator och gäst', 'Ljud'),
   rad('SK-LJD-MIK-0016', 'Handmikrofon för publikfrågor', 'Ljud'),
+  rad('SK-BLD-STR-0008', 'Publikmikrofon med automatisk nivå — frågorna hörs även på distans', 'Ljud'),
 ];
 const bild = [
   rad('SK-BLD-0002', 'Full HD, 3 200 lumen — för de flesta rum', 'Bild'),
@@ -63,6 +66,7 @@ const presentation = [
   rad('SK-BLD-ACC-0012', 'Ca 75 m räckvidd — aula och kongress', 'Bild'),
   rad('SK-BLD-ACC-0001', 'Stabilt bord för projektorn', 'Bild'),
   rad('SK-BLD-ACC-0004', 'Från talarens dator till projektorn', 'Bild'),
+  rad('SK-BLD-STR-0010', 'Talaren läser manus och tittar rakt in i kameran', 'Bild'),
 ];
 const ljud = [
   rad('SK-LJD-POR-0003', 'Kolumnhögtalare, 40–80 deltagare', 'Ljud'),
@@ -136,6 +140,8 @@ const kr = (n: number) => n.toLocaleString('sv-SE');
 
   <KonferensAppPromo />
 
+  <StreamingPlugg rubrik="Har ni deltagare på distans?" text="Konferenstekniken ovan gör att salen ser och hör. För deltagare i Teams eller Zoom, eller en sändning till fler, lägger vi till PTZ-kameror som följer talaren och en ljudmixer för hybridmöten — så att distansen hör salen utan eko. Färdiga paket, med eller utan kameratekniker." />
+
   <ProduktRader
     id="mikrofoner"
     eyebrow="Ljud"
@@ -150,7 +156,7 @@ const kr = (n: number) => n.toLocaleString('sv-SE');
     rubrik="Projektor, duk och skärm"
     lead="Projektor med duk för stor bild i rum som går att dämpa, storbildsskärm för ljusa rum. Dukens storlek styrs av hur många som sitter längst bak."
     rader={bild}
-    lankar={[{ label: 'Hela bildsortimentet', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/' }]}
+    lankar={[{ label: 'Projektorer & dukar', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/' }, { label: 'TV-skärmar', href: '/vara-tjanster/hyra-bild-tv-skarmar/' }]}
   />
 
   <ProduktRader
@@ -175,6 +181,8 @@ const kr = (n: number) => n.toLocaleString('sv-SE');
   <KundRad rubrik="Anlitade av bland annat" />
 
   <EventFaq rubrik="Vanliga frågor" faq={faq} />
+
+  <BildVidare nuvarande="/vara-tjanster/konferens-av/" />
 
   <SlutRuta rubrik="Berätta om er konferens — vi föreslår en lösning." text="Antal deltagare, lokal och datum räcker. Kostnadsfritt och inte bindande." />
 

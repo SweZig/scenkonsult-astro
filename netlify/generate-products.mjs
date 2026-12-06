@@ -228,12 +228,28 @@ if (_svcBild.length) {
   sects.push('');
 }
 
-// PROJEKTOR & SKÄRM
-sects.push('PROJEKTOR & SKÄRM → /vara-tjanster/hyra-bild-projektorer-skarmar/');
-(bild.products || []).forEach(p => {
-  if (p.price && aktiv(p)) sects.push(prodLine(p.name, p.price, '/dygn'));
-});
-sects.push('');
+// BILD — en sida per underkategori (2026-12-06)
+const _bildSekt = [
+  ['PROJEKTORER → /vara-tjanster/hyra-bild-projektorer-skarmar/', (p) => p.section === 'projektor'],
+  ['TV-SKÄRMAR 65–85″ → /vara-tjanster/hyra-bild-tv-skarmar/', (p) => p.section === 'skarm'],
+  ['LED-TRAILERS → /vara-tjanster/hyra-bild-led-trailer/', (p) => p.section === 'trailer'],
+  ['LED-VÄGG → /vara-tjanster/hyra-bild-led-vagg/', (p) => p.section === 'led-tross'],
+];
+for (const [rubrik, f] of _bildSekt) {
+  const rader = (bild.products || []).filter((p) => p.price && aktiv(p) && f(p));
+  if (!rader.length) continue;
+  sects.push(rubrik);
+  rader.forEach((p) => sects.push(prodLine(p.name, p.price, '/dygn')));
+  sects.push('');
+}
+
+// STREAMING & HYBRIDMÖTEN
+const _stream = (bild.tillbehor || []).filter((p) => p.price && aktiv(p) && String(p.group || '').startsWith('streaming-'));
+if (_stream.length) {
+  sects.push('STREAMING & HYBRIDMÖTEN → /vara-tjanster/streaming-och-hybridmoten/');
+  _stream.forEach((p) => sects.push(prodLine(p.name, p.price, '/dygn')));
+  sects.push('');
+}
 
 // PROJEKTORDUKAR
 if (bild.dukar?.length) {

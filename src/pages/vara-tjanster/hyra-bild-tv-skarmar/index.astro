@@ -1,0 +1,138 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import KunskapBlock from '../../../components/KunskapBlock.astro';
+import ModernHero from '../../../components/ModernHero.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import ProduktRader from '../../../components/event/ProduktRader.astro';
+import EventFaq from '../../../components/event/EventFaq.astro';
+import SlutRuta from '../../../components/event/SlutRuta.astro';
+import StreamingPlugg from '../../../components/StreamingPlugg.astro';
+import BildVidare from '../../../components/BildVidare.astro';
+import bildData from '../../../data/bild.json';
+
+// TV-skärmarna: bild.json → products med section "skarm". Tillbehören slås upp
+// på artikelnummer — aldrig på plats i listan.
+const skarmar = (bildData.products as any[]).filter((p) => p.section === 'skarm' && p.active !== false);
+const _alla: any[] = [...bildData.products, ...bildData.tillbehor];
+const p = (artno: string) => _alla.find((x) => x.artno === artno && x.active !== false);
+const rad = (artno: string, not: string) => ({ produkt: p(artno), not, kategori: 'Bild' });
+
+const tillbehor = [
+  rad('SK-BLD-ACC-0003', 'Skärmen på ca 1,7 m höjd — syns över stolsraderna'),
+  rad('SK-BLD-ACC-0013', 'Skärmen på ca 2,0 m höjd i trosstorn — för mässa och scen'),
+  rad('SK-BLD-ACC-0007', 'Spelar film och bildspel direkt från USB, utan dator'),
+  rad('SK-BLD-ACC-0006', 'Samma bild på upp till fyra skärmar'),
+  rad('SK-BLD-ACC-0032', 'Samma bild på upp till åtta skärmar'),
+  rad('SK-BLD-ACC-0030', 'Dator för presentationer och bildspel'),
+  rad('SK-BLD-ACC-0005', 'När datorn står en bit från skärmen'),
+  rad('SK-BLD-ACC-0016', 'Långa dragningar utan signalförlust'),
+  rad('SK-BLD-ACC-0014', 'Från dator med USB-C till HDMI'),
+];
+
+const fran = Math.min(...skarmar.map((x) => x.price));
+const kr = (n: number) => n.toLocaleString('sv-SE');
+
+const faq = [
+  { q: 'Vilken storlek på TV-skärm behöver jag?', a: '65″ räcker för ett möte, mingel eller en mindre lokal med upp till ca 50 personer. 75″ passar upp till ca 80 personer. 85″ är för konferens, mässa och showroom där många ska se bilden. Ska fler än så se bilden, eller sitter publiken långt bort, är projektor med stor duk eller LED-vägg rätt val.' },
+  { q: 'TV-skärm eller projektor — vad är skillnaden?', a: 'Skärmen ger skarp bild i full färg även i ett ljust rum, utan att något behöver mörkläggas. Projektor med duk ger större bild för pengarna men kräver ett rum som går att dämpa. I lokaler med fönster och dagsljus är skärmen nästan alltid bättre.' },
+  { q: 'Ingår stativ?', a: 'Golvstativ och trosshållare hyrs som tillbehör. Golvstativet tar skärmen till ca 1,7 m, trosshållaren till ca 2,0 m. Vi levererar och monterar skärmarna — leverans och montering tillkommer och räknas fram i kassan.' },
+  { q: 'Kan jag visa samma bild på flera skärmar?', a: 'Ja, med en HDMI-splitter delas bilden till fyra eller åtta skärmar samtidigt i 4K. Vid längre avstånd använder vi fiberoptisk HDMI-kabel så att bilden inte tappar kvalitet.' },
+  { q: 'Kan skärmen användas till hybridmöten?', a: 'Ja. En 75″ skärm är vanligast för att visa deltagarna på distans i Teams eller Zoom. Kombinera med en kamera och en konferenshögtalare eller ljudmixer för hybridmöten — se sidan om streaming och hybridmöten.' },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Layout
+  title={`Hyra TV-skärm 65–85″ Stockholm — Från ${kr(fran)} kr/dygn`}
+  description={`Hyr TV-skärm i Stockholm: professionella 4K-skärmar 65″, 75″ och 85″ på golvstativ för konferens, mässa och event. Från ${kr(fran)} kr/dygn. Leverans i Storstockholm.`}
+  schemaExtra={faqSchema}
+>
+
+  <ModernHero
+    bild={{ src: '/images/event/kundevent_emberlin_1.webp', w: 1050, alt: 'TV-skärm på golvstativ i en restaurang vid Stureplan', text: 'Emberlin — Stureplan' }}
+    knappar={[{ label: 'Se skärmarna', href: '#skarm' }, { label: 'Begär offert', href: '/varukorg/' }]}
+    eyebrow="Bild · TV-skärmar"
+    h1="Hyra TV-skärm i"
+    h1Accent="Stockholm"
+    intro="Professionella 4K-skärmar från Samsung i 65″, 75″ och 85″ — skarp bild i full färg även i ljusa rum, utan mörkläggning. För konferens, mässa, mingel och hybridmöten. Vi levererar och monterar skärmen på golvstativ eller tross; leverans och montering tillkommer."
+    breadcrumbs={[
+      { label: 'Hem', href: '/' },
+      { label: 'Våra tjänster', href: '/vara-tjanster/' },
+      { label: 'Hyra bild', href: '/vara-tjanster/hyra-bild/' },
+      { label: 'TV-skärmar' },
+    ]}
+    chips={[
+      { html: `Från <span class="sk-price-excl">${kr(fran)}&nbsp;kr</span><span class="sk-price-incl hidden">${kr(Math.round(fran * 1.25))}&nbsp;kr</span> / dygn` },
+      '65″, 75″ och 85″',
+      'Ultra HD 4K',
+      'För ljusa rum',
+      'Leverans i Storstockholm',
+    ]}
+  />
+
+  <section id="skarm" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10" style="scroll-margin-top:180px">
+    <SectionHeader
+      eyebrow="Sortiment"
+      h2="TV-skärmar 65″–85″"
+      lead="Samsung professionella 4K-skärmar. Välj storlek efter hur många som ska se bilden och hur långt bort de sitter."
+      marginBottom="1.5rem"
+    />
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {skarmar.map((s) => (
+        <ProductCard
+          id={s.artno}
+          artno={s.artno}
+          name={s.name}
+          price={s.price}
+          priceNote={s.priceNote}
+          image={s.image}
+          alt={s.alt}
+          description={s.description}
+          specs={s.specs ?? []}
+          category="TV-skärm"
+          bulky={s.bulky}
+          forceLeverans={s.forceLeverans}
+          manualUrl={s.manualUrl}
+        />
+      ))}
+    </div>
+  </section>
+
+  <ProduktRader
+    id="tillbehor"
+    eyebrow="Komplettera"
+    rubrik="Stativ, uppspelning och kablar"
+    lead="Det som brukar behövas runt en skärm: stativ i rätt höjd, något att spela upp från och kablar som räcker hela vägen."
+    rader={tillbehor}
+    lankar={[{ label: 'Alla bildtillbehör', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/#tillbehor' }]}
+  />
+
+  <StreamingPlugg
+    rubrik="Skärmen är halva hybridmötet"
+    text="Med en 75″ skärm ser salen deltagarna på distans i Teams eller Zoom. Lägg till en kamera som följer talaren och en konferenshögtalare eller ljudmixer för hybridmöten, så hör och ser alla varandra — i båda riktningarna."
+    knapp="Så bygger du ett hybridmöte"
+  />
+
+  <EventFaq rubrik="Vanliga frågor om TV-skärmar" faq={faq} />
+
+  <BildVidare nuvarande="/vara-tjanster/hyra-bild-tv-skarmar/" />
+
+  <SlutRuta rubrik="Berätta om lokalen — vi föreslår rätt skärm." text="Antal personer, lokal och datum räcker." />
+
+  <KunskapBlock
+    guides={[
+      { href: '/for/guider/hyra-projektor-pris/', label: 'Projektor eller skärm — pris' },
+      { href: '/for/guider/sdi-hdmi-fiber-guide/', label: 'HDMI, SDI & fiber' },
+      { href: '/for/guider/konferens-av-checklista/', label: 'Konferens AV — checklista' },
+    ]}
+    videos={[
+      { slug: 'kontakter-bild', label: 'Kontakter inom bild' },
+      { slug: 'hur-det-fungerar', label: 'Hur det fungerar att hyra hos oss' },
+    ]}
+  />
+
+</Layout>

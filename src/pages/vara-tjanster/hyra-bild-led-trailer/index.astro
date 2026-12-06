@@ -1,0 +1,118 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import KunskapBlock from '../../../components/KunskapBlock.astro';
+import ModernHero from '../../../components/ModernHero.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import EventFaq from '../../../components/event/EventFaq.astro';
+import SlutRuta from '../../../components/event/SlutRuta.astro';
+import BildVidare from '../../../components/BildVidare.astro';
+import bildData from '../../../data/bild.json';
+
+// LED-trailrarna: bild.json → products med section "trailer". Storlekar och
+// pris läses ur datan — skriv aldrig in dem i texten.
+const trailrar = (bildData.products as any[]).filter((p) => p.section === 'trailer' && p.active !== false);
+const fran = Math.min(...trailrar.map((x) => x.price));
+const kr = (n: number) => n.toLocaleString('sv-SE');
+const ytor = trailrar.map((t) => Number((t.name.match(/(\d+)\s*m²/) ?? [])[1])).filter(Boolean).sort((a, b) => a - b);
+const ytorText = ytor.length > 1 ? `${ytor.slice(0, -1).join(', ')} eller ${ytor[ytor.length - 1]} m²` : `${ytor[0]} m²`;
+
+const faq = [
+  { q: 'Vilken storlek på LED-trailer behöver jag?', a: `Vi har trailrar med ${ytorText} bildyta. Den minsta passar torg, skolgård och mindre utomhusevent med publik på ca 9–12 m avstånd. Mellanstorleken passar sportevent och mindre festivaler, och den största är storbildslösningen för festival och konsert där publiken står 15 m bort eller längre. Optimalt tittavstånd står på varje trailer.` },
+  { q: 'Syns bilden i dagsljus?', a: 'Ja. Skärmarna har 5000 nits och pixelpitch P3.9, vilket ger tydlig bild även i full sol. Det är därför LED-trailer används utomhus där projektor och TV-skärm inte räcker till.' },
+  { q: 'Vad krävs på plats?', a: 'En plan, stabil yta där trailern kan stå och 3-fas ström (16 A för den minsta, 16/32 A för de större). Utomhus behövs ett inhägnat eller bevakat område runt trailern.' },
+  { q: 'Ingår transport och montering?', a: 'Nej. Trailern levereras, reses och kalibreras alltid av våra tekniker, men transport och montering offereras separat utifrån plats och tid. Dygnspriset gäller själva skärmen.' },
+  { q: 'Vad kan vi visa på skärmen?', a: 'Allt som kan spelas från en dator eller mediaspelare: livebild från kamera, presentationer, sponsorloggor, resultat och film. Med en bildmixer växlar ni mellan källorna under eventet, och vi kan ha en tekniker på plats som kör innehållet.' },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Layout
+  title={`Hyra LED-trailer Stockholm — Mobil LED-skärm ${ytor[0]}–${ytor[ytor.length - 1]} m²`}
+  description={`Hyr mobil LED-skärm på trailer i Stockholm: ${ytorText}, 5000 nits som syns i full sol. För festival, torg och sportevent. Från ${kr(fran)} kr/dygn.`}
+  schemaExtra={faqSchema}
+>
+
+  <ModernHero
+    eyebrow="Bild · LED-trailers"
+    h1="Hyra LED-trailer i"
+    h1Accent="Stockholm"
+    intro={`Mobil LED-skärm färdigriggad på trailer — ${ytorText} bildyta med pixelpitch P3.9 och 5000 nits, så att bilden syns i full sol. För festival, torgevent, sportevent och utomhuskonsert. Trailern reses och kalibreras alltid av våra tekniker; transport och montering offereras separat.`}
+    breadcrumbs={[
+      { label: 'Hem', href: '/' },
+      { label: 'Våra tjänster', href: '/vara-tjanster/' },
+      { label: 'Hyra bild', href: '/vara-tjanster/hyra-bild/' },
+      { label: 'LED-trailers' },
+    ]}
+    knappar={[{ label: 'Se trailrarna', href: '#led-trailer' }, { label: 'Begär offert', href: '/varukorg/' }]}
+    chips={[
+      { html: `Från <span class="sk-price-excl">${kr(fran)}&nbsp;kr</span><span class="sk-price-incl hidden">${kr(Math.round(fran * 1.25))}&nbsp;kr</span> / dygn` },
+      `${ytorText}`,
+      '5000 nits — syns i dagsljus',
+      'Pixelpitch P3.9',
+      'Reses av våra tekniker',
+    ]}
+  />
+
+  <section id="led-trailer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16" style="scroll-margin-top:180px">
+    <SectionHeader
+      eyebrow="Sortiment"
+      h2="Mobila LED-skärmar på trailer"
+      lead="Välj storlek efter hur långt bort publiken står. Klicka på en trailer för video och full specifikation."
+      marginBottom="1.5rem"
+    />
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {trailrar.map((t) => (
+        <ProductCard
+          id={t.artno}
+          artno={t.artno}
+          name={t.name}
+          price={t.price}
+          priceNote={t.priceNote}
+          image={t.image}
+          alt={t.alt}
+          description={t.description}
+          specs={t.specs ?? []}
+          videoSrc={t.video}
+          category="LED-trailer"
+          bulky={t.bulky}
+          forceLeverans={t.forceLeverans}
+          manualUrl={t.manualUrl}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+    <div class="border border-white/10 rounded-3xl p-8" style="background:#14113a">
+      <h2 class="sk-h2s mb-4">Inomhus eller fast konstruktion?</h2>
+      <p class="text-gray-400 text-sm leading-relaxed">LED-trailern är byggd för utomhus och körs på plats. För scenbakgrund inomhus, mässmonter eller en vägg i exakt mått bygger vi i stället en modulär LED-vägg av kabinett — indoor eller outdoor, på ground support eller tross.</p>
+      <div class="flex flex-wrap gap-4 mt-6">
+        <a href="/vara-tjanster/hyra-bild-led-vagg/" class="sk-knapp sk-knapp-p">Bygg en LED-vägg</a>
+        <a href="/for/festival/" class="sk-knapp">Festival & utomhus</a>
+      </div>
+    </div>
+  </section>
+
+  <EventFaq rubrik="Vanliga frågor om LED-trailer" faq={faq} />
+
+  <BildVidare nuvarande="/vara-tjanster/hyra-bild-led-trailer/" />
+
+  <SlutRuta rubrik="Berätta om platsen — vi föreslår rätt storlek." text="Plats, publik och datum räcker. Transport och montering offereras separat." />
+
+  <KunskapBlock
+    guides={[
+      { href: '/for/guider/led-vagg-kalkylator/', label: 'LED-vägg — kalkylator' },
+      { href: '/for/guider/ljud-utomhus/', label: 'Ljud utomhus' },
+      { href: '/for/guider/checklista-event/', label: 'Komplett event-checklista' },
+    ]}
+    videos={[
+      { slug: 'led-teknik', label: 'LED-teknik — egenskaper & funktioner' },
+      { slug: 'hur-det-fungerar', label: 'Hur det fungerar att hyra hos oss' },
+    ]}
+  />
+
+</Layout>

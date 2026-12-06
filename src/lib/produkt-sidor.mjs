@@ -18,6 +18,10 @@ export const SIDOR = [
   ['ljus', ['rok', 'products'], '/vara-tjanster/hyra-ljus/rok-pyro/'],
   ['ljus', ['rok', 'tillbehor'], '/vara-tjanster/hyra-ljus/rok-pyro/'],
   ['ljus', ['stativ', 'products'], '/vara-tjanster/hyra-ljus/stativ-tross/'],
+  // Bild: TV-skärmar, LED-trailers och streaming har egna sidor (2026-12-06).
+  ['bild', ['products'], '/vara-tjanster/hyra-bild-tv-skarmar/', (p) => p.section === 'skarm'],
+  ['bild', ['products'], '/vara-tjanster/hyra-bild-led-trailer/', (p) => p.section === 'trailer'],
+  ['bild', ['tillbehor'], '/vara-tjanster/streaming-och-hybridmoten/', (p) => String(p.group || '').startsWith('streaming-')],
   ['bild', ['products'], '/vara-tjanster/hyra-bild-projektorer-skarmar/'],
   ['bild', ['dukar'], '/vara-tjanster/hyra-bild-projektorer-skarmar/'],
   ['bild', ['tillbehor'], '/vara-tjanster/hyra-bild-projektorer-skarmar/'],

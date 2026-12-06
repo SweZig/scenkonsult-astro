@@ -1,0 +1,44 @@
+---
+/**
+ * Ruta som lyfter Streaming & hybridmöten och länkar till
+ * /vara-tjanster/streaming-och-hybridmoten/. Samma form som
+ * KonferensAppPromo. En källa för bildhubben, projektor- och TV-skärmssidan,
+ * konferenssidorna och /for/konferens/. Lova ingen svarstid och skriv aldrig
+ * att leverans, montering eller tekniker ingår.
+ */
+interface Props {
+  rubrik?: string;
+  text?: string;
+  knapp?: string;
+}
+const {
+  rubrik = 'Deltagare på distans? Låt dem se och höra lika bra som salen',
+  text = 'PTZ-kameror som följer talaren, bildmixer och en ljudmixer byggd för hybridmöten, så att Teams, Zoom eller strömmen får rent ljud utan eko. Hyr utrustningen som den är, eller låt vår kameratekniker köra sändningen.',
+  knapp = 'Streaming & hybridmöten',
+} = Astro.props;
+const href = '/vara-tjanster/streaming-och-hybridmoten/';
+---
+<section class="stp-yttre">
+  <div class="stp" data-helkort>
+    <div class="stp-bild">
+      <img src="/images/tjanster/plugg_streaming_hybrid-640w.webp" srcset="/images/tjanster/plugg_streaming_hybrid-640w.webp 640w, /images/tjanster/plugg_streaming_hybrid.webp 1280w" sizes="(max-width: 800px) 92vw, 600px" alt="PTZ-kamera, ljudmixer för hybridmöten och konferenshögtalare" width="640" height="360" loading="lazy" decoding="async" />
+    </div>
+    <div class="stp-text">
+      <span class="stp-tag">Streaming & hybridmöten</span>
+      <h2>{rubrik}</h2>
+      <p>{text}</p>
+      <a href={href} class="sk-knapp sk-knapp-p" data-helkort-lank>{knapp}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stp-yttre { max-width: 80rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem) clamp(3rem, 6vw, 4.5rem); }
+  .stp { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; gap: clamp(1.25rem, 3vw, 2.5rem); border-radius: 22px; background: #1e1850; border: 1px solid rgba(196,181,244,0.25); padding: clamp(1.25rem, 3vw, 2rem); cursor: pointer; }
+  .stp-bild img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .stp-text { display: flex; flex-direction: column; align-items: flex-start; }
+  .stp-tag { font-family: 'Space Grotesk', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.25rem 0.5rem; border-radius: 6px; background: #c4b5f4; color: #0c0a24; }
+  .stp h2 { margin: 0.9rem 0 0; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: clamp(1.5rem, 2.6vw, 2.1rem); color: #fff; line-height: 1.1; }
+  .stp p { margin: 0.75rem 0 1.4rem; font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.72); }
+  @media (max-width: 800px) { .stp { grid-template-columns: minmax(0, 1fr); } }
+</style>

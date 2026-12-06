@@ -1,0 +1,26 @@
+---
+/**
+ * "Mer inom bild" — de andra underkategorierna under Bild som fotokort.
+ * Läser bild.json → categories (samma kort som hubben) och utelämnar sidan
+ * man står på. Läggs längst ner på varje bildsida, så att alla underkategorier
+ * länkar till varandra.
+ */
+import KategoriKort from './KategoriKort.astro';
+import bildData from '../data/bild.json';
+interface Props { nuvarande: string; rubrik?: string }
+const { nuvarande, rubrik = 'Mer inom bild' } = Astro.props;
+const ovriga = (bildData as any).categories.filter((k: any) => k.href.split('#')[0] !== nuvarande);
+---
+<section class="bv-wrap">
+  <p class="sk-eyebrow">Bild & AV-teknik</p>
+  <h2 class="sk-h2s bv-rubrik">{rubrik}</h2>
+  <KategoriKort data={{ ...bildData, categories: ovriga }} kolumner={ovriga.length >= 5 ? 5 : ovriga.length} />
+  <p class="bv-hubb"><a href="/vara-tjanster/hyra-bild/">Översikt över allt inom bild →</a></p>
+</section>
+<style>
+  .bv-wrap { max-width: 80rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem) clamp(3rem, 6vw, 4.5rem); }
+  .bv-rubrik { margin: 0.4rem 0 1.25rem; }
+  .bv-hubb { margin: 1.1rem 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; }
+  .bv-hubb a { color: #c4b5f4; text-decoration: none; }
+  .bv-hubb a:hover { color: #e2dcfb; }
+</style>

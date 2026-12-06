@@ -203,7 +203,11 @@ L.push('');
 // Bild
 L.push('### Bild — projektorer, skärmar och LED');
 L.push(...productLines(bild.products));
-L.push(`Mer info: ${link('/vara-tjanster/hyra-bild-projektorer-skarmar/')} · LED-vägg: ${link('/vara-tjanster/hyra-bild-led-vagg/')}`);
+L.push(`Mer info: projektorer ${link('/vara-tjanster/hyra-bild-projektorer-skarmar/')} · TV-skärmar ${link('/vara-tjanster/hyra-bild-tv-skarmar/')} · LED-vägg ${link('/vara-tjanster/hyra-bild-led-vagg/')} · LED-trailer ${link('/vara-tjanster/hyra-bild-led-trailer/')}`);
+L.push('');
+L.push('### Streaming och hybridmöten');
+L.push(...productLines((bild.tillbehor || []).filter((p) => String(p.group || '').startsWith('streaming-'))));
+L.push(`Mer info: ${link('/vara-tjanster/streaming-och-hybridmoten/')}`);
 L.push('');
 
 // DJ
