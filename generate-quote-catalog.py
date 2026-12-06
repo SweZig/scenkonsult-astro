@@ -592,3 +592,31 @@ if mon_missing:
         print(f"      • {a}  {n}  ({fn})")
 else:
     print("✅ Monteringskontroll OK — alla aktiva artiklar har monteringstid.")
+
+# ── Engångsprissatta artiklar (2026-12-06) ───────────────────────────────────
+# Artiklar med "engangspris": true i datafilerna (förbrukning som rökvätska och
+# granulat, DJ-spelningar och DJ-paket) prissätts en gång per order — aldrig
+# per hyresdygn. src/lib/day-pricing.js, netlify/functions/_day-display.js och
+# ordersidan läser listan. Flaggan i datan är källan, aldrig artikelnumret.
+def _engangs(node, out):
+    if isinstance(node, dict):
+        if node.get('engangspris') is True and node.get('artno'):
+            out.add(node['artno'])
+            # Äldre varukorgsrader kan sakna artno och bära sluggen som id.
+            if node.get('slug'):
+                out.add(node['slug'])
+        for v in node.values():
+            _engangs(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _engangs(v, out)
+
+_eng = set()
+for _f in sorted(os.listdir(os.path.join(BASE, 'src/data'))):
+    if _f.endswith('.json') and _f not in ('quote-catalog.json', 'order-catalog-flat.json',
+                                           'montering-catalog.json', 'engangs-artiklar.json'):
+        _engangs(load(_f), _eng)
+eng_path = os.path.join(BASE, 'src/data/engangs-artiklar.json')
+with open(eng_path, 'w', encoding='utf-8') as f:
+    json.dump(sorted(_eng), f, ensure_ascii=False)
+print(f"✅ engangs-artiklar.json: {len(_eng)} artnos och sluggar prissätts en gång per order")

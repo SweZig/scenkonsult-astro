@@ -16,10 +16,13 @@ import tjanster from '../../../data/tjanster.json';
 import el from '../../../data/el.json';
 import { resolveBuilder, minTotal } from '../../../lib/karaoke-builder.mjs';
 
+// {vardpris} i FAQ:n ersätts med karaokevärdens timpris ur tjanster.json.
+const _vardpris = ((tjanster as any).services.find((s: any) => s.artno === 'SK-TJN-0004')?.price ?? 0).toLocaleString('sv-SE');
+const faq = (karaoke.faq as { q: string; a: string }[]).map((f) => ({ q: f.q, a: f.a.replace('{vardpris}', _vardpris) }));
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": karaoke.faq.map((f: { q: string; a: string }) => ({
+  "mainEntity": faq.map((f: { q: string; a: string }) => ({
     "@type": "Question",
     "name": f.q,
     "acceptedAnswer": { "@type": "Answer", "text": f.a }
@@ -83,7 +86,7 @@ const _fran = _heroFranExcl.toLocaleString('sv-SE');
     </div>
   </section>
 
-  <EventFaq rubrik="Vanliga frågor om karaokeuthyrning" faq={karaoke.faq} />
+  <EventFaq rubrik="Vanliga frågor om karaokeuthyrning" faq={faq} />
 
   <KunskapBlock
     guides={[

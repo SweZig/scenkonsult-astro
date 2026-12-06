@@ -20,7 +20,11 @@ const NON_DAY_PRICED_IDS = new Set([
   'lev-lastbil', 'montering', 'rigg-teknik', 'fakturaavgift-49',
 ]);
 const NON_DAY_PRICED_CATEGORIES = new Set(['Tjänster', 'Tillägg', 'Leverans']);
-const NON_DAY_PRICED_PREFIXES = ['SK-LEV-', 'SK-TJN-', 'SK-DJ-', 'SK-LJT-'];
+const NON_DAY_PRICED_PREFIXES = ['SK-LEV-', 'SK-TJN-', 'SK-LJT-'];
+// Förbrukning, DJ-spelningar och DJ-paket ("engangspris": true i datan).
+// Genereras av generate-quote-catalog.py — samma lista som src/lib/day-pricing.js.
+let ENGANGS = new Set();
+try { ENGANGS = new Set(require('../../src/data/engangs-artiklar.json')); } catch (_) { /* äldre bygge */ }
 
 /** Engångsposter (leverans, montering, personal) dygnsprissätts aldrig. */
 function isDayPriced(item) {
@@ -28,6 +32,8 @@ function isDayPriced(item) {
   if (item.type === 'service') return false;
   if (NON_DAY_PRICED_IDS.has(item.id)) return false;
   if (NON_DAY_PRICED_CATEGORIES.has(item.category)) return false;
+  if (item.engangspris === true) return false;
+  if (ENGANGS.has(item.artno) || ENGANGS.has(item.id)) return false;
   const ref = String(item.artno || item.id || '').toUpperCase();
   if (NON_DAY_PRICED_PREFIXES.some((p) => ref.startsWith(p))) return false;
   return true;

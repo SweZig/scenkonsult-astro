@@ -40,6 +40,14 @@ t('kategori Tjänster',         isDayPriced({id:'x',category:'Tjänster'}), fals
 t('leverans via artno',        isDayPriced({artno:'SK-LEV-0006'}), false);
 t('DJ (personal)',             isDayPriced({artno:'SK-DJ-0010'}), false);
 t('ljudtekniker',              isDayPriced({artno:'SK-LJT-0001'}), false);
+t('DJ-paket (engångspris)',    isDayPriced({artno:'SK-DJ-PAK-0001'}), false);
+t('DJ-controller per dygn',    isDayPriced({artno:'SK-DJ-0001',category:'DJ'}), true);
+t('Tekniker/DJ-bord per dygn', isDayPriced({artno:'SK-DJ-0005',category:'DJ'}), true);
+t('rökvätska (förbrukning)',   isDayPriced({artno:'SK-LJS-ROK-ACC-0005',category:'Ljus'}), false);
+t('granulat via slug',         isDayPriced({id:'granulat-100g',category:'Ljus'}), false);
+t('ackrylatbensin',            isDayPriced({artno:'SK-EL-0016'}), false);
+t('flagga på raden',           isDayPriced({artno:'X',engangspris:true}), false);
+t('rökvätska 3 dygn → 1 dygn', applyDayPricing({artno:'SK-LJS-ROK-ACC-0005',price:119,qty:2},3,cfg).price, 119);
 t('_note',                     isDayPriced({_note:true,id:'_note'}), false);
 
 console.log('\napplyDayPricing');

@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import orderCatalog from '../../data/order-catalog-flat.json';
+import engangsArtiklar from '../../data/engangs-artiklar.json';
 import { telefon, helg } from '../../utils/hours';
 // Momsregeln (utländsk företagskund = ingen svensk moms) — samma källa som fakturan.
 import momsLibSrc from '../../lib/moms.cjs?raw';
@@ -696,7 +697,7 @@ import momsLibSrc from '../../lib/moms.cjs?raw';
 </div>
 
 <script is:inline set:html={momsLibSrc}></script>
-<script define:vars={{ ORDER_CATALOG: orderCatalog }}>
+<script define:vars={{ ORDER_CATALOG: orderCatalog, ENGANGS_ARTIKLAR: engangsArtiklar }}>
 // Exponera på window direkt — gör ORDER_CATALOG tillgänglig globalt
 // oberoende av IIFE-scope och async timing
 window._SK_ORDER_CATALOG = ORDER_CATALOG;
@@ -1110,12 +1111,16 @@ function renderOrder(c) {
   // ── Hyresdygn — visning ────────────────────────────────────
   // Renderas ur unit_price och days, ALDRIG ur price. Kunden ska se
   // dygnspriset hen känner igen på sajten, inte det räknade periodpriset.
-  const _NON_DAY_PREFIX = ['SK-LEV-','SK-TJN-','SK-DJ-','SK-LJT-'];
+  // Samma regel som src/lib/day-pricing.js: förbrukning, DJ-spelning och DJ-paket
+  // ("engangspris" i datan) prissätts en gång — DJ-utrustningen per dygn.
+  const _NON_DAY_PREFIX = ['SK-LEV-','SK-TJN-','SK-LJT-'];
+  const _ENGANGS = new Set(ENGANGS_ARTIKLAR || []);
   const _NON_DAY_IDS = new Set(['lev-standard','lev-skrymmande','lev-storbil','lev-storbil-slap','lev-lastbil','montering','rigg-teknik','fakturaavgift-49']);
   const dayPriced = i => {
     if (!i || i._note || i.type === 'service') return false;
     if (_NON_DAY_IDS.has(i.id)) return false;
     if (['Tjänster','Tillägg','Leverans'].includes(i.category)) return false;
+    if (i.engangspris === true || _ENGANGS.has(i.artno) || _ENGANGS.has(i.id)) return false;
     const ref = String(i.artno || i.id || '').toUpperCase();
     return !_NON_DAY_PREFIX.some(p => ref.startsWith(p));
   };

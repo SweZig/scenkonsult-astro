@@ -80,15 +80,15 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   ],
   [
     {
-      namn: 'DJ', href: '/vara-tjanster/hyra-dj/', lankar: [
-        { namn: 'Boka DJ', href: '/vara-tjanster/hyra-dj/' },
-        { namn: 'DJ-utrustning', href: '/vara-tjanster/hyra-dj-utrustning/' },
-      ],
-    },
-    {
       namn: 'Karaoke', href: '/vara-tjanster/hyra-karaoke/', lankar: [
         { namn: 'Karaokepaket', href: '/vara-tjanster/hyra-karaoke/' },
         { namn: 'Bygg din karaoke', href: '/vara-tjanster/hyra-karaoke/#bygg' },
+      ],
+    },
+    {
+      namn: 'DJ', href: '/vara-tjanster/hyra-dj/', lankar: [
+        { namn: 'Boka DJ', href: '/vara-tjanster/hyra-dj/' },
+        { namn: 'DJ-utrustning', href: '/vara-tjanster/hyra-dj-utrustning/' },
       ],
     },
   ],

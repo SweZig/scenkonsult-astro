@@ -76,7 +76,11 @@ export function resolveBuilder(karaoke, data) {
         type: p.type || '',
       };
     }).filter(Boolean);
-    slots[key] = { key, ...slot, options };
+    // {pris} i notisen ersätts med slotens pris ur datan — skriv aldrig in beloppet.
+    const note = typeof slot.note === 'string' && options[0]
+      ? slot.note.replace('{pris}', Number(options[0].price).toLocaleString('sv-SE'))
+      : slot.note;
+    slots[key] = { key, ...slot, note, options };
   }
   return { tabs: b.tabs, slots, presets: b.presets, guide: b.guide, rabatt: b.rabatt || null, missing };
 }

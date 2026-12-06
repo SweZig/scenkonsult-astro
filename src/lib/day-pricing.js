@@ -26,6 +26,8 @@
 // en intern lagringskonstruktion. Kunden ska se dygnspriset hen känner igen.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import engangsArtiklar from '../data/engangs-artiklar.json' with { type: 'json' };
+
 /** Tillåtna rabattsatser i UI:t. Fast skala — inget fritextfält. */
 export const DAY_RATES = [0, 25, 50, 75, 100];
 
@@ -47,8 +49,19 @@ export const NON_DAY_PRICED_IDS = new Set([
 /** Kategorier som aldrig dygnsprissätts. */
 export const NON_DAY_PRICED_CATEGORIES = new Set(['Tjänster', 'Tillägg', 'Leverans']);
 
-/** Artno-prefix som aldrig dygnsprissätts: leverans, engångstjänster, personal. */
-const NON_DAY_PRICED_PREFIXES = ['SK-LEV-', 'SK-TJN-', 'SK-DJ-', 'SK-LJT-'];
+/** Artno-prefix som aldrig dygnsprissätts: leverans, engångstjänster, personal.
+ *  SK-DJ- stod här fram till 2026-12-06 och gjorde även DJ-utrustningen
+ *  (controllers, DJ-bord) till engångsposter — DJ-spelningar och DJ-paket
+ *  styrs nu av flaggan engangspris i dj.json. */
+const NON_DAY_PRICED_PREFIXES = ['SK-LEV-', 'SK-TJN-', 'SK-LJT-'];
+
+/**
+ * Artiklar med "engangspris": true i datafilerna — förbrukning (rökvätska,
+ * granulat, konfettirör, bensin), DJ-spelningar och DJ-paket. Prissätts en
+ * gång per order oavsett hyresdygn. Listan genereras av
+ * generate-quote-catalog.py (artno och slug); flaggan i datan är källan.
+ */
+export const ENGANGS_ARTIKLAR = new Set(engangsArtiklar);
 
 /** Normaliserar dygn till ett heltal i [1, maxDygn]. */
 export function clampDays(days, cfg = DEFAULT_DAY_CONFIG) {
@@ -93,14 +106,17 @@ export function dayFactor(days, cfg = DEFAULT_DAY_CONFIG, ladder = null) {
 
 /**
  * Ska raden dygnsprissättas alls?
- * Leverans, montering, rigg, bokningsavgift, DJ och ljudtekniker är
- * engångsposter — annars debiteras montering tre gånger på en tredagarshyra.
+ * Leverans, montering, rigg, bokningsavgift, DJ-spelning, ljudtekniker och
+ * förbrukningsvaror är engångsposter — annars debiteras montering tre gånger
+ * på en tredagarshyra, och rökvätskan säljs tre gånger.
  */
 export function isDayPriced(item) {
   if (!item || item._note) return false;
   if (item.type === 'service') return false;
   if (NON_DAY_PRICED_IDS.has(item.id)) return false;
   if (NON_DAY_PRICED_CATEGORIES.has(item.category)) return false;
+  if (item.engangspris === true) return false;
+  if (ENGANGS_ARTIKLAR.has(item.artno) || ENGANGS_ARTIKLAR.has(item.id)) return false;
   const ref = String(item.artno || item.id || '').toUpperCase();
   if (NON_DAY_PRICED_PREFIXES.some((p) => ref.startsWith(p))) return false;
   return true;
