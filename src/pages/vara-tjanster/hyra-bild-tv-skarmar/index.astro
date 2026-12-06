@@ -9,17 +9,46 @@ import { TILLBEHOR_TV } from '../../../data/bildTillbehor';
 import EventFaq from '../../../components/event/EventFaq.astro';
 import SlutRuta from '../../../components/event/SlutRuta.astro';
 import StreamingPlugg from '../../../components/StreamingPlugg.astro';
+import TreSteg from '../../../components/TreSteg.astro';
 import BildVidare from '../../../components/BildVidare.astro';
 import bildData from '../../../data/bild.json';
 
 // TV-skärmarna: bild.json → products med section "skarm". Tillbehören står i
 // src/data/bildTillbehor.ts (TILLBEHOR_TV).
-const skarmar = (bildData.products as any[]).filter((p) => p.section === 'skarm' && p.active !== false);
-const fran = Math.min(...skarmar.map((x) => x.price));
+const allaSkarmar = (bildData.products as any[]).filter((p) => p.section === 'skarm' && p.active !== false);
+// Touchskärmarna (touch: true) visas i en egen sektion, utanför ljusstyrkeguiden.
+const skarmar = allaSkarmar.filter((p) => !p.touch);
+const touchSkarmar = allaSkarmar.filter((p) => p.touch);
+const fran = Math.min(...allaSkarmar.map((x) => x.price));
 const kr = (n: number) => n.toLocaleString('sv-SE');
+// Ljusstyrkorna och storlekarna läses ur specs/namn — inget skrivs in för hand.
+const nitsAv = (p: any) => Number((p.specs ?? []).join(' ').match(/(\d+) nits/)?.[1] ?? 0);
+const tumAv = (p: any) => Number(String(p.name).match(/^(\d+)/)?.[1] ?? 0);
+skarmar.sort((a, b) => tumAv(a) - tumAv(b) || nitsAv(a) - nitsAv(b));
+const tum = [...new Set(skarmar.map(tumAv))];
+const tumText = tum.map((t) => `${t}″`).join(' och ');
+const nits = [...new Set(skarmar.map(nitsAv))].sort((a, b) => a - b);
+const franNits = (n: number) => Math.min(...skarmar.filter((x) => nitsAv(x) === n).map((x) => x.price));
+const ljusText: Record<number, { rubrik: string; text: string }> = {
+  300: { rubrik: 'Normal belysning', text: 'Möteslokal, fest och mingel inomhus med vanligt takljus eller dämpat ljus.' },
+  500: { rubrik: 'Ljusa rum', text: 'Fönster och dagsljus, mässhallar och lokaler med starkt takljus. Matt yta som dämpar reflexer.' },
+  700: { rubrik: 'Dagsljus och spotlights', text: 'Glaspartier, dagsljusfyllda lokaler och mässmontrar under starka spotar. I direkt sol utomhus: LED-vägg.' },
+};
+const touchAnvandning = [
+  { rubrik: 'Digital whiteboard', text: 'Brainstorm och workshop direkt på skärmen. Skriv och rita med penna eller finger — fyra personer kan skriva samtidigt.' },
+  { rubrik: 'Anteckna i presentationen', text: 'Ringa in, stryk under och skriv kommentarer ovanpå det som visas — även bilder från en ansluten dator.' },
+  { rubrik: 'Dela trådlöst', text: 'Deltagarna visar sin skärm från dator eller mobil utan kabel, flera samtidigt sida vid sida.' },
+  { rubrik: 'Ta med resultatet', text: 'Anteckningar och skisser sparas och kan delas efter mötet, och handskrift kan göras om till text.' },
+];
+const ljusSteg = nits.filter((n) => ljusText[n]).map((n) => ({
+  rubrik: `${n} nits — ${ljusText[n].rubrik.toLowerCase()}`,
+  text: `${ljusText[n].text} Från ${kr(franNits(n))} kr/dygn.`,
+}));
 
 const faq = [
-  { q: 'Vilken storlek på TV-skärm behöver jag?', a: '65″ räcker för ett möte, mingel eller en mindre lokal med upp till ca 50 personer. 75″ passar upp till ca 80 personer. 85″ är för konferens, mässa och showroom där många ska se bilden. Ska fler än så se bilden, eller sitter publiken långt bort, är projektor med stor duk eller LED-vägg rätt val.' },
+  { q: 'Vilken storlek på TV-skärm behöver jag?', a: '65″ räcker för ett möte, mingel eller en mindre lokal med upp till ca 50 personer. 75″ passar upp till ca 80 personer. Ska fler än så se bilden, eller sitter publiken långt bort, är projektor med stor duk eller LED-vägg rätt val — eller två skärmar med samma bild.' },
+  { q: 'Kan man skriva och rita på skärmen?', a: 'Ja, på touchskärmen. Den fungerar som en digital whiteboard med penna eller finger, och du kan skriva ovanpå allt som visas — även en presentation från datorn. Deltagarna kan dela sin skärm trådlöst, och anteckningarna sparas så att de kan skickas efter mötet. De vanliga skärmarna har ingen touch.' },
+  { q: 'Hur ljusstark skärm behöver jag?', a: 'Ljusstyrkan mäts i nits (cd/m²). 300 nits räcker i en lokal med vanligt takljus. Finns det fönster och dagsljus, eller starkt ljus i en mässhall, väljer du 500 nits. 700 nits är för de ljusaste miljöerna: glaspartier, dagsljusfyllda lokaler och mässmontrar under starka spotar. 500 och 700 nits finns i 75″, och de skärmarna har dessutom en matt yta som dämpar reflexer. I direkt solljus utomhus räcker ingen TV-skärm — där är LED-vägg eller LED-trailer rätt val.' },
   { q: 'TV-skärm eller projektor — vad är skillnaden?', a: 'Skärmen ger skarp bild i full färg även i ett ljust rum, utan att något behöver mörkläggas. Projektor med duk ger större bild för pengarna men kräver ett rum som går att dämpa. I lokaler med fönster och dagsljus är skärmen nästan alltid bättre.' },
   { q: 'Ingår stativ?', a: 'Golvstativ och trosshållare hyrs som tillbehör. Golvstativet tar skärmen till ca 1,7 m, trosshållaren till ca 2,0 m. Vi levererar och monterar skärmarna — leverans och montering tillkommer och räknas fram i kassan.' },
   { q: 'Kan jag visa samma bild på flera skärmar?', a: 'Ja, med en HDMI-splitter delas bilden till fyra eller åtta skärmar samtidigt i 4K. Vid längre avstånd använder vi fiberoptisk HDMI-kabel så att bilden inte tappar kvalitet.' },
@@ -32,8 +61,8 @@ const faqSchema = {
 };
 ---
 <Layout
-  title={`Hyra TV-skärm 65–85″ Stockholm — Från ${kr(fran)} kr/dygn`}
-  description={`Hyr TV-skärm i Stockholm: professionella 4K-skärmar 65″, 75″ och 85″ på golvstativ för konferens, mässa och event. Från ${kr(fran)} kr/dygn. Leverans i Storstockholm.`}
+  title={`Hyra TV-skärm 65–75″ Stockholm — Från ${kr(fran)} kr/dygn`}
+  description={`Hyr TV-skärm i Stockholm: professionella 4K-skärmar ${tumText} i ${nits.join(', ').replace(/, (?=[^,]*$)/, ' och ')} nits för konferens, mässa och event. Från ${kr(fran)} kr/dygn.`}
   schemaExtra={faqSchema}
 >
 
@@ -43,7 +72,7 @@ const faqSchema = {
     eyebrow="Bild · TV-skärmar"
     h1="Hyra TV-skärm i"
     h1Accent="Stockholm"
-    intro="Professionella 4K-skärmar från Samsung i 65″, 75″ och 85″ — skarp bild i full färg även i ljusa rum, utan mörkläggning. För konferens, mässa, mingel och hybridmöten. Vi levererar och monterar skärmen på golvstativ eller tross; leverans och montering tillkommer."
+    intro={`Professionella 4K-skärmar från Samsung i ${tumText} — välj ljusstyrka efter rummet, från vanlig belysning till dagsljus och mässmontrar, eller en touchskärm att skriva på. För konferens, mässa, mingel och hybridmöten. Vi levererar och monterar skärmen på golvstativ eller tross; leverans och montering tillkommer.`}
     breadcrumbs={[
       { label: 'Hem', href: '/' },
       { label: 'Våra tjänster', href: '/vara-tjanster/' },
@@ -52,18 +81,28 @@ const faqSchema = {
     ]}
     chips={[
       { html: `Från <span class="sk-price-excl">${kr(fran)}&nbsp;kr</span><span class="sk-price-incl hidden">${kr(Math.round(fran * 1.25))}&nbsp;kr</span> / dygn` },
-      '65″, 75″ och 85″',
+      tumText,
+      `${nits[0]}–${nits[nits.length - 1]} nits`,
+      ...(touchSkarmar.length ? ['Touchskärm'] : []),
       'Ultra HD 4K',
-      'För ljusa rum',
       'Leverans i Storstockholm',
     ]}
   />
 
+  <TreSteg
+    eyebrow="Ljusstyrka"
+    rubrik="Välj ljusstyrka efter rummet"
+    lead="Ju ljusare rum, desto fler nits behövs för att bilden ska se skarp och färgstark ut. Storleken väljer du efter publiken."
+    steg={ljusSteg}
+  >
+    <a href="#skarm" class="sk-knapp sk-knapp-p">Se skärmarna</a>
+  </TreSteg>
+
   <section id="skarm" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10" style="scroll-margin-top:180px">
     <SectionHeader
       eyebrow="Sortiment"
-      h2="TV-skärmar 65″–85″"
-      lead="Samsung professionella 4K-skärmar. Välj storlek efter hur många som ska se bilden och hur långt bort de sitter."
+      h2={`TV-skärmar ${tumText}`}
+      lead="Samsung professionella 4K-skärmar. 65″ för normalt ljus, 75″ i tre ljusstyrkor. Välj storlek efter hur många som ska se bilden och ljusstyrka efter hur ljust rummet är."
       marginBottom="1.5rem"
     />
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -86,6 +125,47 @@ const faqSchema = {
       ))}
     </div>
   </section>
+
+  {touchSkarmar.length > 0 && (
+    <section id="touch" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10" style="scroll-margin-top:180px">
+      <SectionHeader
+        eyebrow="Touch"
+        h2="Touchskärm för möten och workshops"
+        lead="En skärm som hela rummet kan arbeta på — inte bara titta på. Skriv, rita och anteckna direkt i bilden, och låt deltagarna dela sina skärmar trådlöst."
+        marginBottom="1.5rem"
+      />
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        {touchSkarmar.map((s) => (
+          <ProductCard
+            id={s.artno}
+            artno={s.artno}
+            name={s.name}
+            price={s.price}
+            priceNote={s.priceNote}
+            image={s.image}
+            alt={s.alt}
+            description={s.description}
+            specs={s.specs ?? []}
+            category="TV-skärm"
+            bulky={s.bulky}
+            forceLeverans={s.forceLeverans}
+            manualUrl={s.manualUrl}
+          />
+        ))}
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 border-t border-white/10">
+          {touchAnvandning.map((u) => (
+            <div class="py-5 sm:pr-6 border-b border-white/10">
+              <h3 class="font-semibold text-white mb-1.5" style="font-family:'Space Grotesk',sans-serif">{u.rubrik}</h3>
+              <p class="text-sm leading-relaxed" style="color:rgba(255,255,255,0.72)">{u.text}</p>
+            </div>
+          ))}
+          <p class="sm:col-span-2 pt-5 text-sm" style="color:rgba(255,255,255,0.55)">
+            Hybridmöte? Kombinera touchskärmen med kamera och högtalartelefon från <a href="/vara-tjanster/streaming-och-hybridmoten/" class="text-brand-orange hover:underline">streaming &amp; hybridmöten</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  )}
 
   <BildTillbehor grupper={TILLBEHOR_TV} lead="Det som brukar behövas runt en skärm: stativ i rätt höjd, kablar som räcker hela vägen, något att spela upp från och el. Osäker? Lägg till det du tror och skriv vad du ska göra, så kompletterar vi rätt." />
 

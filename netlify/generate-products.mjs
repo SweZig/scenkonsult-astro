@@ -231,7 +231,7 @@ if (_svcBild.length) {
 // BILD — en sida per underkategori (2026-12-06)
 const _bildSekt = [
   ['PROJEKTORER → /vara-tjanster/hyra-bild-projektorer-skarmar/', (p) => p.section === 'projektor'],
-  ['TV-SKÄRMAR 65–85″ → /vara-tjanster/hyra-bild-tv-skarmar/', (p) => p.section === 'skarm'],
+  ['TV-SKÄRMAR 65–75″ → /vara-tjanster/hyra-bild-tv-skarmar/', (p) => p.section === 'skarm'],
   ['LED-TRAILERS → /vara-tjanster/hyra-bild-led-trailer/', (p) => p.section === 'trailer'],
   ['LED-VÄGG → /vara-tjanster/hyra-bild-led-vagg/', (p) => p.section === 'led-tross'],
 ];

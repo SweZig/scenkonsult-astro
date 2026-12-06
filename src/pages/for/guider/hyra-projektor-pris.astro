@@ -15,16 +15,18 @@ const projFHD  = prods.find(p => p.artno === 'SK-BLD-0002');
 const projUHD  = prods.find(p => p.artno === 'SK-BLD-0007');
 const skarm65  = prods.find(p => p.artno === 'SK-BLD-0003');
 const skarm75  = prods.find(p => p.artno === 'SK-BLD-0004');
-const skarm85  = prods.find(p => p.artno === 'SK-BLD-0005');
+const skarm75ljus = prods.find(p => p.artno === 'SK-BLD-0020');
 
 // Pristabell-rader (i frontmatter för att undvika Astro-parser-konflikt med \" inom JSX)
 const tabellRader = [
   { name: 'Projektor (FHD Smart)',    pass: 'Presentationer, streaming, events',    artno: 'SK-BLD-0014' },
   { name: 'Projektor Full HD',        pass: 'Konferens, events, filmsvisning',     artno: 'SK-BLD-0002' },
   { name: 'Projektor 4K UHD',         pass: 'Klarar dagsljus, premium-bild',       artno: 'SK-BLD-0007' },
-  { name: '65" Skärm (4K UHD)',      pass: 'Konferensrum, 10–30 pers.',           artno: 'SK-BLD-0003' },
-  { name: '75" Skärm (4K UHD)',      pass: 'Större konferensrum, 20–50 pers.',    artno: 'SK-BLD-0004' },
-  { name: '85" Skärm (4K UHD)',      pass: 'Stora konferensrum, 30–80 pers.',     artno: 'SK-BLD-0005' },
+  { name: '65" Skärm 4K, 300 nits',  pass: 'Konferensrum, normal belysning',      artno: 'SK-BLD-0003' },
+  { name: '75" Skärm 4K, 300 nits',  pass: 'Större rum, normal belysning',        artno: 'SK-BLD-0004' },
+  { name: '75" Skärm 4K, 500 nits',  pass: 'Ljusa rum med fönster',               artno: 'SK-BLD-0019' },
+  { name: '75" Skärm 4K, 700 nits',  pass: 'Dagsljus, mässmonter',                artno: 'SK-BLD-0020' },
+  { name: '75" Touchskärm 4K',       pass: 'Workshop, whiteboard, möten',         artno: 'SK-BLD-0021' },
   { name: 'Projektorduk 100"',        pass: 'Till projektor (inkl. stativ)',       artno: 'SK-BLD-ACC-0002' },
   { name: 'Projektorbord',            pass: 'Bord för projektor',                  artno: 'SK-BLD-ACC-0001' },
   { name: 'HDMI-kabel 5 m',           pass: 'Laptop-anslutning',                   artno: 'SK-BLD-ACC-0004' },
@@ -39,21 +41,21 @@ const faqSchema = {
       "En smart Full HD-projektor kostar från " + bp('SK-BLD-0014') + " kr/dygn, en ljusstark Full HD-projektor " + bp('SK-BLD-0002') + " kr/dygn och en 4K UHD-projektor " + bp('SK-BLD-0007') + " kr/dygn. Projektorduk (100\") tillkommer med " + bp('SK-BLD-ACC-0002') + " kr/dygn. Leverans i hela Storstockholm."
     } },
     { "@type": "Question", "name": "Projektor eller skärm — vilket ska man välja?", "acceptedAnswer": { "@type": "Answer", "text":
-      "En projektor ger flexibel bildstorlek (60–300\") och passar stora rum och mörka lokaler. Skärmar är skarpare i dagljus och passar konferensrum — vi har 65\" (" + bp('SK-BLD-0003') + " kr/dygn), 75\" (" + bp('SK-BLD-0004') + " kr/dygn) och 85\" (" + bp('SK-BLD-0005') + " kr/dygn). Tumregel: projektor för 50+ åskådare, skärm för 10–50 åskådare."
+      "En projektor ger flexibel bildstorlek (60–300\") och passar stora rum och mörka lokaler. Skärmar är skarpare i dagljus och passar konferensrum — vi har 65\" från " + bp('SK-BLD-0003') + " kr/dygn och 75\" från " + bp('SK-BLD-0004') + " kr/dygn. 75\" finns i 300, 500 och 700 nits beroende på hur ljust rummet är, och som touchskärm (" + bp('SK-BLD-0021') + " kr/dygn) att skriva på. Tumregel: projektor för 50+ åskådare, skärm för 10–50 åskådare."
     } },
     { "@type": "Question", "name": "Hur stor duk behöver man?", "acceptedAnswer": { "@type": "Answer", "text":
       "Tumregel: duken ska vara minst lika bred som halva avståndet till den längst bort sittande åskådaren. Vår 100\"-duk (250 cm bred, " + bp('SK-BLD-ACC-0002') + " kr/dygn) fungerar bra upp till 10–12 meters tittavstånd. Vi har även 70\", 166\" och 200\" — kontakta oss för råd om rätt storlek för er lokal."
     } },
-    { "@type": "Question", "name": "Fungerar projektorn i ett ljust rum?", "acceptedAnswer": { "@type": "Answer", "text": "Vår 4K UHD-projektor (BenQ TK700) är den ljusstarkaste och klarar dagsljus i normala konferensrum. Full HD-projektorn klarar kontorsljus. I starkt solljus eller mycket ljusa rum rekommenderar vi en skärm istället — skärmar fungerar alltid oavsett ljusförhållanden." } },
+    { "@type": "Question", "name": "Fungerar projektorn i ett ljust rum?", "acceptedAnswer": { "@type": "Answer", "text": "Vår 4K UHD-projektor (BenQ TK700) är den ljusstarkaste och klarar dagsljus i normala konferensrum. Full HD-projektorn klarar kontorsljus. I mycket ljusa rum rekommenderar vi en skärm istället — 75\" med 500 nits för rum med fönster, 700 nits för dagsljusfyllda lokaler och mässmontrar. I direkt solljus utomhus är LED-vägg rätt val." } },
     { "@type": "Question", "name": "Kan man ansluta laptop och HDMI?", "acceptedAnswer": { "@type": "Answer", "text": "Ja — alla våra projektorer och skärmar har HDMI-ingång. Vi hyr även ut HDMI-kablar (5 m och 10 m) och HDMI-splitter om ni behöver köra samma bild till flera skärmar." } }
   ]
 };
 const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '/for/guider/' }, { label: 'Hyra projektor — pris' }];
-const pageArticle = { headline: "Hyra Projektor Stockholm — Pris & Guide 2026", datePublished: "2025-01-01", dateModified: "2026-11-26" };
+const pageArticle = { headline: "Hyra Projektor Stockholm — Pris & Guide 2026", datePublished: "2025-01-01", dateModified: "2026-12-07" };
 ---
 <Layout article={pageArticle} breadcrumbs={pageBreadcrumbs}
   title="Hyra Projektor Stockholm — Pris & Guide 2026 | Scenkonsult"
-  description={`Vad kostar det att hyra projektor i Stockholm? Full HD från ${bp('SK-BLD-0002')} kr/dygn, 4K UHD från ${bp('SK-BLD-0007')} kr/dygn. Skärmar 65–85 tum 4K UHD. Guide till projektor vs skärm, dukar och HDMI. Leverans i Storstockholm.`}
+  description={`Vad kostar det att hyra projektor i Stockholm? Full HD från ${bp('SK-BLD-0002')} kr/dygn, 4K UHD från ${bp('SK-BLD-0007')} kr/dygn. Skärmar 65–75 tum 4K UHD. Guide till projektor vs skärm, dukar och HDMI. Leverans i Storstockholm.`}
   schemaExtra={faqSchema}
 >
   <GuideLayout eyebrow="Guide · Prisguide" h1Html="Hyra projektor i Stockholm — <em>vad kostar det?</em>" introHtml="Komplett guide till projektor- och skärmuthyrning 2026 — priser, projektor vs skärm och vad som tillkommer." brod={pageBreadcrumbs} sortiment={{ label: "Hyra bild", href: "/vara-tjanster/hyra-bild/", text: "Projektorer, dukar och LED." }}>
@@ -113,7 +115,7 @@ const pageArticle = { headline: "Hyra Projektor Stockholm — Pris & Guide 2026"
             ["✓","Skarp bild i alla ljusförhållanden"],
             ["✓","Enkel uppkoppling"],
             ["✓","Plug-and-play"],
-            ["–","Fast bildstorlek (65”, 75” eller 85”)"],
+            ["–","Fast bildstorlek (65” eller 75”)"],
             ["–","Dyrare per bildyta"],
           ].map(([icon,text]) => (
             <div style={`display:flex;gap:0.5rem;padding:0.3rem 0;font-size:0.87rem;color:${icon==='✓'?'rgba(255,255,255,0.7)':'rgba(255,255,255,0.60)'}`}>
@@ -147,8 +149,8 @@ const pageArticle = { headline: "Hyra Projektor Stockholm — Pris & Guide 2026"
         <ProductCard artno={skarm75.artno} name={skarm75.name} price={skarm75.price} priceNote="/dygn" image={skarm75.image} alt={skarm75.name} description={skarm75.description} specs={skarm75.specs ?? []} category="Skärm"
           manualUrl={skarm75.manualUrl}
         />
-        <ProductCard artno={skarm85.artno} name={skarm85.name} price={skarm85.price} priceNote="/dygn" image={skarm85.image} alt={skarm85.name} description={skarm85.description} specs={skarm85.specs ?? []} category="Skärm"
-          manualUrl={skarm85.manualUrl}
+        <ProductCard artno={skarm75ljus.artno} name={skarm75ljus.name} price={skarm75ljus.price} priceNote="/dygn" image={skarm75ljus.image} alt={skarm75ljus.name} description={skarm75ljus.description} specs={skarm75ljus.specs ?? []} category="Skärm"
+          manualUrl={skarm75ljus.manualUrl}
         />
       </div>
       <div class="mt-5 flex flex-wrap gap-3">
