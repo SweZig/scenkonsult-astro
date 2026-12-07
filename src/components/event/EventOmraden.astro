@@ -2,6 +2,8 @@
 /** Områden på en "För ditt event"-sida: text till vänster, radkort med pil till höger. */
 interface Props { eyebrow?: string; rubrik: string; lead?: string; omraden: Array<{ titel: string; text: string; href?: string; tag?: string }> }
 const { eyebrow, rubrik, lead, omraden } = Astro.props;
+import KategoriIkon from '../KategoriIkon.astro';
+import { ikonForHref } from '../../utils/kategoriIkon';
 ---
 <section class="sk-band">
   <div class="eo-wrap">
@@ -13,7 +15,7 @@ const { eyebrow, rubrik, lead, omraden } = Astro.props;
     <div class="eo-grid">
       {omraden.map((o) => o.href ? (
         <a href={o.href} class="eo-rad">
-          <b>{o.titel}</b>
+          {ikonForHref(o.href) ? <b class="sk-med-ikon"><KategoriIkon namn={ikonForHref(o.href)!} />{o.titel}</b> : <b>{o.titel}</b>}
           <span class="eo-pil" aria-hidden="true">→</span>
           <span class="eo-text">{o.text}</span>
         </a>

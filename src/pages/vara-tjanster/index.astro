@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import KunskapBlock from '../../components/KunskapBlock.astro';
 import SidHuvud from '../../components/SidHuvud.astro';
 import SlutRuta from '../../components/event/SlutRuta.astro';
+import KategoriIkon from '../../components/KategoriIkon.astro';
 import { bildmatt, bildSrcset } from '../../utils/bildmatt';
 import djData from '../../data/dj.json';
 import scenesData from '../../data/scenes.json';
@@ -29,7 +30,7 @@ const kategorier = [
     beskrivning: "Vårt ursprung. Från 4m² podie till 48m² XL-scen med tak. Vi har scener för inomhus och utomhus, med eller utan scentak, halkfria ytor och professionell finish. Beskriv ditt behov så presenterar vi en lösning.",
     href: "/vara-tjanster/hyra-scen/",
     fran: `${scenFran.toLocaleString("sv")} kr/dygn`,
-    _icon: "🎭",
+    ikon: "scen",
     tjanster: ["Scenpaket Small → XL+", "Scen med tak", "Inomhus & utomhus", "Leverans & montering"],
   },
   {
@@ -38,7 +39,7 @@ const kategorier = [
     beskrivning: "Noggrant utvalda professionella varumärken. Från kompakta anläggningar för tal och mingel till kraftfulla PA-system för konserter och festival. Vi täcker event, live, DJ/musik och portabelt ljud.",
     href: "/vara-tjanster/hyra-ljud/",
     fran: "Offert",
-    _icon: "🔊",
+    ikon: "ljud",
     tjanster: [
       { label: "Event / tal & konferens", href: "/vara-tjanster/hyra-ljud/event/" },
       { label: "Live / band & konsert",   href: "/vara-tjanster/hyra-ljud/live/" },
@@ -52,7 +53,6 @@ const kategorier = [
     beskrivning: "Ett bra ljudsystem behöver någon som sköter det. Hyr en erfaren ljudtekniker som soundcheckar, mixar live under hela eventet och felsöker på plats. Allround eventtekniker eller scenengineer för liveband och konsert.",
     href: "/vara-tjanster/hyra-ljudtekniker/",
     fran: `${teknikerFran.toLocaleString("sv")} kr/tim`,
-    _icon: "🎚️",
     tjanster: ["Tekniker på plats", "Scenengineer för live", "Soundcheck & körning", "Fristående eller med utrustning"],
   },
   {
@@ -61,7 +61,7 @@ const kategorier = [
     beskrivning: "HD/4K-projektorer, professionella TV-skärmar 65–75\" och modulär LED-vägg för storbildsvisning. Mobila LED-trailers för utomhusevent, och kameror och ljud för streaming och hybridmöten. Perfekt för presentationer, konferenser, produktlanseringar, prisutdelningar och storbildsvisning på event.",
     href: "/vara-tjanster/hyra-bild/",
     fran: `${bildFran.toLocaleString("sv")} kr/dygn`,
-    _icon: "📽️",
+    ikon: "bild",
     tjanster: [
       { label: "Projektorer & dukar", href: "/vara-tjanster/hyra-bild-projektorer-skarmar/" },
       { label: "TV-skärmar 65″ och 75″",  href: "/vara-tjanster/hyra-bild-tv-skarmar/" },
@@ -77,7 +77,7 @@ const kategorier = [
     beskrivning: "Rätt ljussättning förvandlar vilken lokal som helst. Moving heads, PAR-lampor, laser, stroboskop, rök, pyroteknik – vi har färdiga paket och lösa effekter för alla typer av event.",
     href: "/vara-tjanster/hyra-ljus/",
     fran: "Offert",
-    _icon: "💡",
+    ikon: "ljus",
     tjanster: [
       { label: "Färdiga ljuspaket",  href: "/vara-tjanster/hyra-ljus/fardiga-paket/" },
       { label: "Lösa ljuseffekter",  href: "/vara-tjanster/hyra-ljus/ljuseffekter/" },
@@ -91,7 +91,7 @@ const kategorier = [
     beskrivning: "Erfarna DJs till bröllop, privata fester och företagsevent. Vi har DJs som täcker allt från 80-tal till idag. Välj junior, senior eller PRO-DJ beroende på behov och budget.",
     href: "/vara-tjanster/hyra-dj/",
     fran: `${djFran.toLocaleString('sv')} kr`,
-    _icon: "🎧",
+    ikon: "dj",
     tjanster: ["Junior DJ", "Senior DJ", "PRO DJ med tekniker", "Bröllop, fest & event"],
   },
   {
@@ -100,7 +100,7 @@ const kategorier = [
     beskrivning: "Hyr professionella standalone DJ-controllers från Numark, Denon och Rane. Inga laptops krävs — ladda din musik på USB och kör. Plus stadiga DJ-bord. För dig som mixar själv eller kompletterar en befintlig DJ.",
     href: "/vara-tjanster/hyra-dj-utrustning/",
     fran: `${djUtrFran.toLocaleString("sv")} kr/dygn`,
-    _icon: "🎛️",
+    ikon: "dj",
     tjanster: ["Numark Mixstream Pro", "Denon Prime-serien", "Rane System One", "DJ-bord"],
   },
   {
@@ -109,7 +109,6 @@ const kategorier = [
     beskrivning: "Vill du slippa hantera flera leverantörer? Vi tar ett helhetsansvar för scen, ljud, bild, ljus och DJ. En kontaktperson, ett avtal, ett prisförslag – allt på plats när du behöver det.",
     href: "/kontakt/",
     fran: "Offert",
-    _icon: "🎪",
     tjanster: ["Scen + ljud + bild + ljus", "DJ ingår vid önskan", "Leverans & montering", "Tekniker på plats"],
   },
   {
@@ -119,7 +118,6 @@ const kategorier = [
     beskrivning: "Vid sidan av uthyrningen projekterar och installerar vi fasta anläggningar för ljud, ljus, bild och scen – i restauranger, arenor och andra lokaler. Från platsbesök och projektering till programmering, utbildning och serviceavtal.",
     href: "/vara-tjanster/projektering-och-installation/",
     fran: "Offert",
-    _icon: "",
     tjanster: ["Platsbesök & projektering", "Ljus- och ljudstyrning", "Utbildning & serviceavtal", "Även långtidshyra"],
   },
 ];
@@ -147,7 +145,7 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Våra tjänster'
             <img src={k.bild.src} srcset={k.srcset} sizes="(max-width: 900px) 100vw, 260px" alt="" width={k.matt?.w} height={k.matt?.h} loading="lazy" decoding="async" style={`object-position:${k.bild.pos}`} />
           </a>
           <div class="vt-text">
-            <h2><a href={k.href}>{k.rubrik}</a></h2>
+            <h2 class:list={[{ "sk-med-ikon": k.ikon }]}>{k.ikon && <KategoriIkon namn={k.ikon} storlek={32} />}<a href={k.href}>{k.rubrik}</a></h2>
             <p class="vt-fran">{k.fran === 'Offert' ? 'Pris efter behov' : <>Från {k.fran}</>}</p>
             <p class="vt-desc">{k.beskrivning}</p>
             <div class="vt-chips">

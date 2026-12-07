@@ -6,6 +6,7 @@
 import Layout from '../layouts/Layout.astro';
 import YouTubeKlick from '../components/YouTubeKlick.astro';
 import CartButton from '../components/CartButton.astro';
+import KategoriIkon from '../components/KategoriIkon.astro';
 import djData from '../data/dj.json';
 import scenesData from '../data/scenes.json';
 import ljudData from '../data/ljud.json';
@@ -63,29 +64,29 @@ const HERO: Bild[] = [
 // ── Kategorikort ────────────────────────────────────────────────────────────
 const V = '/vara-tjanster';
 const KORT = [
-  { namn: 'Ljud', href: `${V}/hyra-ljud/`, desc: 'Högtalare och PA för fest, tal och liveband.', fran: ljudFran,
-    bild: { src: '/images/event/festival_hard_rock_rising.webp', w: 1050, alt: 'Liveband på Hard Rock Café', pos: '50% 50%' },
+  { namn: 'Ljud', ikon: 'ljud', href: `${V}/hyra-ljud/`, desc: 'Högtalare och PA för fest, tal och liveband.', fran: ljudFran,
+    bild: { src: '/images/event/kundevent_abg_mixer.webp', w: 735, alt: 'Ljudmixer vid kundevent hos ABG Sundal Collier', pos: '50% 0%' },
     chips: [['Portable', `${V}/hyra-ljud/portable/`], ['Kolumn', `${V}/hyra-ljud/kolumnhogtalare/`], ['Event', `${V}/hyra-ljud/event/`], ['Musik', `${V}/hyra-ljud/music/`], ['Live', `${V}/hyra-ljud/live/`], ['Ljudtekniker', `${V}/hyra-ljudtekniker/`]] },
-  { namn: 'Ljus', href: `${V}/hyra-ljus/`, desc: 'Från festljus till moving heads och DMX.', fran: ljusFran,
-    bild: { src: '/images/event/installation_german_beerhall_1.webp', w: 1050, alt: 'Blått ljus och LED-ramper i taket på German Beer Hall', pos: '50% 35%' },
+  { namn: 'Ljus', ikon: 'ljus', href: `${V}/hyra-ljus/`, desc: 'Från festljus till moving heads och DMX.', fran: ljusFran,
+    bild: { src: '/images/event/installation_beerhall_gallerian_ljusramper_gron.webp', w: 1050, alt: 'LED-ramper i taket på Beer Hall i Gallerian', pos: '50% 0%' },
     chips: [['Färdiga paket', `${V}/hyra-ljus/fardiga-paket/`], ['Effekter', `${V}/hyra-ljus/ljuseffekter/`], ['Moving heads', `${V}/hyra-ljus/moving-heads/`], ['Rök & pyro', `${V}/hyra-ljus/rok-pyro/`], ['Stativ & tross', `${V}/hyra-ljus/stativ-tross/`], ['Fast installation', `${V}/projektering-och-installation/`]] },
-  { namn: 'Ljud & ljus', tag: 'Bygg ert paket', href: `${V}/hyra-ljud-och-ljus/`, desc: 'Tre frågor — sedan ett färdigt förslag med ljud och ljus.', fran: llFran,
-    bild: { src: '/images/event/kundevent_systembolaget_3.webp', w: 1050, alt: 'Högtalare och uplights i festvåning hos Systembolaget', pos: '50% 55%' },
+  { namn: 'Ljud & ljus', ikon: 'ljudljus', tag: 'Bygg ert paket', href: `${V}/hyra-ljud-och-ljus/`, desc: 'Tre frågor — sedan ett färdigt förslag med ljud och ljus.', fran: llFran,
+    bild: { src: '/images/event/kundevent_systembolaget_hogtalare.webp', w: 683, alt: 'Högtalare på stativ och uplights i festvåning hos Systembolaget', pos: '50% 0%' },
     chips: [['Starta konfiguratorn', `${V}/hyra-ljud-och-ljus/#bygg`], ['Bröllop', '/for/brollop/'], ['Företagsfest', '/for/foretagsfest/']] },
-  { namn: 'Konferens', href: `${V}/konferens-av/`, desc: 'Ljud, bild, scen och tekniker för möten och kickoffer.', fran: bildFran,
-    bild: { src: '/images/event/kundevent_solna_naringsliv.webp', w: 1600, alt: 'Konferenssal med tre skärmar hos Solna Näringsliv', pos: '50% 50%' },
+  { namn: 'Konferens', ikon: 'konferens', href: `${V}/konferens-av/`, desc: 'Ljud, bild, scen och tekniker för möten och kickoffer.', fran: bildFran,
+    bild: { src: '/images/event/kundevent_solna_naringsliv_skarm.webp', w: 624, srcset: '/images/event/kundevent_solna_naringsliv_skarm.webp 624w', alt: 'Skärm på golvstativ framför konferenspubliken hos Solna Näringsliv', pos: '50% 0%' },
     chips: [['Mikrofoner', `${V}/konferens-av/#mikrofoner`], ['Projektor', `${V}/konferens-av/#projektor`], ['Streaming', `${V}/streaming-och-hybridmoten/`], ['Ljudtekniker', `${V}/hyra-ljudtekniker/`]] },
-  { namn: 'Bild', href: `${V}/hyra-bild/`, desc: 'Projektor, TV-skärmar, LED, konferensteknik och streaming.', fran: bildFran,
-    bild: { src: '/images/event/kundevent_emberlin_2.webp', w: 1050, alt: 'Skärm på golvstativ i restaurangmiljö hos Emberlin', pos: '50% 45%' },
+  { namn: 'Bild', ikon: 'bild', href: `${V}/hyra-bild/`, desc: 'Projektor, TV-skärmar, LED, konferensteknik och streaming.', fran: bildFran,
+    bild: { src: '/images/event/kundevent_emberlin_tv.webp', w: 840, alt: 'TV-skärm på golvstativ i restaurangmiljö hos Emberlin', pos: '50% 0%' },
     chips: [['Projektor & duk', `${V}/hyra-bild-projektorer-skarmar/`], ['TV-skärmar', `${V}/hyra-bild-tv-skarmar/`], ['LED-vägg', `${V}/hyra-bild-led-vagg/`], ['LED-trailer', `${V}/hyra-bild-led-trailer/`], ['Streaming', `${V}/streaming-och-hybridmoten/`]] },
-  { namn: 'Scen', href: `${V}/hyra-scen/`, desc: `${_scenAktiva.length} scenpaket, ${Math.min(..._scenYtor)}–${Math.max(..._scenYtor)} m², med eller utan tak.`, fran: scenFran,
-    bild: { src: '/images/event/kundevent_tele2_scenpodie.webp', w: 1050, alt: 'Scenpodie med ridå och storbild hos Tele2', pos: '50% 60%' },
+  { namn: 'Scen', ikon: 'scen', href: `${V}/hyra-scen/`, desc: `${_scenAktiva.length} scenpaket, ${Math.min(..._scenYtor)}–${Math.max(..._scenYtor)} m², med eller utan tak.`, fran: scenFran,
+    bild: { src: '/images/event/kundevent_hilton_scenpodie.webp', w: 840, alt: 'Scenpodie med talarpult och kolumnhögtalare på Hilton', pos: '50% 0%' },
     chips: [['Scenpaket', `${V}/hyra-scen/#scenpaket`], ['Bygg din scen', `${V}/hyra-scen/#scen-konfigurator`], ['Pipe & drape', `${V}/hyra-scen/pipe-drape/`], ['Tillbehör', `${V}/hyra-scen/#tillbehor`]] },
-  { namn: 'Karaoke', tag: 'Bygg er karaoke', href: `${V}/hyra-karaoke/`, desc: 'Högtalare, mikrofoner, skärm och ljus — välj själv.', fran: kbFran,
+  { namn: 'Karaoke', ikon: 'karaoke', tag: 'Bygg er karaoke', href: `${V}/hyra-karaoke/`, desc: 'Högtalare, mikrofoner, skärm och ljus — välj själv.', fran: kbFran,
     bild: { src: '/images/tjanster/plugg_karaoke_sang.webp', w: 819, alt: 'Kvinna sjunger karaoke med mikrofon under neonskylt', pos: '50% 30%' },
     chips: [['Starta byggaren', `${V}/hyra-karaoke/#bygg`]] },
-  { namn: 'DJ-utrustning', href: `${V}/hyra-dj-utrustning/`, desc: 'Controllers, mixer och DJ-bord. Boka DJ också.', fran: djUtrFran,
-    bild: { src: '/images/event/kundevent_swedish_taste_1.webp', w: 1050, alt: 'DJ vid controller hos Swedish Taste', pos: '50% 50%' },
+  { namn: 'DJ-utrustning', ikon: 'dj', href: `${V}/hyra-dj-utrustning/`, desc: 'Controllers, mixer och DJ-bord. Boka DJ också.', fran: djUtrFran,
+    bild: { src: '/images/event/kundevent_swedish_taste_controller.webp', w: 578, srcset: '/images/event/kundevent_swedish_taste_controller.webp 578w', alt: 'DJ-controller med jogghjul och pads hos Swedish Taste', pos: '50% 0%' },
     chips: [['Controllers', `${V}/hyra-dj-utrustning/#sk-dj-0001`], ['DJ-bord', `${V}/hyra-dj-utrustning/#sk-dj-0006`], ['Boka DJ', `${V}/hyra-dj/`]] },
 ].map((k: any) => ({ ...k, srcset: k.bild.srcset ?? srcset(k.bild) }));
 // Mobilen visar snabblänkarna i en egen rad under korten
@@ -246,7 +247,7 @@ const homeSchema = {
         <div class="st-kort-ton" aria-hidden="true"></div>
         <div class="st-kort-text">
           <span class:list={['st-tag', { 'st-dold': !k.tag }]}>{k.tag ?? ''}</span>
-          <h3 class="st-kort-namn"><a href={k.href} class="st-kort-lank">{k.namn}</a></h3>
+          <h3 class="st-kort-namn sk-med-ikon"><KategoriIkon namn={k.ikon} storlek={32} /><a href={k.href} class="st-kort-lank">{k.namn}</a></h3>
           <p class="st-kort-desc">{k.desc}</p>
           <span class="st-kort-pris">från <b><span class="sk-price-excl">{fmt(k.fran)} kr</span><span class="sk-price-incl hidden">{fmt(inkl(k.fran))} kr</span></b> /dygn</span>
           <nav class="st-chips" aria-label={`${k.namn} — undersidor`}>
@@ -483,7 +484,7 @@ const homeSchema = {
   .st-kort-ton { position: absolute; inset: 0; background: linear-gradient(to top, rgba(12,10,36,0.97) 0%, rgba(12,10,36,0.85) 45%, rgba(12,10,36,0) 78%); }
   .st-kort-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 1.25rem 1.1rem; display: grid; grid-template-rows: 24px 34px 42px 24px 88px; row-gap: 8px; }
   .st-kort-namn { margin: 0; align-self: end; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.75rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .st-kort-lank { color: #fff; text-decoration: none; }
+  .st-kort-lank { color: #fff; text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .st-kort-lank:focus-visible { outline: none; }
   .st-kort:has(.st-kort-lank:focus-visible) { outline: 2px solid #c4b5f4; outline-offset: 2px; }
   .st-kort-desc { margin: 0; font-size: 0.875rem; line-height: 1.5; color: rgba(255,255,255,0.82); overflow: hidden; }
