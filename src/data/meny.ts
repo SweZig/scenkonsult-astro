@@ -17,6 +17,8 @@ export interface MenyLank {
 export interface MenyGrupp {
   namn: string;
   href: string;
+  /** Kategoriikon (KategoriIkon.astro) före gruppnamnet */
+  ikon?: 'ljud' | 'ljus' | 'ljudljus' | 'bild' | 'scen' | 'konferens' | 'karaoke' | 'dj';
   lankar: MenyLank[];
 }
 
@@ -31,7 +33,7 @@ export interface MenyPanelRad {
 export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   [
     {
-      namn: 'Ljud', href: '/vara-tjanster/hyra-ljud/', lankar: [
+      namn: 'Ljud', ikon: 'ljud', href: '/vara-tjanster/hyra-ljud/', lankar: [
         { namn: 'Portabelt ljud', href: '/vara-tjanster/hyra-ljud/portable/' },
         { namn: 'Kolumn', href: '/vara-tjanster/hyra-ljud/kolumnhogtalare/' },
         { namn: 'Event & konferens', href: '/vara-tjanster/hyra-ljud/event/' },
@@ -43,7 +45,7 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   ],
   [
     {
-      namn: 'Ljus', href: '/vara-tjanster/hyra-ljus/', lankar: [
+      namn: 'Ljus', ikon: 'ljus', href: '/vara-tjanster/hyra-ljus/', lankar: [
         { namn: 'Ljuseffekter', href: '/vara-tjanster/hyra-ljus/ljuseffekter/' },
         { namn: 'Färdiga paket', href: '/vara-tjanster/hyra-ljus/fardiga-paket/' },
         { namn: 'Rök & pyro', href: '/vara-tjanster/hyra-ljus/rok-pyro/' },
@@ -51,14 +53,14 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
       ],
     },
     {
-      namn: 'Ljud & ljus', href: '/vara-tjanster/hyra-ljud-och-ljus/', lankar: [
+      namn: 'Ljud & ljus', ikon: 'ljudljus', href: '/vara-tjanster/hyra-ljud-och-ljus/', lankar: [
         { namn: 'Bygg ert paket', href: '/vara-tjanster/hyra-ljud-och-ljus/#bygg' },
       ],
     },
   ],
   [
     {
-      namn: 'Bild', href: '/vara-tjanster/hyra-bild/', lankar: [
+      namn: 'Bild', ikon: 'bild', href: '/vara-tjanster/hyra-bild/', lankar: [
         { namn: 'Projektorer & dukar', href: '/vara-tjanster/hyra-bild-projektorer-skarmar/' },
         { namn: 'TV-skärmar', href: '/vara-tjanster/hyra-bild-tv-skarmar/' },
         { namn: 'LED-väggar', href: '/vara-tjanster/hyra-bild-led-vagg/' },
@@ -70,7 +72,7 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   ],
   [
     {
-      namn: 'Scen', href: '/vara-tjanster/hyra-scen/', lankar: [
+      namn: 'Scen', ikon: 'scen', href: '/vara-tjanster/hyra-scen/', lankar: [
         { namn: 'Scenpodier – bygg din scen', href: '/vara-tjanster/hyra-scen/#scen-konfigurator', framhavd: true },
         { namn: 'Färdiga scenpaket', href: '/vara-tjanster/hyra-scen/#scenpaket' },
         { namn: 'Scenkjol & tillbehör', href: '/vara-tjanster/hyra-scen/#scenkjol' },
@@ -80,13 +82,13 @@ export const TJANSTER_KOLUMNER: MenyGrupp[][] = [
   ],
   [
     {
-      namn: 'Karaoke', href: '/vara-tjanster/hyra-karaoke/', lankar: [
+      namn: 'Karaoke', ikon: 'karaoke', href: '/vara-tjanster/hyra-karaoke/', lankar: [
         { namn: 'Karaokepaket', href: '/vara-tjanster/hyra-karaoke/' },
         { namn: 'Bygg din karaoke', href: '/vara-tjanster/hyra-karaoke/#bygg' },
       ],
     },
     {
-      namn: 'DJ', href: '/vara-tjanster/hyra-dj/', lankar: [
+      namn: 'DJ', ikon: 'dj', href: '/vara-tjanster/hyra-dj/', lankar: [
         { namn: 'Boka DJ', href: '/vara-tjanster/hyra-dj/' },
         { namn: 'DJ-utrustning', href: '/vara-tjanster/hyra-dj-utrustning/' },
       ],

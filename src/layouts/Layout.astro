@@ -3,6 +3,7 @@ import '../styles/global.css';
 import InlineEditor from '../components/InlineEditor.astro';
 import Tel from '../components/Tel.astro';
 import Mail from '../components/Mail.astro';
+import KategoriIkon from '../components/KategoriIkon.astro';
 import { TJANSTER_KOLUMNER, TJANSTER_PANEL, EVENT_LANKAR, EVENT_PLANERA, EVENT_ALLA, KUNSKAP_FRAMHAVD, KUNSKAP_GRUPPER, KUNSKAP_ALLA, OFFERT_HREF } from '../data/meny';
 
 // ── SVEN_PRODUCTS byggs från EN källa: src/lib/sven-products.mjs ──
@@ -493,7 +494,7 @@ const localBusinessSchema = {
             <div class="nav-dd-col">
               {kol.map((g) => (
                 <div class="nav-dd-grupp">
-                  <a href={g.href} class="nav-dd-grupp-namn">{g.namn} <span aria-hidden="true">→</span></a>
+                  <a href={g.href} class="nav-dd-grupp-namn">{g.ikon && <KategoriIkon namn={g.ikon} storlek={30} />}{g.namn} <span aria-hidden="true">→</span></a>
                   {g.lankar.map((l) => (
                     <a href={l.href} class:list={['nav-dd-rad', { 'nav-dd-rad-fram': l.framhavd }]}>{l.namn}{l.nytt && <span class="nav-dd-nytt">Nytt</span>}</a>
                   ))}
@@ -558,7 +559,7 @@ const localBusinessSchema = {
         <ul class="nav-mob-sub" id="mobTjänsterSub">
           {TJANSTER_KOLUMNER.flat().map((g) => (
             <Fragment>
-              <li class="nav-mob-grupp"><a href={g.href}>{g.namn} <span aria-hidden="true">→</span></a></li>
+              <li class="nav-mob-grupp"><a href={g.href}>{g.ikon && <KategoriIkon namn={g.ikon} storlek={26} />}{g.namn} <span aria-hidden="true">→</span></a></li>
               {g.lankar.map((l) => (
                 <li class="nav-mob-rad"><a href={l.href} class:list={{ 'nav-mob-rad-fram': l.framhavd }}>{l.namn}{l.nytt && <span class="nav-dd-nytt">Nytt</span>}</a></li>
               ))}
