@@ -19,6 +19,7 @@ const shureHeadset = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor
 const shureMygga = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor_mikrofon as any[]), ...(ljudData.tillbehor_ljud as any[])]).find((p:any) => p.artno === 'SK-LJD-MIK-0022');
 const projektor = bildData.products.find((p:any) => p.artno === 'SK-BLD-0002');
 const skarm65 = bildData.products.find((p:any) => p.artno === 'SK-BLD-0003');
+const touchskarm = bildData.products.find((p:any) => p.artno === 'SK-BLD-0021');
 
 import { buildPaket3 } from '../../../utils/paket';
 import { KONFERENS_PAKET } from '../../../data/konferensPaket';
@@ -42,6 +43,10 @@ const faq = [
   {
     q: "Kan ni leverera och montera samma dag?",
     a: "Ja, vid tillgänglighet. Vi rekommenderar att boka med minst 2–3 dagars framförhållning. Ring oss direkt för akuta bokningar — 072-448 10 00."
+  },
+  {
+    q: "Har ni något för workshops och grupparbete?",
+    a: "Ja — vår 75-tums touchskärm fungerar som digital whiteboard. Deltagarna skriver och ritar med penna eller finger, flera samtidigt, och kan dela sin skärm trådlöst från dator eller mobil. Man kan också anteckna direkt i en presentation, och allt sparas så att det kan skickas efter mötet. Den står på vårt vanliga golvstativ och fungerar lika bra i plenum som i ett grupprum."
   },
   {
     q: "Hur fungerar betalning för företag och offentlig sektor?",
@@ -117,7 +122,7 @@ const pageSchema = {
       { titel: "Kolumnhögtalare", text: "Diskreta, bred täckning och styrbara via app — för konferenssalar och föreläsningslokaler.", href: "/vara-tjanster/hyra-ljud/kolumnhogtalare/" },
       { titel: "Trådlösa mikrofoner", text: "Hand, headset och mygga för tydligt tal utan störningar.", href: "/vara-tjanster/konferens-av/#mikrofoner" },
       { titel: "Projektor & duk", text: "Projektorer och dukar för konferenssalar i alla storlekar.", href: "/vara-tjanster/hyra-bild-projektorer-skarmar/" },
-      { titel: "Skärmar på stativ", text: "Skarpa och tysta skärmar för presentationer och bildspel.", href: "/vara-tjanster/hyra-bild-tv-skarmar/" },
+      { titel: "Skärmar och touchskärm", text: "Skarpa skärmar för presentationer och bildspel — och en touchskärm att skriva och rita på i workshops.", href: "/vara-tjanster/hyra-bild-tv-skarmar/" },
       { titel: "Scenkonsult Konferens", text: "Scenskärm med manus och nedräkning för talaren — ingår när vår tekniker kör dagen.", href: "/vara-tjanster/konferens-av/scenkonsult-konferens/" },
       { titel: "Tekniker på plats", text: "Vi kör ljud, bild och presentationsbyten från första talare till sista.", href: "/vara-tjanster/konferens-av/#paket" },
     ]}
@@ -141,7 +146,8 @@ const pageSchema = {
       { produkt: shureHeadset, not: "Talare som rör sig fritt", kategori: "Ljud" },
       { produkt: shureMygga, not: "Diskret för panel och moderator", kategori: "Ljud" },
       { produkt: projektor, not: "Ljusstark, HDMI", kategori: "Bild" },
-      { produkt: skarm65, not: "För ljusa rum", kategori: "Bild" },
+      { produkt: skarm65, not: "Presentationer i mindre rum", kategori: "Bild" },
+      { produkt: touchskarm, not: "Whiteboard och anteckningar för workshop", kategori: "Bild" },
     ]}
     lankar={[{ label: "Konferens-AV", href: "/vara-tjanster/konferens-av/" }, { label: "Projektorer", href: "/vara-tjanster/hyra-bild-projektorer-skarmar/" }, { label: "TV-skärmar", href: "/vara-tjanster/hyra-bild-tv-skarmar/" }]}
   />
