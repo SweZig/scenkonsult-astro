@@ -143,10 +143,9 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Våra tjänster'
         <article class:list={["vt-kort", { "vt-bred": k.bred }]} data-helkort>
           <a href={k.href} class="vt-bild" tabindex="-1" aria-hidden="true">
             <img src={k.bild.src} srcset={k.srcset} sizes="(max-width: 900px) 100vw, 260px" alt="" width={k.matt?.w} height={k.matt?.h} loading="lazy" decoding="async" style={`object-position:${k.bild.pos}`} />
-            {k.ikon && <span class="sk-ikonmarke"><KategoriIkon namn={k.ikon} storlek={34} /></span>}
           </a>
           <div class="vt-text">
-            <h2><a href={k.href}>{k.rubrik}</a></h2>
+            <h2 class:list={[{ "sk-med-ikon": k.ikon }]}>{k.ikon && <KategoriIkon namn={k.ikon} storlek={32} />}<a href={k.href}>{k.rubrik}</a></h2>
             <p class="vt-fran">{k.fran === 'Offert' ? 'Pris efter behov' : <>Från {k.fran}</>}</p>
             <p class="vt-desc">{k.beskrivning}</p>
             <div class="vt-chips">

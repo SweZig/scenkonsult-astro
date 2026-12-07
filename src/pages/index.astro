@@ -65,7 +65,7 @@ const HERO: Bild[] = [
 const V = '/vara-tjanster';
 const KORT = [
   { namn: 'Ljud', ikon: 'ljud', href: `${V}/hyra-ljud/`, desc: 'Högtalare och PA för fest, tal och liveband.', fran: ljudFran,
-    bild: { src: '/images/event/festival_vinterviken_pa.webp', w: 588, srcset: '/images/event/festival_vinterviken_pa.webp 588w', alt: 'PA-högtalare på stativ vid scenen i Vinterviken', pos: '50% 0%' },
+    bild: { src: '/images/event/kundevent_abg_mixer.webp', w: 735, alt: 'Ljudmixer vid kundevent hos ABG Sundal Collier', pos: '50% 0%' },
     chips: [['Portable', `${V}/hyra-ljud/portable/`], ['Kolumn', `${V}/hyra-ljud/kolumnhogtalare/`], ['Event', `${V}/hyra-ljud/event/`], ['Musik', `${V}/hyra-ljud/music/`], ['Live', `${V}/hyra-ljud/live/`], ['Ljudtekniker', `${V}/hyra-ljudtekniker/`]] },
   { namn: 'Ljus', ikon: 'ljus', href: `${V}/hyra-ljus/`, desc: 'Från festljus till moving heads och DMX.', fran: ljusFran,
     bild: { src: '/images/event/installation_beerhall_gallerian_ljusramper_gron.webp', w: 1050, alt: 'LED-ramper i taket på Beer Hall i Gallerian', pos: '50% 0%' },
@@ -80,7 +80,7 @@ const KORT = [
     bild: { src: '/images/event/kundevent_emberlin_tv.webp', w: 840, alt: 'TV-skärm på golvstativ i restaurangmiljö hos Emberlin', pos: '50% 0%' },
     chips: [['Projektor & duk', `${V}/hyra-bild-projektorer-skarmar/`], ['TV-skärmar', `${V}/hyra-bild-tv-skarmar/`], ['LED-vägg', `${V}/hyra-bild-led-vagg/`], ['LED-trailer', `${V}/hyra-bild-led-trailer/`], ['Streaming', `${V}/streaming-och-hybridmoten/`]] },
   { namn: 'Scen', ikon: 'scen', href: `${V}/hyra-scen/`, desc: `${_scenAktiva.length} scenpaket, ${Math.min(..._scenYtor)}–${Math.max(..._scenYtor)} m², med eller utan tak.`, fran: scenFran,
-    bild: { src: '/images/event/kundevent_foodora_scenpodie.webp', w: 630, alt: 'Scenpodie med svart scenkjol hos Foodora', pos: '50% 0%' },
+    bild: { src: '/images/event/kundevent_hilton_scenpodie.webp', w: 840, alt: 'Scenpodie med talarpult och kolumnhögtalare på Hilton', pos: '50% 0%' },
     chips: [['Scenpaket', `${V}/hyra-scen/#scenpaket`], ['Bygg din scen', `${V}/hyra-scen/#scen-konfigurator`], ['Pipe & drape', `${V}/hyra-scen/pipe-drape/`], ['Tillbehör', `${V}/hyra-scen/#tillbehor`]] },
   { namn: 'Karaoke', ikon: 'karaoke', tag: 'Bygg er karaoke', href: `${V}/hyra-karaoke/`, desc: 'Högtalare, mikrofoner, skärm och ljus — välj själv.', fran: kbFran,
     bild: { src: '/images/tjanster/plugg_karaoke_sang.webp', w: 819, alt: 'Kvinna sjunger karaoke med mikrofon under neonskylt', pos: '50% 30%' },
@@ -245,10 +245,9 @@ const homeSchema = {
       <article class="st-kort" data-helkort>
         <img src={k.bild.src} srcset={k.srcset} sizes="(max-width: 720px) 50vw, (max-width: 1100px) 33vw, 300px" alt={k.bild.alt} loading="lazy" decoding="async" style={`object-position:${k.bild.pos}`} />
         <div class="st-kort-ton" aria-hidden="true"></div>
-        <span class="sk-ikonmarke" aria-hidden="true"><KategoriIkon namn={k.ikon} storlek={34} /></span>
         <div class="st-kort-text">
           <span class:list={['st-tag', { 'st-dold': !k.tag }]}>{k.tag ?? ''}</span>
-          <h3 class="st-kort-namn"><a href={k.href} class="st-kort-lank">{k.namn}</a></h3>
+          <h3 class="st-kort-namn sk-med-ikon"><KategoriIkon namn={k.ikon} storlek={32} /><a href={k.href} class="st-kort-lank">{k.namn}</a></h3>
           <p class="st-kort-desc">{k.desc}</p>
           <span class="st-kort-pris">från <b><span class="sk-price-excl">{fmt(k.fran)} kr</span><span class="sk-price-incl hidden">{fmt(inkl(k.fran))} kr</span></b> /dygn</span>
           <nav class="st-chips" aria-label={`${k.namn} — undersidor`}>
@@ -485,7 +484,7 @@ const homeSchema = {
   .st-kort-ton { position: absolute; inset: 0; background: linear-gradient(to top, rgba(12,10,36,0.97) 0%, rgba(12,10,36,0.85) 45%, rgba(12,10,36,0) 78%); }
   .st-kort-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 1.25rem 1.1rem; display: grid; grid-template-rows: 24px 34px 42px 24px 88px; row-gap: 8px; }
   .st-kort-namn { margin: 0; align-self: end; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.75rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .st-kort-lank { color: #fff; text-decoration: none; }
+  .st-kort-lank { color: #fff; text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .st-kort-lank:focus-visible { outline: none; }
   .st-kort:has(.st-kort-lank:focus-visible) { outline: 2px solid #c4b5f4; outline-offset: 2px; }
   .st-kort-desc { margin: 0; font-size: 0.875rem; line-height: 1.5; color: rgba(255,255,255,0.82); overflow: hidden; }
