@@ -1,4 +1,5 @@
 ---
+import KategoriIkon from '../../components/KategoriIkon.astro';
 // /en/ — English landing page for international companies, embassies,
 // organisations and foreign event agencies (decision 2026-10-02).
 // One page only: links to the Swedish product pages for details.
@@ -48,11 +49,11 @@ const clientNames = new Set(((clientsData as any).clients || []).map((c: any) =>
 const clients = wanted.filter((n) => clientNames.has(n)).map((n) => enName[n] || n);
 
 const services = [
-  { title: 'Stages', from: prices.stage, unit: 'per day', text: 'Modular steel stage decks from 2×2 m to 8×6 m, indoor and outdoor, with stairs, skirts and roof options.', href: '/vara-tjanster/hyra-scen/' },
-  { title: 'Sound & PA', from: prices.sound, unit: 'per day', text: 'Speech systems for conferences, PA with subwoofers for parties, live sound for bands — 20 to 4,500 guests. Wireless microphones and mixers.', href: '/vara-tjanster/hyra-ljud/' },
-  { title: 'Lighting', from: prices.light, unit: 'per day', text: 'Plug-and-play lighting packages, uplights, moving heads, haze and stage lighting with DMX control.', href: '/vara-tjanster/hyra-ljus/' },
-  { title: 'Projectors, screens & LED', from: prices.av, unit: 'per day', text: 'Full HD and 4K projectors, 65–75″ screens and modular LED walls on truss for presentations and stage backdrops.', href: '/vara-tjanster/hyra-bild/' },
-  { title: 'DJ packages', from: prices.dj, unit: 'incl. sound & light', text: 'Professional DJs with sound and lighting for receptions, gala dinners and after-parties — 80 to 350 guests.', href: '/vara-tjanster/hyra-dj/' },
+  { title: 'Stages', ikon: 'scen', from: prices.stage, unit: 'per day', text: 'Modular steel stage decks from 2×2 m to 8×6 m, indoor and outdoor, with stairs, skirts and roof options.', href: '/vara-tjanster/hyra-scen/' },
+  { title: 'Sound & PA', ikon: 'ljud', from: prices.sound, unit: 'per day', text: 'Speech systems for conferences, PA with subwoofers for parties, live sound for bands — 20 to 4,500 guests. Wireless microphones and mixers.', href: '/vara-tjanster/hyra-ljud/' },
+  { title: 'Lighting', ikon: 'ljus', from: prices.light, unit: 'per day', text: 'Plug-and-play lighting packages, uplights, moving heads, haze and stage lighting with DMX control.', href: '/vara-tjanster/hyra-ljus/' },
+  { title: 'Projectors, screens & LED', ikon: 'bild', from: prices.av, unit: 'per day', text: 'Full HD and 4K projectors, 65–75″ screens and modular LED walls on truss for presentations and stage backdrops.', href: '/vara-tjanster/hyra-bild/' },
+  { title: 'DJ packages', ikon: 'dj', from: prices.dj, unit: 'incl. sound & light', text: 'Professional DJs with sound and lighting for receptions, gala dinners and after-parties — 80 to 350 guests.', href: '/vara-tjanster/hyra-dj/' },
   { title: 'Technicians & crew', from: prices.hourly, unit: 'per hour', text: 'Sound engineers and technicians on site for soundcheck, operation during the event and troubleshooting.', href: '/vara-tjanster/hyra-ljudtekniker/' },
 ];
 
@@ -133,6 +134,7 @@ const faqSchema = {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {services.map((s) => (
         <article class="bg-brand-navy border border-white/10 hover:border-brand-orange/40 rounded-2xl p-6 flex flex-col transition-all">
+          {s.ikon && <KategoriIkon namn={s.ikon as any} storlek={44} class="mb-3 text-white" />}
           <h3 class="text-white text-lg font-bold mb-2">{s.title}</h3>
           <p class="text-gray-400 text-sm leading-relaxed mb-4 flex-1">{s.text}</p>
           <div class="flex items-end justify-between border-t border-white/10 pt-3 gap-3">

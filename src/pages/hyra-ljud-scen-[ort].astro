@@ -1,4 +1,5 @@
 ---
+import KategoriIkon from '../components/KategoriIkon.astro';
 import Layout from '../layouts/Layout.astro';
 import ModernHero from '../components/ModernHero.astro';
 import ProduktRader from '../components/event/ProduktRader.astro';
@@ -103,10 +104,10 @@ const heroMatt = bildmatt(ort.image);
 const heroBild = { src: ort.image, alt: ort.imageAlt, w: heroMatt?.w, h: heroMatt?.h };
 const V = '/vara-tjanster';
 const KORT = [
-  { namn: 'Scen & podium', text: 'Från podium till konsertscen', href: `${V}/hyra-scen/`, src: '/images/event/kundevent_tele2_scenpodie.webp', alt: 'Scenpodie med ridå och storbild hos Tele2', pos: '50% 60%' },
-  { namn: 'Ljud & PA', text: 'Anpassat efter lokalen', href: `${V}/hyra-ljud/`, src: '/images/event/festival_hard_rock_rising_2.webp', alt: 'Rockband på scenen under Hard Rock Rising', pos: '50% 50%' },
-  { namn: 'Ljus & effekter', text: 'Stämning och dansgolv', href: `${V}/hyra-ljus/`, src: '/images/event/installation_german_beerhall_1.webp', alt: 'Blått ljus och LED-ramper i taket på German Beer Hall', pos: '50% 35%' },
-  { namn: 'DJ', text: 'Utrustning eller en av våra DJ:s', href: `${V}/hyra-dj/`, src: '/images/event/kundevent_djursholms_slott.webp', alt: 'DJ på galakväll på Djursholms Slott', pos: '50% 50%' },
+  { namn: 'Scen & podium', ikon: 'scen', text: 'Från podium till konsertscen', href: `${V}/hyra-scen/`, src: '/images/event/kundevent_foodora_scenpodie.webp', alt: 'Scenpodie med svart scenkjol hos Foodora', pos: '50% 0%' },
+  { namn: 'Ljud & PA', ikon: 'ljud', text: 'Anpassat efter lokalen', href: `${V}/hyra-ljud/`, src: '/images/event/festival_vinterviken_pa.webp', alt: 'PA-högtalare på stativ vid scenen i Vinterviken', pos: '50% 0%' },
+  { namn: 'Ljus & effekter', ikon: 'ljus', text: 'Stämning och dansgolv', href: `${V}/hyra-ljus/`, src: '/images/event/installation_german_beerhall_1.webp', alt: 'Blått ljus och LED-ramper i taket på German Beer Hall', pos: '50% 35%' },
+  { namn: 'DJ', ikon: 'dj', text: 'Utrustning eller en av våra DJ:s', href: `${V}/hyra-dj/`, src: '/images/event/kundevent_djursholms_slott.webp', alt: 'DJ på galakväll på Djursholms Slott', pos: '50% 50%' },
 ].map((k) => ({ ...k, srcset: bildSrcset(k.src), matt: bildmatt(k.src) }));
 const scenMedium = (scenData.products as any[]).find((p) => p.artno === 'SK-SCN-0004');
 const scenLarge = (scenData.products as any[]).find((p) => p.artno === 'SK-SCN-0008');
@@ -160,6 +161,7 @@ const VARFOR = [
         <a href={k.href} class="ort-k">
           <img src={k.src} srcset={k.srcset} sizes="(max-width: 720px) 50vw, 300px" alt={k.alt} width={k.matt?.w} height={k.matt?.h} loading="lazy" decoding="async" style={`object-position:${k.pos}`} />
           <span class="ort-k-ton"></span>
+          <span class="sk-ikonmarke" aria-hidden="true"><KategoriIkon namn={k.ikon as any} storlek={34} /></span>
           <span class="ort-k-text"><b>{k.namn}</b><span>{k.text} →</span></span>
         </a>
       ))}

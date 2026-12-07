@@ -1,4 +1,5 @@
 ---
+import KategoriIkon, { type KategoriIkonNamn } from './KategoriIkon.astro';
 /**
  * ModernHero — Premium hero-banner för produktsidor (LED-stil)
  * Eyebrow + DM Serif h1 + intro + pris/feature-chips
@@ -22,6 +23,8 @@ interface ChipHtml {
 
 interface Props {
   eyebrow?: string;           // "Scen · Modulär plattform"
+  /** Kategoriikon före eyebrow (KategoriIkon) */
+  ikon?: KategoriIkonNamn;
   h1: string;                 // "Hyra scen i"
   h1Accent?: string;          // "Stockholm" — visas i italic lavendel
   intro?: string;
@@ -36,6 +39,7 @@ interface Props {
 
 const {
   eyebrow,
+  ikon,
   h1,
   h1Accent,
   intro,
@@ -69,7 +73,7 @@ const srcset = bild && bild.w ? `${bild.src.replace(/\.webp$/, '-640w.webp')} 64
       </nav>
     )}
 
-    {eyebrow && <p class="mh-eyebrow">{eyebrow}</p>}
+    {eyebrow && <p class="mh-eyebrow">{ikon && <KategoriIkon namn={ikon} storlek={30} />}{eyebrow}</p>}
 
     <h1 class="mh-h1">
       {h1}{h1Accent && <> <span class="mh-accent">{h1Accent}</span></>}
@@ -119,7 +123,8 @@ const srcset = bild && bild.w ? `${bild.src.replace(/\.webp$/, '-640w.webp')} 64
   .mh-breadcrumb a:hover { color: #fff; }
   .mh-sep { opacity: 0.4; margin: 0 0.2rem; }
 
-  .mh-eyebrow { color: #c4b5f4; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 0.9rem; }
+  .mh-eyebrow :global(.sk-kikon) { color: #fff; flex-shrink: 0; }
+  .mh-eyebrow { display: flex; align-items: center; gap: 0.6rem; color: #c4b5f4; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 0.9rem; }
   .mh-h1 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: clamp(2.3rem, 5vw, 4.1rem); line-height: 1.03; letter-spacing: -0.01em; color: #fff; margin: 0; }
   .mh-accent { color: #c4b5f4; font-style: italic; }
   .mh-intro { font-size: clamp(1rem, 1.5vw, 1.15rem); color: rgba(255,255,255,0.72); line-height: 1.6; margin: 1.35rem 0 0; max-width: 640px; }
