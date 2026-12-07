@@ -1,4 +1,5 @@
 ---
+import KategoriIkon from '../../../components/KategoriIkon.astro';
 import Layout from '../../../layouts/Layout.astro';
 import SlutRuta from '../../../components/event/SlutRuta.astro';
 import djData from '../../../data/dj.json';
@@ -236,12 +237,12 @@ const schema = {
 
 // Kategoriordning (prioritering: Scen · Ljud · Bild · Ljus · DJ) + planering sist
 const kategorier = [
-  { namn: "Scen",                  ikon: "🎭", intro: "Storlek, pris och tillbehör för scenuthyrning." },
-  { namn: "Ljud & PA",             ikon: "🔊", intro: "Dimensionera PA, välj mikrofon och få ljud som bär." },
-  { namn: "Bild & projektion",     ikon: "📽️", intro: "Projektor, skärm och duk för konferens och event." },
-  { namn: "Ljus & effekter",       ikon: "💡", intro: "Ljussättning, DMX-styrning, uplights och rökeffekter." },
-  { namn: "DJ & musik",            ikon: "🎧", intro: "DJ-bokning, utrustning och DJ kontra liveband." },
-  { namn: "Planering & checklistor", ikon: "✅", intro: "Budget, tidsplan och kompletta checklistor." },
+  { namn: "Scen",                  ikon: "scen", intro: "Storlek, pris och tillbehör för scenuthyrning." },
+  { namn: "Ljud & PA",             ikon: "ljud", intro: "Dimensionera PA, välj mikrofon och få ljud som bär." },
+  { namn: "Bild & projektion",     ikon: "bild", intro: "Projektor, skärm och duk för konferens och event." },
+  { namn: "Ljus & effekter",       ikon: "ljus", intro: "Ljussättning, DMX-styrning, uplights och rökeffekter." },
+  { namn: "DJ & musik",            ikon: "dj", intro: "DJ-bokning, utrustning och DJ kontra liveband." },
+  { namn: "Planering & checklistor", intro: "Budget, tidsplan och kompletta checklistor." },
 ];
 const guiderPerKategori = (k: string) => guider.filter(g => (g as any).cat === k);
 const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'För ditt event', href: '/for/' }, { label: 'Guider' }];
@@ -260,7 +261,7 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'För ditt event'
     <h1>Guider om <em>event&shy;teknik</em></h1>
     <p class="gi-intro">Konkreta svar på de vanligaste frågorna om ljud, ljus, scen och eventproduktion — med priser ur vårt sortiment och erfarenheter från uppdrag sedan 1986.</p>
     <nav class="gi-hopp" aria-label="Kategorier">
-      {kategorier.filter(k => guiderPerKategori(k.namn).length).map(k => <a href={`#${k.namn.toLowerCase().replace(/[^a-zåäö]+/g, '-')}`}>{k.namn}</a>)}
+      {kategorier.filter(k => guiderPerKategori(k.namn).length).map((k: any) => <a href={`#${k.namn.toLowerCase().replace(/[^a-zåäö]+/g, '-')}`} class="sk-med-ikon">{k.ikon && <KategoriIkon namn={k.ikon} />}{k.namn}</a>)}
     </nav>
   </header>
 
@@ -279,7 +280,7 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'För ditt event'
       return items.length === 0 ? null : (
         <div class="gi-kat" id={kat.namn.toLowerCase().replace(/[^a-zåäö]+/g, '-')}>
           <div class="gi-kathuvud">
-            <h2 class="sk-h2s">{kat.namn}</h2>
+            <h2 class:list={['sk-h2s', { 'sk-med-ikon': (kat as any).ikon }]}>{(kat as any).ikon && <KategoriIkon namn={(kat as any).ikon} />}{kat.namn}</h2>
             <p>{kat.intro}</p>
           </div>
           <div class="gi-grid">

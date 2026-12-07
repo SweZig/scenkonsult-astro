@@ -5,6 +5,8 @@
 // ska också ha en egen rad. Ljud och Ljus täcks av sina undersidor; Scen, DJ
 // och Karaoke säljer på själva hubbsidan och har därför egna rader dit.
 
+import type { KategoriIkonNamn } from '../utils/kategoriIkon';
+
 export interface MenyLank {
   namn: string;
   href: string;
@@ -18,7 +20,7 @@ export interface MenyGrupp {
   namn: string;
   href: string;
   /** Kategoriikon (KategoriIkon.astro) före gruppnamnet */
-  ikon?: 'ljud' | 'ljus' | 'ljudljus' | 'bild' | 'scen' | 'konferens' | 'karaoke' | 'dj';
+  ikon?: KategoriIkonNamn;
   lankar: MenyLank[];
 }
 
