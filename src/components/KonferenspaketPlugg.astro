@@ -1,0 +1,62 @@
+---
+/**
+ * Banner för Konferenspaket 1 (SK-LJD-KON-0001) — fyra bordsmikrofoner, mixer
+ * och laptop. Står på Event-sidan i stället för ett litet kort i
+ * mikrofonrutnätet, där texten inte fick plats. Namn, pris och bild läses ur
+ * ljud.json; skriv aldrig in priset här. Paketet saknar högtalare — texten
+ * hänvisar till Event-serien och till paketet Möte & panel.
+ */
+import ljudData from '../data/ljud.json';
+import CartButton from './CartButton.astro';
+import ErbjudandeMeta from './ErbjudandeMeta.astro';
+
+interface Props { rubrik?: string; text?: string }
+const {
+  rubrik = 'Möte eller panel runt ett bord?',
+  text = 'Fyra bordsmikrofoner som ligger direkt på bordet, en digital mixer och en laptop som styr den — kablar ingår. För upp till 16 deltagare. Koppla paketet till Event Small så hörs alla i rummet.',
+} = Astro.props;
+
+const ARTNO = 'SK-LJD-KON-0001';
+const p: any = ((ljudData as any).mikrofoner ?? []).find((x: any) => x.artno === ARTNO && x.active !== false);
+const kr = (n: number) => n.toLocaleString('sv-SE');
+---
+{p && (
+  <section class="kpp-yttre">
+    <div class="kpp" itemscope itemtype="https://schema.org/Product" data-sk-ankare={ARTNO}>
+      <ErbjudandeMeta name={p.name} price={p.price} image={p.image} description={p.description} />
+      <div class="kpp-bild">
+        <img src={p.image} alt={p.alt ?? p.name} width="1200" height="1000" loading="lazy" decoding="async" />
+      </div>
+      <div class="kpp-text">
+        <span class="kpp-tag">Konferenspaket 1</span>
+        <h2>{rubrik}</h2>
+        <p>{text}</p>
+        <div class="kpp-kop">
+          <span class="kpp-pris">
+            <span class="sk-price-excl">{kr(p.price)} kr</span><span class="sk-price-incl hidden">{kr(Math.round(p.price * 1.25))} kr</span>
+            <span class="kpp-per">/dygn</span>
+          </span>
+          <CartButton id={p.artno} name={p.name} price={p.price} priceNote={p.priceNote ?? '/dygn'} category="Ljud" image={p.image ?? ''} bulky={p.bulky ?? false} forceLeverans={p.forceLeverans} monteringMin={p.monteringMin} size="lg" label="Lägg i varukorgen" />
+        </div>
+        <a href="/vara-tjanster/konferens-av/#paket" class="kpp-lank">Hela paketet med högtalare och skärm: Möte & panel →</a>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .kpp-yttre { max-width: 80rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem) clamp(2.5rem, 5vw, 3.5rem); }
+  .kpp { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(1.25rem, 3vw, 2.5rem); border-radius: 22px; background: #1e1850; border: 1px solid rgba(196,181,244,0.25); padding: clamp(1.25rem, 3vw, 2rem); }
+  .kpp-bild { background: #fff; border-radius: 12px; padding: clamp(0.75rem, 2vw, 1.5rem); }
+  .kpp-bild img { display: block; width: 100%; height: auto; object-fit: contain; }
+  .kpp-text { display: flex; flex-direction: column; align-items: flex-start; }
+  .kpp-tag { font-family: 'Space Grotesk', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.25rem 0.5rem; border-radius: 6px; background: #c4b5f4; color: #0c0a24; }
+  .kpp h2 { margin: 0.9rem 0 0; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: clamp(1.5rem, 2.6vw, 2.1rem); color: #fff; line-height: 1.1; }
+  .kpp p { margin: 0.75rem 0 1.25rem; font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.72); }
+  .kpp-kop { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+  .kpp-pris { font-family: 'DM Serif Display', serif; font-size: 1.9rem; color: #c4b5f4; white-space: nowrap; }
+  .kpp-per { font-family: 'Source Sans 3', sans-serif; font-size: 0.85rem; color: rgba(255,255,255,0.55); }
+  .kpp-lank { margin-top: 1rem; font-family: 'Space Grotesk', sans-serif; font-size: 0.875rem; font-weight: 600; color: #c4b5f4; text-decoration: none; }
+  .kpp-lank:hover { color: #e2dcfb; }
+  @media (max-width: 800px) { .kpp { grid-template-columns: minmax(0, 1fr); } }
+</style>
