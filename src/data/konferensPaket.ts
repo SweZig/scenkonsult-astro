@@ -3,11 +3,25 @@
 //
 // Raderna anger bara artikelnummer och etikett; namn och pris slås upp i
 // datafilerna av utils/paket.ts. Storleken på varje paket följer datan:
-// kolumnhögtalarnas `persons` och skärmarnas rekommenderade publik.
+// kolumnhögtalarnas och Konferenspaket 1:s `persons` och skärmarnas
+// rekommenderade publik.
 // Tekniker och dator är tillval (se TILLVAL), inte en del av paketpriset.
 import type { PaketDef } from '../utils/paket';
 
 export const KONFERENS_PAKET: PaketDef[] = [
+  {
+    // Konferenspaket 1 har ingen egen högtalare — Event Small ger ljudet i rummet.
+    namn: 'Möte & panel',
+    gaster: 'Upp till 16 deltagare',
+    beskrivning: 'Samtal runt bordet, styrelsemöte eller panel: fyra bordsmikrofoner, högtalare och skärm för presentationen.',
+    rader: [
+      { artno: 'SK-LJD-KON-0001', label: 'Konferenspaket 1 – 4 bordsmikrofoner med mixer' },
+      { artno: 'SK-LJD-EVE-0001', label: 'Högtalare Event Small' },
+      { artno: 'SK-BLD-0003', label: '65″ skärm' },
+      { artno: 'SK-BLD-ACC-0003', label: 'Golvstativ till skärmen' },
+      { artno: 'SK-BLD-ACC-0004', label: 'HDMI-kabel 5 m' },
+    ],
+  },
   {
     namn: 'Liten konferens',
     gaster: 'Upp till 40 deltagare',

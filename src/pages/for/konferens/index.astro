@@ -19,6 +19,7 @@ const shureHeadset = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor
 const shureMygga = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor_mikrofon as any[]), ...(ljudData.tillbehor_ljud as any[])]).find((p:any) => p.artno === 'SK-LJD-MIK-0022');
 const projektor = bildData.products.find((p:any) => p.artno === 'SK-BLD-0002');
 const skarm65 = bildData.products.find((p:any) => p.artno === 'SK-BLD-0003');
+const konferenspaket1 = (ljudData.mikrofoner as any[]).find((p:any) => p.artno === 'SK-LJD-KON-0001');
 const touchskarm = bildData.products.find((p:any) => p.artno === 'SK-BLD-0021');
 
 import { buildPaket3 } from '../../../utils/paket';
@@ -34,7 +35,7 @@ const faq = [
   },
   {
     q: "Hur hanterar ni mikrofoner för panel och Q&A?",
-    a: "Vi hyr ut trådlösa handmikrofoner, headset och bordsmikrofoner. För Q&A-format är trådlösa handmikrofoner att föredra — en för moderatorn och en eller flera att skicka runt i publiken."
+    a: "Vi hyr ut trådlösa handmikrofoner, headset och bordsmikrofoner. För Q&A-format är trådlösa handmikrofoner att föredra — en för moderatorn och en eller flera att skicka runt i publiken. Sitter panelen eller hela mötet vid ett bord passar Konferenspaket 1 — fyra bordsmikrofoner med mixer för upp till 16 deltagare, kopplat till en högtalare ur Event-serien."
   },
   {
     q: "Kan ni kombinera projektor och ljud i ett paket?",
@@ -131,7 +132,7 @@ const pageSchema = {
   <EventPaket
     eyebrow="Rekommenderade paket"
     rubrik="Rätt paket för er storlek"
-    lead="Tre utgångspunkter efter antal deltagare. Lägg det i varukorgen som det är, eller begär offert så justerar vi."
+    lead="Fyra utgångspunkter efter antal deltagare, från mötet runt bordet till kongressen. Lägg det i varukorgen som det är, eller begär offert så justerar vi."
     paket={konfPaket}
     notis="Priserna är summan av paketets artiklar per dygn. Tekniker, leverans och montering tillkommer och offereras separat. Faktura med individuella villkor för företag."
   />
@@ -145,6 +146,7 @@ const pageSchema = {
       { produkt: portMedPlus, not: "Mer räckvidd för större salar", kategori: "Ljud" },
       { produkt: shureHeadset, not: "Talare som rör sig fritt", kategori: "Ljud" },
       { produkt: shureMygga, not: "Diskret för panel och moderator", kategori: "Ljud" },
+      { produkt: konferenspaket1, not: "Fyra bordsmikrofoner för möte runt bordet, upp till 16 deltagare — kopplas till högtalare", kategori: "Ljud" },
       { produkt: projektor, not: "Ljusstark, HDMI", kategori: "Bild" },
       { produkt: skarm65, not: "Presentationer i mindre rum", kategori: "Bild" },
       { produkt: touchskarm, not: "Whiteboard och anteckningar för workshop", kategori: "Bild" },

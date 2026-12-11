@@ -1,6 +1,6 @@
 ---
 /**
- * Paket i tre nivåer på "För ditt event"-sidorna. Paketen räknas av
+ * Paket i tre (eller fyra) nivåer på "För ditt event"-sidorna. Paketen räknas av
  * utils/paket.ts (priser ur datafilerna via artno). "Lägg paketet i
  * varukorgen" lägger varje rad som en vanlig artikel i korgen.
  */
@@ -15,6 +15,8 @@ const arScen = (a: string) => a.startsWith('SK-SCN-');
 const KAT: Record<string, string> = { LJD: 'Ljud', LJS: 'Ljus', SCN: 'Scen', BLD: 'Bild', EL: 'El', DJ: 'DJ' };
 const kat = (a: string) => KAT[a.split('-')[1]] ?? 'Produkt';
 const inkl = (n: number) => Math.round(n * 1.25);
+// Fyra kort ställs två och två i stället för tre plus ett ensamt.
+const antal = paket.length + (offertKort ? 1 : 0);
 const kort = paket.map((pk) => ({
   ...pk,
   scen: pk.rader.find((r) => arScen(r.artno)),
@@ -32,7 +34,7 @@ const kort = paket.map((pk) => ({
     </div>
     {lead && <p class="ep-lead">{lead}</p>}
   </div>
-  <div class="ep-grid" style={`--ep-n:${Math.min(kort.length + (offertKort ? 1 : 0), 3)}`}>
+  <div class="ep-grid" style={`--ep-n:${antal === 4 ? 2 : Math.min(antal, 3)}`}>
     {kort.map((pk) => (
       <article class:list={['ep-kort', { 'ep-vald': pk.featured }]}>
         {pk.featured && <span class="ep-pop">Populärast</span>}
