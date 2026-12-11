@@ -13,9 +13,9 @@ export const KONFERENS_PAKET: PaketDef[] = [
     // Konferenspaket 1 har ingen egen högtalare — Event Small ger ljudet i rummet.
     namn: 'Möte & panel',
     gaster: 'Upp till 16 deltagare',
-    beskrivning: 'Samtal runt bordet, styrelsemöte eller panel: fyra bordsmikrofoner, högtalare och skärm för presentationen.',
+    beskrivning: 'Samtal runt bordet, styrelsemöte eller panel: fyra bordsmikrofoner, laptop, högtalare och skärm för presentationen.',
     rader: [
-      { artno: 'SK-LJD-KON-0001', label: 'Konferenspaket 1 – 4 bordsmikrofoner med mixer' },
+      { artno: 'SK-LJD-KON-0001', label: 'Konferenspaket 1 – 4 bordsmikrofoner, mixer och laptop' },
       { artno: 'SK-LJD-EVE-0001', label: 'Högtalare Event Small' },
       { artno: 'SK-BLD-0003', label: '65″ skärm' },
       { artno: 'SK-BLD-ACC-0003', label: 'Golvstativ till skärmen' },
