@@ -209,7 +209,7 @@ const _musicFranInkl = Math.round(_musicFranExcl * 1.25);
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <h2 class="sk-h2s mb-6">Mikrofoner</h2>
     <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-      {(_ljudData.mikrofoner ?? []).filter((p: any) => p.artno !== 'SK-LJD-KON-0001').map((p: any) => (
+      {(_ljudData.mikrofoner ?? []).filter((p: any) => !p.egenBanner).map((p: any) => (
         <ElTillbehorCard img={p.image} name={p.name} excl={p.price} desc={p.description ?? p.desc ?? ''} category="Mikrofon" artno={p.artno} modal={(p.price ?? 0) >= 400} specs={p.specs ?? (p.description ? [p.description] : [])} />
       ))}
     </div>

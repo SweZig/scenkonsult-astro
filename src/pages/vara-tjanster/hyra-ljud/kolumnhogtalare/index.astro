@@ -7,6 +7,7 @@ import MixerVariantCard from '../../../../components/MixerVariantCard.astro';
 import MixerModelCard from '../../../../components/MixerModelCard.astro';
 import CartButton from '../../../../components/CartButton.astro';
 import ElTillbehorCard from '../../../../components/ElTillbehorCard.astro';
+import KonferenspaketPlugg from '../../../../components/KonferenspaketPlugg.astro';
 import _ljudData from '../../../../data/ljud.json';
 import _elData from '../../../../data/el.json';
 import _ljusData from '../../../../data/ljus.json';
@@ -180,11 +181,14 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     </div>
   </section>
 
+  <!-- KONFERENSPAKET 1 — egen banner, för mycket text för ett litet kort -->
+  <KonferenspaketPlugg text="Fyra bordsmikrofoner som ligger direkt på bordet, en digital mixer och en laptop som styr den — kablar ingår. För upp till 16 deltagare. Koppla paketet till ett par kolumnhögtalare eller Event Small så hörs alla i rummet." />
+
   <!-- MIKROFONER -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <h2 class="sk-h2s mb-6">Mikrofoner</h2>
     <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-      {(_ljudData.mikrofoner ?? []).map((p: any) => (
+      {(_ljudData.mikrofoner ?? []).filter((p: any) => !p.egenBanner).map((p: any) => (
         <ElTillbehorCard img={p.image} name={p.name} excl={p.price} desc={p.description ?? p.desc ?? ''} category="Mikrofon" artno={p.artno} modal={(p.price ?? 0) >= 400} specs={p.specs ?? (p.description ? [p.description] : [])} />
       ))}
     </div>
