@@ -5,6 +5,7 @@ import ModernHero from '../../../../components/ModernHero.astro';
 import SectionHeader from '../../../../components/SectionHeader.astro';
 import ProductCard from '../../../../components/ProductCard.astro';
 import scenData from '../../../../data/scenes.json';
+import { schemaMarke } from '../../../../utils/marken';
 
 const products = ((scenData as any).pipeDrape as any[]).filter((p) => p.active !== false);
 
@@ -54,7 +55,7 @@ const pageSchema = {
       "description": p.description,
       "image": `https://scenkonsult.se${p.image}`,
       "sku": p.artno,
-      "brand": { "@type": "Brand", "name": "Scenkonsult Norden" },
+      "brand": { "@type": "Brand", "name": schemaMarke(p.artno) },
       "offers": {
         "@type": "Offer",
         "price": String(p.price),

@@ -4,12 +4,13 @@
  * produktlistor (ProduktRader) som annars skulle tappa produktdatan Google
  * läser. Läggs inuti ett element med itemscope itemtype=Product.
  */
-interface Props { name: string; price: number; image?: string; description?: string }
-const { name, price, image, description } = Astro.props;
+import { schemaMarke } from '../utils/marken';
+interface Props { artno?: string; name: string; price: number; image?: string; description?: string }
+const { artno, name, price, image, description } = Astro.props;
 ---
 <meta itemprop="name" content={name} />
 <meta itemprop="image" content={image ? `https://scenkonsult.se${image}` : 'https://scenkonsult.se/images/hero/scen3_hero.webp'} />
-<meta itemprop="brand" content="Scenkonsult Norden" />
+<meta itemprop="brand" content={schemaMarke(artno ?? '')} />
 <meta itemprop="description" content={description || `Hyra ${name} från Scenkonsult Norden. Leverans i hela Storstockholm.`} />
 <div itemprop="offers" itemscope itemtype="https://schema.org/Offer" hidden>
   <meta itemprop="priceCurrency" content="SEK" />

@@ -8,6 +8,7 @@ import MediaCard from '../../../components/MediaCard.astro';
 import dj from '../../../data/dj.json';
 import EventBilder from '../../../components/EventBilder.astro';
 import tjanster from '../../../data/tjanster.json';
+import { DJ_MARKEN, korta } from '../../../utils/marken';
 // DJ-paketens rigg och nedplock (fast monteringstid, sköts av DJ:n) — samma
 // värde som varukorgen debiterar via monteringskatalogen.
 const _riggPkg = dj.packages.find(p => p.monteringSkalning === 'fast' && typeof p.monteringMin === 'number');
@@ -350,7 +351,7 @@ const djFromInkl = Math.round(djFromExcl * 1.25);
     <SectionHeader
       eyebrow="Utrustning"
       h2="Hyr DJ-utrustning separat"
-      lead="Vill du eller någon i gänget mixa själv? Vi hyr ut professionella standalone DJ-controllers (Numark, Denon, Rane) och stadiga DJ-bord. Från 799 kr/dygn — ingen laptop krävs."
+      lead={`Vill du eller någon i gänget mixa själv? Vi hyr ut professionella standalone DJ-controllers (${korta(DJ_MARKEN).join(", ")}) och stadiga DJ-bord. Från 799 kr/dygn — ingen laptop krävs.`}
     />
 
     <!-- 3 mest populära controllers som teaser -->

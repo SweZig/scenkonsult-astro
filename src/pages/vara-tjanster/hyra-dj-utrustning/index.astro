@@ -5,6 +5,7 @@ import ModernHero from '../../../components/ModernHero.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
 import MediaCard from '../../../components/MediaCard.astro';
 import dj from '../../../data/dj.json';
+import { DJ_MARKEN, korta, markeslista } from '../../../utils/marken';
 
 // Filtrera fram bara hårdvara (controllers + DJ-bord) — INTE DJ-tjänster (Junior/Senior/PRO)
 const controllers = dj.equipment.filter(p => ['SK-DJ-0001','SK-DJ-0002','SK-DJ-0003','SK-DJ-0004'].includes(p.artno));
@@ -49,7 +50,7 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     chips={[
       { html: `Från <span class="sk-price-excl">${_heroFranExcl.toLocaleString('sv')}&nbsp;kr</span><span class="sk-price-incl hidden">${_heroFranInkl.toLocaleString('sv')}&nbsp;kr</span> / dygn` },
       "Standalone — ingen laptop",
-      "Numark, Denon, Rane",
+      korta(DJ_MARKEN).join(", "),
       "Levereras klart",
       "Leverans i Storstockholm",
       "Sedan 1986",
@@ -78,7 +79,7 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     <SectionHeader
       eyebrow="Controllers"
       h2="DJ-controllers — standalone, ingen laptop krävs"
-      lead="Professionella DJ-controllers från Numark, Denon och Rane. Alla är standalone — du laddar musiken på USB eller SD-kort och kopplar in i ljudet. Touchskärm, jog wheels, effekter — allt finns med."
+      lead={`Professionella DJ-controllers från ${markeslista(DJ_MARKEN)}. Alla är standalone — du laddar musiken på USB eller SD-kort och kopplar in i ljudet. Touchskärm, jog wheels, effekter — allt finns med.`}
     />
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
       {controllers.map(p => (

@@ -10,6 +10,7 @@ import CartButton from './CartButton.astro';
 import SectionHeader from './SectionHeader.astro';
 import popular from '../data/popular.json';
 import { produktLank } from '../utils/produktLank';
+import { schemaMarke } from '../utils/marken';
 
 /**
  * Grupperna, rubriken och "Se alla"-länken kommer ur src/data/popular.json, som
@@ -85,7 +86,7 @@ const kr = (n: number) => n.toLocaleString('sv-SE');
               <li class="pp-rad" data-helkort itemscope itemtype="https://schema.org/Product">
                 {/* Bild och specar visas inte i topplistan, men produktdatan ligger
                     kvar som dolda meta-taggar sa att rich results bevaras. */}
-                <meta itemprop="brand" content="Scenkonsult Norden" />
+                <meta itemprop="brand" content={schemaMarke(p.artno)} />
                 <meta itemprop="sku" content={p.artno} />
                 <meta itemprop="description" content={p.tagline ?? p.description ?? `Hyra ${p.name} — leverans i hela Storstockholm.`} />
                 <meta itemprop="image" content={p.image ? `https://scenkonsult.se${p.image}` : 'https://scenkonsult.se/images/hero/scen3_hero.webp'} />

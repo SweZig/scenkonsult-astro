@@ -7,6 +7,7 @@
 // Bevarar "en fysisk produkt = ett artikelnummer": varje modell är en egen
 // katalogpost. Visuellt identiskt med ProductCard.
 import Price from './Price.astro';
+import { schemaMarke, EGET_MARKE } from '../utils/marken';
 
 interface Model {
   artno: string;
@@ -35,6 +36,9 @@ const {
 
 const uid = `mmc-${Math.random().toString(36).slice(2, 8)}`;
 const first = models[0];
+// Märket i mikrodatan — bara om alla modeller har samma (src/lib/marken.mjs).
+const _marken = [...new Set(models.map((m) => schemaMarke(m.artno)))];
+const schemaBrand = _marken.length === 1 ? _marken[0] : EGET_MARKE;
 
 // Payload till klient: alla modeller, varukorgsrad = vald modell
 const modelsPayload = JSON.stringify(models.map(m => ({
@@ -68,7 +72,7 @@ const productJson = JSON.stringify({
     </div>
   )}
   <meta itemprop="image" content={first.image ? `https://scenkonsult.se${first.image}` : 'https://scenkonsult.se/images/hero/scen3_hero.webp'} />
-  <meta itemprop="brand" content="Scenkonsult Norden" />
+  <meta itemprop="brand" content={schemaBrand} />
 
   <div class="p-5 flex flex-col flex-1">
     <h2 class="font-bold text-white text-lg group-hover:text-brand-orange transition-colors leading-tight mb-1" itemprop="name" id={`${uid}-name`}>{first.name}</h2>

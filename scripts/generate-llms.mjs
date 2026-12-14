@@ -17,6 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { resolveBuilder, totalFor, minTotal } from '../src/lib/karaoke-builder.mjs';
 import { resolveLjudLjus, recommend as llRecommend, totalFor as llTotal, minRecommended } from '../src/lib/ljud-ljus-builder.mjs';
+import { byggMarken, markeslista } from '../src/lib/marken.mjs';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'public', 'llms.txt');
@@ -252,6 +253,17 @@ L.push('');
 // Fast installation — innehållet ur installation.json
 L.push('### Projektering och fast installation');
 L.push(`Vid sidan av uthyrningen projekterar och installerar Scenkonsult fasta anläggningar för ljud, ljus, bild och scen — från enkla installationer till nyckelfärdiga projekt: platsbesök, projektering, projektledning, programmering, utbildning och service- eller supportavtal. Snickare och behöriga elektriker samordnas i projektet. Flexibla betalningslösningar, även långtidshyra. Pris efter platsbesök. Referensprojekt 2026: ${installation.projekt.map((p) => `${p.namn} (${p.levererat.join(', ').toLowerCase()})`).join('; ')}. Mer info: ${link('/vara-tjanster/projektering-och-installation/')}`);
+L.push('');
+
+// Märken — ur fältet "marke" på produkterna och marken.json (dolda märken utelämnas)
+const marken = byggMarken(load('marken.json'), { ljud, ljus, bild, 'led-paneler': load('led-paneler.json'), dj, scenes, el: load('el.json') });
+const KAT_NAMN = { ljud: 'Ljud', ljus: 'Ljus och effekter', bild: 'Bild och streaming', dj: 'DJ', scen: 'Scen' };
+L.push('## Märken vi hyr ut');
+L.push('');
+for (const [kat, rubrik] of Object.entries(KAT_NAMN)) {
+  const l = marken.aktivaMarken({ kategori: kat, utanHandelsmarke: true });
+  if (l.length) L.push(`- ${rubrik}: ${markeslista(l.map((m) => m.namn))}`);
+}
 L.push('');
 
 // Villkor

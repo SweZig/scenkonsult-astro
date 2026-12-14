@@ -22,6 +22,7 @@
  *   class       — extra CSS-klasser på yttre article
  */
 import CartButton from './CartButton.astro';
+import { schemaMarke } from '../utils/marken';
 
 interface Slide {
   type: 'image' | 'video';
@@ -159,7 +160,7 @@ const productJson = JSON.stringify({
 
     <!-- Product schema metadata -->
     <meta itemprop="image" content={images[0]?.startsWith('http') ? images[0] : `https://scenkonsult.se${images[0] ?? ''}`} />
-    <meta itemprop="brand" content="Scenkonsult Norden" />
+    <meta itemprop="brand" content={schemaMarke(artno ?? '')} />
     <meta itemprop="description" content={bullets.length > 0 ? bullets.join('. ') : `Hyra ${title} från Scenkonsult Norden. Leverans i hela Storstockholm.`} />
 
     {tag && (
