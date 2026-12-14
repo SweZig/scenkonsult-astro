@@ -8,6 +8,7 @@ import KundRad from '../components/event/KundRad.astro';
 import SlutRuta from '../components/event/SlutRuta.astro';
 import { bildmatt, bildSrcset } from '../utils/bildmatt';
 import orter from '../data/orter.json';
+import { byggGrannorter } from '../lib/grannorter.mjs';
 import _fraktData from '../data/tjanster.json';
 
 // Lägsta enkelresepris ur tjanster.json — aldrig hårdkodat, fraktpriserna
@@ -59,11 +60,12 @@ const faq = [
   ...((ort.ortFaq ?? []) as { q: string; a: string }[])
 ];
 
-// Grannorter för intern korslänkning (närmast först, exkl. denna ort)
-const grannorter = orter
-  .filter(o => o.slug !== ort.slug)
-  .sort((a, b) => (a.distansMin ?? 999) - (b.distansMin ?? 999))
-  .slice(0, 6);
+// Grannorter för intern korslänkning — närmast DENNA ort, räknat på
+// koordinaterna i orter.json (src/lib/grannorter.mjs). Alla orter i
+// bokstavsordning under knapparna, så att varje ortssida länkas från alla andra.
+const _perSlug = Object.fromEntries(orter.map((o) => [o.slug, o]));
+const grannorter = byggGrannorter(orter)[ort.slug].map((s) => _perSlug[s]);
+const allaOrter = orter.filter((o) => o.slug !== ort.slug).sort((a, b) => a.namn.localeCompare(b.namn, 'sv'));
 
 const pageSchema = {
   "@context": "https://schema.org",
@@ -225,6 +227,7 @@ const VARFOR = [
     <div class="ort-grannlista">
       {grannorter.map((g) => <a href={`/hyra-ljud-scen-${g.slug}/`} class="sk-knapp">{g.namn} →</a>)}
     </div>
+    <p class="ort-alla">Alla orter: {allaOrter.map((o, i) => <>{i > 0 && ' · '}<a href={`/hyra-ljud-scen-${o.slug}/`}>{o.namn}</a></>)}</p>
   </section>
 
   <SlutRuta rubrik={`Boka utrustning till ${ort.namn}`} text={`Lägg produkterna i varukorgen och begär offert — kostnadsfritt och inte bindande.`} />
@@ -261,6 +264,9 @@ const VARFOR = [
   .ort-grannar h2 { margin: 0; }
   .ort-grannlista { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .ort-grannlista .sk-knapp { font-size: 0.9rem; padding: 0.6rem 1.05rem; }
+  .ort-alla { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.9; color: rgba(255,255,255,0.55); }
+  .ort-alla a { color: rgba(255,255,255,0.72); text-decoration: none; border-bottom: 1px solid rgba(196,181,244,0.35); }
+  .ort-alla a:hover { color: #c4b5f4; }
   @media (max-width: 1000px) { .ort-kort { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ort-om { grid-template-columns: minmax(0, 1fr); } .ort-fakta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .ort-fakta { grid-template-columns: minmax(0, 1fr); } }
 </style>
