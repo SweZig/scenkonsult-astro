@@ -7,8 +7,8 @@ import ljusData from '../../../data/ljus.json';
 const eff = ljusData.effekter.products as any[];
 const ep = (artno: string) => eff.find(p => p.artno === artno)?.price ?? 0;
 
-// Korten i "Uplights att hyra" — kabelanslutna först, sedan batteridrivna
-const uplights = ['SK-LJS-EFF-0001', 'SK-LJS-EFF-0002', 'SK-LJS-EFF-0004', 'SK-LJS-EFF-0005', 'SK-LJS-EFF-0025']
+// Korten i "Uplights att hyra" — kabelanslutna först (UV sist av dem), sedan batteridrivna
+const uplights = ['SK-LJS-EFF-0001', 'SK-LJS-EFF-0002', 'SK-LJS-EFF-0004', 'SK-LJS-EFF-0003', 'SK-LJS-EFF-0005', 'SK-LJS-EFF-0025']
   .map(artno => eff.find(p => p.artno === artno && p.active !== false))
   .filter(Boolean);
 
@@ -19,7 +19,7 @@ const faqSchema = {
     { "@type": "Question", "name": "Vad kostar det att hyra uplights?", "acceptedAnswer": { "@type": "Answer", "text": `En LED PAR uplight kostar från ${ep('SK-LJS-EFF-0001')} kr/st/dygn. Vi hyr ut per styck — köp precis så många du behöver för lokalen. 8 uplights längs väggarna räcker för de flesta festvåningar (50–80 gäster).` } },
     { "@type": "Question", "name": "Hur många uplights behöver man?", "acceptedAnswer": { "@type": "Answer", "text": "Räkna en uplight var 2–3 meter längs väggarna. En typisk festvåning på 150–200 m² behöver 8–12 uplights för täckande wallwash-effekt. Vill du bara lyfta fram specifika väggar eller dekorationer räcker 4–6 st." } },
     { "@type": "Question", "name": "Kan man använda uplights utomhus?", "acceptedAnswer": { "@type": "Answer", "text": "Våra uplights är gjorda för inomhusbruk och tål inte regn eller fukt. Det gäller både de kabelanslutna och de batteridrivna modellerna. Vill du färgsätta en fasad, ett tält eller en trädgård — hör av dig, så föreslår vi en lösning som passar platsen." } },
-    { "@type": "Question", "name": "Vilka färger kan man välja?", "acceptedAnswer": { "@type": "Answer", "text": "Alla våra uplights är RGBW — full färgmixning med röd, grön, blå och vit. De batteridrivna modellerna har dessutom bärnsten och UV. Du väljer nyans på armaturen, via DMX eller med fjärrkontroll på de modeller som har det. Populärast på bröllop: varm vit, ros och lavendel. På företagsfest: matcha företagets färger." } },
+    { "@type": "Question", "name": "Vilka färger kan man välja?", "acceptedAnswer": { "@type": "Answer", "text": "Våra uplights är RGBW — full färgmixning med röd, grön, blå och vit. De batteridrivna modellerna har dessutom bärnsten och UV. Vill du bara ha UV-ljus, till exempel till en neonfest, finns LED PAR UV Uplight. Färgen väljer du med fjärrkontroll, på armaturen eller via DMX. Fjärrkontroll finns till alla modeller utom LED PAR Uplight 14×8W, som styrs på armaturen eller via DMX. Populärast på bröllop: varm vit, ros och lavendel. På företagsfest: matcha företagets färger." } },
     { "@type": "Question", "name": "Behöver man tekniker för att använda uplights?", "acceptedAnswer": { "@type": "Answer", "text": "Nej — våra uplights har inbyggda automatprogram och fasta färger. Ställ ut dem, välj färg och du är klar. 5–10 minuter att sätta upp." } }
   ]
 };
