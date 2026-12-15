@@ -13,7 +13,7 @@ const m = byggMarken(markenFil as any, {
   ljud, ljus, bild, 'led-paneler': ledPaneler, dj, scenes, el,
 } as any);
 
-export const { markenFor, schemaMarke, aktivaMarken, markenBland } = m;
+export const { markenFor, schemaMarke, aktivaMarken, markenBland, antalUtgangna } = m;
 export { markeslista, EGET_MARKE };
 
 /** Märkena i en kategori som löptext, t.ex. "Numark, Denon och Rane". */

@@ -92,6 +92,13 @@ for (const f of fs.readdirSync(komponenter, { recursive: true })) {
   if (/itemprop="brand"\s+content="/.test(t)) hardkodat.push(String(f));
 }
 check('ingen komponent skriver brand som literal', hardkodat.length === 0, hardkodat.join(', '));
+// Märkessidan läser allt ur datan — inget märkesnamn får stå i mallen
+const sida = fs.readFileSync(path.join(ROOT, 'src/pages/om-oss/vara-varumarken.astro'), 'utf8');
+const iSidan = markenFil.marken.map((x) => x.namn).filter((n) => n.length > 2 && sida.includes(n));
+check('märkessidan har inga inskrivna märkesnamn', iSidan.length === 0, iSidan.join(', '));
+const utanVarfor = markenFil.marken.filter((x) => x.lyftFram && !x.varfor).map((x) => x.namn);
+check('varje framlyft märke har en motivering (varfor)', utanVarfor.length === 0, utanVarfor.join(', '));
+check('antalet utgångna produkter räknas', m.antalUtgangna > 0, String(m.antalUtgangna));
 const ort = fs.readFileSync(path.join(ROOT, 'src/pages/hyra-ljud-scen-[ort].astro'), 'utf8');
 check('ortssidornas "Kända märken" läses ur datan', /Kända märken', d: `\$\{markenSammanfattning\(\)\}/.test(ort));
 

@@ -53,10 +53,13 @@ export function byggMarken(markenFil, filer) {
   /** märkesnamn → { aktiva: Set<artno>, kategorier: Set<string> } */
   const anvandning = new Map(lista.map((m) => [m.namn, { aktiva: new Set(), kategorier: new Set() }]));
   const okanda = [];
+  /** Utgångna artikelnummer i alla filer (active:false eller "(utgått)"). */
+  const utgangna = new Set();
 
   for (const [fil, data] of Object.entries(filer)) {
     const kategori = KATEGORI_PER_FIL[fil];
     for (const p of produkterI(data)) {
+      if (p.active === false || /\(utgått\)/i.test(p.name || '')) utgangna.add(p.artno);
       const namn = listaAv(p.marke);
       if (!namn.length) continue;
       for (const n of namn) if (!perNamn.has(n)) okanda.push(`${p.artno}: ${n}`);
@@ -97,6 +100,7 @@ export function byggMarken(markenFil, filer) {
       .map((m) => ({
         ...m,
         antal: anvandning.get(m.namn).aktiva.size,
+        artnos: [...anvandning.get(m.namn).aktiva],
         kategorier: [...anvandning.get(m.namn).kategorier],
       }));
   }
@@ -136,7 +140,7 @@ export function byggMarken(markenFil, filer) {
     ].filter(Boolean).join(' · ');
   }
 
-  return { markenFor, schemaMarke, aktivaMarken, markenBland, sammanfattning, okanda, perNamn };
+  return { markenFor, schemaMarke, aktivaMarken, markenBland, sammanfattning, okanda, perNamn, antalUtgangna: utgangna.size };
 }
 
 /** "A, B och C" med märkenas korta namn i löptext. */

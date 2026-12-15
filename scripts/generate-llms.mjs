@@ -265,6 +265,8 @@ for (const [kat, rubrik] of Object.entries(KAT_NAMN)) {
   if (l.length) L.push(`- ${rubrik}: ${markeslista(l.map((m) => m.namn))}`);
 }
 L.push('');
+L.push(`Så väljer vi utrustning — kvalitet och funktion vägt mot inköps- och hyrespris; utrustning som inte håller tas ur sortimentet (hittills ${marken.antalUtgangna} artiklar): ${link('/om-oss/vara-varumarken/')}`);
+L.push('');
 
 // Villkor
 L.push('## Villkor i korthet');
