@@ -13,7 +13,7 @@ const { company } = siteData;
 const clients = getAllClientNames();
 const ar = new Date().getFullYear() - 1986;
 // Märkena ur datan (src/lib/marken.mjs) — aldrig inskrivna här
-const _marken = aktivaMarken({});
+const _marken = [...new Set(['ljud', 'ljus', 'bild', 'dj', 'scen'].flatMap((k) => aktivaMarken({ kategori: k }).map((m: any) => m.namn)))];
 const _framlyfta = markeslista(aktivaMarken({ lyftFram: true }).slice(0, 5));
 ---
 

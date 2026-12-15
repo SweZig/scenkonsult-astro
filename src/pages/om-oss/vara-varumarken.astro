@@ -34,10 +34,12 @@ const KATEGORIER = [
 const hubbFor = (m: any) => KATEGORIER.find((k) => m.kategorier.includes(k.id))?.hubb ?? null;
 
 const framlyfta = aktivaMarken({ lyftFram: true }).map((m: any) => ({ ...m, sida: sidaFor(m.artnos) ?? hubbFor(m) }));
-const allaMarken = aktivaMarken({});
 const perKategori = KATEGORIER
   .map((k) => ({ ...k, marken: aktivaMarken({ kategori: k.id }) }))
   .filter((k) => k.marken.length);
+// Antalet = de märken som faktiskt listas (el och förbrukning räknas inte;
+// ett märke i två kategorier räknas en gång)
+const allaMarken = [...new Map(perKategori.flatMap((k) => k.marken).map((m: any) => [m.namn, m])).values()];
 // De tre första framlyfta ljudmärkena i marken.json-ordning (trådlöst, mixrar, de stora systemen)
 const ljudToppar = markeslista(framlyfta.filter((m: any) => m.kategorier.includes('ljud')).slice(0, 3));
 
