@@ -1,0 +1,181 @@
+---
+// /om-oss/vara-varumarken/ — märkena vi hyr ut och hur vi väljer dem.
+// Allt om märkena läses ur datan: fältet "marke" på produkterna och
+// src/data/marken.json (ordning, lyftFram, varfor). Skriv aldrig ett märke,
+// ett antal eller en märkeslista för hand här — se src/lib/marken.mjs.
+import Layout from '../../layouts/Layout.astro';
+import SidHuvud from '../../components/SidHuvud.astro';
+import EventFaq from '../../components/event/EventFaq.astro';
+import SlutRuta from '../../components/event/SlutRuta.astro';
+import { aktivaMarken, antalUtgangna, markeslista, korta, DJ_MARKEN } from '../../utils/marken';
+import { produktSida } from '../../utils/produktLank';
+
+const URL = 'https://scenkonsult.se/om-oss/vara-varumarken/';
+
+// Sidan där märket har flest produkter — dit pekar "Se produkterna".
+function sidaFor(artnos: string[]): string | null {
+  const antal = new Map<string, number>();
+  for (const a of artnos) {
+    const s = produktSida(a);
+    if (s) antal.set(s, (antal.get(s) ?? 0) + 1);
+  }
+  return [...antal.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+const KATEGORIER = [
+  { id: 'ljud', namn: 'Ljud', hubb: '/vara-tjanster/hyra-ljud/' },
+  { id: 'ljus', namn: 'Ljus och effekter', hubb: '/vara-tjanster/hyra-ljus/' },
+  { id: 'bild', namn: 'Bild och streaming', hubb: '/vara-tjanster/hyra-bild/' },
+  { id: 'dj', namn: 'DJ', hubb: '/vara-tjanster/hyra-dj-utrustning/' },
+  { id: 'scen', namn: 'Scen', hubb: '/vara-tjanster/hyra-scen/' },
+];
+// Mikrofoner, mixrar och kablar säljs som tillbehör på flera sidor och har
+// ingen egen produktsida — då länkar märket till kategorins hubb.
+const hubbFor = (m: any) => KATEGORIER.find((k) => m.kategorier.includes(k.id))?.hubb ?? null;
+
+const framlyfta = aktivaMarken({ lyftFram: true }).map((m: any) => ({ ...m, sida: sidaFor(m.artnos) ?? hubbFor(m) }));
+const perKategori = KATEGORIER
+  .map((k) => ({ ...k, marken: aktivaMarken({ kategori: k.id }) }))
+  .filter((k) => k.marken.length);
+// Antalet = de märken som faktiskt listas (el och förbrukning räknas inte;
+// ett märke i två kategorier räknas en gång)
+const allaMarken = [...new Map(perKategori.flatMap((k) => k.marken).map((m: any) => [m.namn, m])).values()];
+// De tre första framlyfta ljudmärkena i marken.json-ordning (trådlöst, mixrar, de stora systemen)
+const ljudToppar = markeslista(framlyfta.filter((m: any) => m.kategorier.includes('ljud')).slice(0, 3));
+
+const faq = [
+  {
+    q: 'Vilka märken hyr ni ut?',
+    a: `Just nu ${allaMarken.length} märken, bland annat ${markeslista(framlyfta.slice(0, 6))}. Hela listan per kategori står längre upp på sidan och uppdateras automatiskt när sortimentet ändras.`,
+  },
+  {
+    q: 'Varför har ni inte bara de dyraste märkena?',
+    a: 'För att det skulle göra hyran dyrare utan att eventet blev bättre. Vi lägger pengarna där de gör skillnad — trådlöst, mixrar och de stora systemen — och väljer prisvärda märken där de klarar jobbet lika bra.',
+  },
+  {
+    q: 'Vad händer med utrustning som inte håller måttet?',
+    a: `Den plockas ur sortimentet. Hittills har ${antalUtgangna} artiklar tagits bort — utrustning som inte höll i längden eller som ersatts av något bättre.`,
+  },
+  {
+    q: 'Jag hittade samma sak billigare — vad gör jag?',
+    a: 'Säg till. Vi vill veta om vi ligger fel i pris, och vi tittar på varje sådant tips. Skicka det via feedbackformuläret eller ring oss.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Layout
+  title="Märken vi hyr ut – så väljer vi utrustning | Scenkonsult"
+  description={`${korta(framlyfta.slice(0, 4)).join(', ')} och ${allaMarken.length - 4} märken till. Så väljer vi utrustning: kvalitet och funktion vägt mot hyrespriset.`}
+  schemaExtra={faqSchema}
+>
+  <SidHuvud
+    mikrodata
+    brod={[{ label: 'Hem', href: '/' }, { label: 'Om oss', href: '/om-oss/' }, { label: 'Våra varumärken' }]}
+    eyebrow="Om oss · Sortimentet"
+    h1="Märkena vi hyr ut —"
+    h1Accent="och varför"
+    intro="Vi väljer inte utrustning efter vad som är dyrast, utan efter vad som gör jobbet bäst för pengarna. Så kan vi hålla hyrespriserna konkurrenskraftiga och ändå lämna ut utrustning vi står för."
+  />
+
+  <section class="vm-wrap vm-tva">
+    <div class="sk-prosa vm-text">
+      <h2 class="sk-h2" id="sa-valjer-vi">Så väljer vi utrustning</h2>
+      <p>Innan något kommer in i sortimentet väger vi tre saker mot varandra: <strong>kvalitet och funktion</strong>, vad produkten <strong>kostar att köpa in</strong> och vilket <strong>hyrespris</strong> den ger. En högtalare som låter lika bra men kostar hälften i inköp blir en billigare hyra för dig — så länge den håller.</p>
+      <p>Därför ser sortimentet ut som det gör. I bredden kör vi prisvärda arbetshästar som tål att hyras ut gång på gång. Där felmarginalen är liten — trådlösa mikrofoner, mixrar och de stora systemen — väljer vi etablerade märken som {ljudToppar}.</p>
+      <p>All utrustning testas inför varje uthyrning. Det som inte håller måttet plockas bort — hittills <strong>{antalUtgangna} artiklar</strong>. Ingen produkt får stanna i sortimentet bara för att vi redan har köpt den.</p>
+    </div>
+    <div class="vm-ruta">
+      <div><b>Kvalitet och funktion</b><span>Ljud, ljus och bild som gör jobbet — och som tekniker och kunder känner sig trygga med.</span></div>
+      <div><b>Inköp mot hyrespris</b><span>Rätt produkt ger ett lägre hyrespris. Vi letar efter det som gör oss prisvärda, inte det med störst namn.</span></div>
+      <div><b>Ut om det inte håller</b><span>{antalUtgangna} artiklar har tagits ur sortimentet. Det som strular hyrs inte ut igen.</span></div>
+    </div>
+  </section>
+
+  <section class="sk-band">
+    <div class="vm-wrap">
+      <p class="sk-eyebrow">{framlyfta.length} märken vi lyfter fram</p>
+      <h2 class="sk-h2">Märkena som bär sortimentet</h2>
+      <div class="vm-marken">
+        {framlyfta.map((m: any) => (
+          <article class="vm-marke" data-helkort={m.sida ? '' : undefined}>
+            <h3>{m.namn}</h3>
+            <p>{m.varfor}</p>
+            <span class="vm-antal">{m.antal} {m.antal === 1 ? 'produkt' : 'produkter'}</span>
+            {m.sida && <a href={m.sida}>Se produkterna →</a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="vm-wrap">
+    <p class="sk-eyebrow">Hela sortimentet</p>
+    <h2 class="sk-h2" id="alla-marken">Alla {allaMarken.length} märken vi hyr ut</h2>
+    <p class="vm-lead">Listan räknas ur sortimentet och ändras när vi tar in eller plockar bort utrustning.</p>
+    <div class="vm-kategorier">
+      {perKategori.map((k) => (
+        <div>
+          <h3>{k.namn}</h3>
+          <p>{korta(k.marken).join(' · ')}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sk-band">
+    <div class="vm-wrap vm-tva">
+      <div class="sk-prosa vm-text">
+        <h2 class="sk-h2" id="prisvart">Prisvärt där det räcker</h2>
+        <p>Mycket av effektljuset — LED-armaturer, moving heads och rökmaskiner — kommer från tillverkare utan ett känt namn. Det är ett medvetet val. Den sortens utrustning har blivit både bra och billig, och ett känt märke på en LED PAR gör sällan festen bättre. Det gör den däremot dyrare att hyra.</p>
+        <p>Vi provar ut varje modell innan den tas in, och vi står för den på samma sätt som för märkesprodukterna. Det gäller även DJ-utrustningen, där vi valt {markeslista(DJ_MARKEN)} — <a href="/for/guider/varfor-numark-denon-rane/">här förklarar vi varför</a>.</p>
+      </div>
+      <div class="vm-pris">
+        <p class="sk-eyebrow">Ligger vi rätt i pris?</p>
+        <h2 class="sk-h2s">Säg till om vi inte gör det</h2>
+        <p>Vårt mål är att ingen kund ska behöva undra om priset är rimligt jämfört med marknaden. Har du hittat samma sak billigare vill vi veta det — vi tittar på varje tips.</p>
+        <div class="vm-knappar">
+          <a href="/feedback/" class="sk-knapp sk-knapp-p">Lämna feedback</a>
+          <a href="/kontakt/" class="sk-knapp">Kontakta oss</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <EventFaq rubrik="Frågor om märken och sortiment" faq={faq} />
+
+  <SlutRuta rubrik="Hitta rätt utrustning" text="Lägg produkterna i varukorgen och begär offert — kostnadsfritt och inte bindande. Osäker på vad du behöver? Vi hjälper dig välja." />
+</Layout>
+
+<style>
+  .vm-wrap { max-width: 80rem; margin: 0 auto; padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem); }
+  .vm-tva { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .vm-text p { margin: 1rem 0 0; font-size: 1.08rem; line-height: 1.75; color: rgba(255,255,255,0.75); }
+  .vm-text strong { color: #fff; }
+  .vm-text a { color: #c4b5f4; }
+  .vm-lead { margin: 0.9rem 0 0; max-width: 680px; font-size: 1.05rem; line-height: 1.6; color: rgba(255,255,255,0.72); }
+  .vm-ruta { display: grid; gap: 1px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; }
+  .vm-ruta > div { background: #0c0a24; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  .vm-ruta b { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.45rem; color: #fff; }
+  .vm-ruta span { font-size: 0.95rem; line-height: 1.55; color: rgba(255,255,255,0.7); }
+  .vm-marken { margin-top: 1.75rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; }
+  .vm-marke { background: #0c0a24; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .vm-marke[data-helkort] { cursor: pointer; }
+  .vm-marke[data-helkort]:hover { background: #110f30; }
+  .vm-marke h3 { margin: 0; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.5rem; color: #fff; }
+  .vm-marke p { margin: 0; font-size: 0.95rem; line-height: 1.55; color: rgba(255,255,255,0.72); flex: 1; }
+  .vm-antal { font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+  .vm-marke a { color: #c4b5f4; font-size: 0.9rem; text-decoration: none; }
+  .vm-kategorier { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem 2rem; }
+  .vm-kategorier h3 { margin: 0 0 0.4rem; font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: #c4b5f4; }
+  .vm-kategorier p { margin: 0; line-height: 1.7; color: rgba(255,255,255,0.78); }
+  .vm-pris { border: 1px solid rgba(196,181,244,0.35); border-radius: 18px; padding: clamp(1.5rem, 3vw, 2.25rem); }
+  .vm-pris p:not(.sk-eyebrow) { margin: 0.9rem 0 0; line-height: 1.6; color: rgba(255,255,255,0.75); }
+  .vm-knappar { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  @media (max-width: 900px) { .vm-tva { grid-template-columns: minmax(0, 1fr); } .vm-marken { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .vm-marken { grid-template-columns: minmax(0, 1fr); } }
+</style>

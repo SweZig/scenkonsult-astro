@@ -12,6 +12,7 @@
  *   category    — varukorgskategori
  *   models      — 1+ varianter, första = förvald. Vid 1 variant döljs väljaren.
  */
+import { schemaMarke, EGET_MARKE } from '../utils/marken';
 interface Model {
   artno: string;
   name: string;
@@ -41,6 +42,9 @@ const {
 
 const uid = `pvc-${Math.random().toString(36).slice(2, 8)}`;
 const first = models[0];
+// Märket i mikrodatan — bara om alla modeller har samma (src/lib/marken.mjs).
+const _marken = [...new Set(models.map((m) => schemaMarke(m.artno)))];
+const schemaBrand = _marken.length === 1 ? _marken[0] : EGET_MARKE;
 const multi = models.length > 1;
 
 const payload = JSON.stringify(models.map(m => ({
@@ -89,7 +93,7 @@ const productJson = JSON.stringify({
   </div>
 
   <meta itemprop="image" content={`https://scenkonsult.se${first.image}`} />
-  <meta itemprop="brand" content="Scenkonsult Norden" />
+  <meta itemprop="brand" content={schemaBrand} />
 
   <!-- INNEHÅLL -->
   <div class="p-5 flex flex-col flex-1">

@@ -9,6 +9,7 @@ import djData from '../../data/dj.json';
 import scenesData from '../../data/scenes.json';
 import bildData from '../../data/bild.json';
 import tjansterData from '../../data/tjanster.json';
+import { DJ_MARKEN, markeslista } from '../../utils/marken';
 
 // Frånpriser från JSON (hänger med vid prisjustering).
 const _low = (items: any[]) => Math.min(...items.filter((p: any) => p?.price).map((p: any) => p.price));
@@ -97,7 +98,7 @@ const kategorier = [
   {
     rubrik: "DJ-utrustning",
     bild: { src: "/images/event/kundevent_swedish_taste_1.webp", alt: "DJ vid controller hos Swedish Taste", pos: "50% 50%" },
-    beskrivning: "Hyr professionella standalone DJ-controllers från Numark, Denon och Rane. Inga laptops krävs — ladda din musik på USB och kör. Plus stadiga DJ-bord. För dig som mixar själv eller kompletterar en befintlig DJ.",
+    beskrivning: `Hyr professionella standalone DJ-controllers från ${markeslista(DJ_MARKEN)}. Inga laptops krävs — ladda din musik på USB och kör. Plus stadiga DJ-bord. För dig som mixar själv eller kompletterar en befintlig DJ.`,
     href: "/vara-tjanster/hyra-dj-utrustning/",
     fran: `${djUtrFran.toLocaleString("sv")} kr/dygn`,
     ikon: "dj",

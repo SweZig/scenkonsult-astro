@@ -9,6 +9,7 @@
 // ska skickas. Visuellt identiskt med ProductCard (aspect-ratio 1024/853,
 // object-contain, bg-brand-dark, samma prisrad/knappstil/manuallänk).
 import Price from './Price.astro';
+import { schemaMarke } from '../utils/marken';
 
 interface VariantOption {
   artno: string;        // tillvalets artno (egen katalogpost)
@@ -73,7 +74,7 @@ const variantPayload = JSON.stringify({
     </div>
   )}
   <meta itemprop="image" content={image ? `https://scenkonsult.se${image}` : 'https://scenkonsult.se/images/hero/scen3_hero.webp'} />
-  <meta itemprop="brand" content="Scenkonsult Norden" />
+  <meta itemprop="brand" content={schemaMarke(artno)} />
 
   <div class="p-5 flex flex-col flex-1">
     <h2 class="font-bold text-white text-lg group-hover:text-brand-orange transition-colors leading-tight mb-1" itemprop="name">{name}</h2>

@@ -12,6 +12,8 @@ import _ljudData from '../../../../data/ljud.json';
 import _elData from '../../../../data/el.json';
 import _ljusData from '../../../../data/ljus.json';
 import _tjansterData from '../../../../data/tjanster.json';
+import { KOLUMN_MARKEN, korta, markeslista } from '../../../../utils/marken';
+const _kolumnMarken = markeslista(KOLUMN_MARKEN);
 
 // ── Produkter: no-mic-kolumner (egen array, läcker aldrig till portable) ──
 const kolumner = _ljudData.kolumnNoMic ?? [];
@@ -33,7 +35,7 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
 ---
 <Layout
   title="Hyr Kolumnhögtalare Stockholm — Diskret & Elegant PA från 699 kr | Scenkonsult"
-  description="Hyr kolumnhögtalare i Stockholm från 699 kr/dygn. Alto och LD Systems — smal, diskret design för konferens, bröllop och event. Stockholms största utbud. Leverans i hela Storstockholm."
+  description={`Hyr kolumnhögtalare i Stockholm från 699 kr/dygn. ${_kolumnMarken} — smal, diskret design för konferens, bröllop och event. Stockholms största utbud. Leverans i hela Storstockholm.`}
   schemaExtra={faqSchema}
 >
 
@@ -41,7 +43,7 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     eyebrow="Ljud · Kolumnhögtalare"
     h1="Hyra kolumnhögtalare i"
     h1Accent="Stockholm"
-    intro="Hyr kolumnhögtalare i Stockholm — smal, diskret design som låter bra utan att synas. Perfekt för konferens, bröllop och event där utseendet spelar roll. Professionella Alto och LD Systems."
+    intro={`Hyr kolumnhögtalare i Stockholm — smal, diskret design som låter bra utan att synas. Perfekt för konferens, bröllop och event där utseendet spelar roll. Professionella ${_kolumnMarken}.`}
     breadcrumbs={[
       { label: "Hem", href: "/" },
       { label: "Hyra ljud", href: "/vara-tjanster/hyra-ljud/" },
@@ -50,7 +52,7 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     chips={[
       { html: `Från <span class="sk-price-excl">${_heroFranExcl.toLocaleString('sv')}&nbsp;kr</span><span class="sk-price-incl hidden">${_heroFranInkl.toLocaleString('sv')}&nbsp;kr</span> / dygn` },
       "Stockholms största utbud",
-      "Alto & LD Systems",
+      korta(KOLUMN_MARKEN).join(" & "),
       "Bluetooth & inbyggd mixer",
       "Leverans i Storstockholm",
     ]}

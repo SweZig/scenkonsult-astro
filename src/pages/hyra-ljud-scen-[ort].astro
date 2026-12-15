@@ -18,6 +18,7 @@ import ljudData from '../data/ljud.json';
 import scenData from '../data/scenes.json';
 import { getClientsByOrt } from '../utils/clients';
 import { telefon, helg } from '../utils/hours';
+import { markenSammanfattning } from '../utils/marken';
 
 
 export async function getStaticPaths() {
@@ -121,7 +122,7 @@ const POPULART = [
 ];
 const VARFOR = [
   { t: `Ca ${ort.distansMin} min`, d: `från lagret i Vällingby till ${ort.namn} — ca ${ort.distans}.` },
-  { t: 'Kända märken', d: 'Alto, Allen & Heath, LD Systems, Shure och Denon för ljud · ADJ, Cameo, Stairville och Global Truss för ljus · Samsung, BenQ och Epson för bild.' },
+  { t: 'Kända märken', d: `${markenSammanfattning()}.` },
   { t: 'Fri rådgivning', d: 'Vi hjälper er välja rätt för lokalen och antalet gäster.' },
   { t: 'Hämta själv', d: 'Hämtning i Vällingby kostar ingenting.' },
   { t: 'Öppettider', d: `Telefon ${telefon({ kort: false })}. Hämtning och återlämning även ${helg({ kort: false })}. Kvällar och helger: telefon endast jour vid pågående uthyrning.` },

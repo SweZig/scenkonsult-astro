@@ -6,11 +6,15 @@ import { telefon } from '../../utils/hours';
 import SidHuvud from '../../components/SidHuvud.astro';
 import SlutRuta from '../../components/event/SlutRuta.astro';
 import KundRad from '../../components/event/KundRad.astro';
+import { aktivaMarken, antalUtgangna, markeslista } from '../../utils/marken';
 
 const { company } = siteData;
 // Kundlista (underhålls i admin → Supabase, snapshot i clients.json)
 const clients = getAllClientNames();
 const ar = new Date().getFullYear() - 1986;
+// Märkena ur datan (src/lib/marken.mjs) — aldrig inskrivna här
+const _marken = [...new Set(['ljud', 'ljus', 'bild', 'dj', 'scen'].flatMap((k) => aktivaMarken({ kategori: k }).map((m: any) => m.namn)))];
+const _framlyfta = markeslista(aktivaMarken({ lyftFram: true }).slice(0, 5));
 ---
 
 <Layout
@@ -78,6 +82,17 @@ const ar = new Date().getFullYear() - 1986;
         { n: "100+", label: "Event per år" },
         { n: "100 %", label: "Nöjda kunder" },
       ].map(x => <div><b>{x.n}</b><span>{x.label}</span></div>)}
+    </div>
+  </section>
+
+  <section class="om-wrap om-marken">
+    <div>
+      <p class="sk-eyebrow">Utrustningen</p>
+      <h2 class="sk-h2" id="utrustningen">Så väljer vi vad vi hyr ut</h2>
+    </div>
+    <div class="om-text">
+      <p>Vi väger kvalitet och funktion mot vad utrustningen kostar att köpa in och vilket hyrespris den ger. I bredden blir det prisvärda arbetshästar, och där felmarginalen är liten etablerade märken som {_framlyfta}. Det som inte håller måttet plockas bort — hittills {antalUtgangna} artiklar.</p>
+      <p><a href="/om-oss/vara-varumarken/" class="sk-knapp">Alla {_marken.length} märken och hur vi resonerar →</a></p>
     </div>
   </section>
 
@@ -160,8 +175,10 @@ const ar = new Date().getFullYear() - 1986;
   .om-lead { margin: 0.9rem 0 0; max-width: 680px; font-size: 1.05rem; line-height: 1.6; color: rgba(255,255,255,0.72); }
   .om-kunder { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
   .om-kunder :global(span) { font-family: 'Space Grotesk', sans-serif; font-size: 0.88rem; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.78); }
+  .om-marken { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; border-top: 1px solid rgba(255,255,255,0.08); }
+  .om-marken .om-text p:first-child { margin-top: 0; }
   .om-hitta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
   .om-info { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .om-info > div { background: #110f30; }
-  @media (max-width: 900px) { .om-historia, .om-mission, .om-hitta { grid-template-columns: minmax(0, 1fr); } .om-varden, .om-info { grid-template-columns: minmax(0, 1fr); } .om-siffror { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .om-historia, .om-mission, .om-hitta, .om-marken { grid-template-columns: minmax(0, 1fr); } .om-varden, .om-info { grid-template-columns: minmax(0, 1fr); } .om-siffror { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

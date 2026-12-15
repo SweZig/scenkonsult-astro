@@ -4,6 +4,7 @@
 import scenData from '../data/scenes.json';
 import tjanster from '../data/tjanster.json';
 import { HOJDER, saknasText } from '../utils/scenHojder';
+import { EGET_MARKE } from '../utils/marken';
 
 const { paket } = Astro.props;
 const cfg = paket.config;
@@ -120,7 +121,7 @@ const skrivSkript = !(Astro.locals as any).__skPaketSkript;
     )}
   </div>
   <meta itemprop="image" content={`https://scenkonsult.se${paket.image || '/images/hero/scen3_hero.webp'}`} />
-  <meta itemprop="brand" content="Scenkonsult Norden" />
+  <meta itemprop="brand" content={EGET_MARKE} />
 
   <div class="paket-body">
     <p class="paket-tagline">{paket.tagline}</p>

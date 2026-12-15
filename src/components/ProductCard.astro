@@ -3,6 +3,7 @@
 import CartButton from './CartButton.astro';
 import Price from './Price.astro';
 import ThrowCalculator from './ThrowCalculator.astro';
+import { schemaMarke } from '../utils/marken';
 interface Props {
   id?: string;
   artno?: string;
@@ -119,7 +120,7 @@ const productJson = JSON.stringify({
   )}
   <meta itemprop="image" content={image ? `https://scenkonsult.se${image}` : 'https://scenkonsult.se/images/hero/scen3_hero.webp'} />
   <!-- Product schema metadata -->
-  <meta itemprop="brand" content="Scenkonsult Norden" />
+  <meta itemprop="brand" content={schemaMarke(artno ?? '')} />
   {!description && <meta itemprop="description" content={`Hyra ${name} från Scenkonsult Norden. Leverans i hela Storstockholm.`} />}
   <div class="sk-pkort-text flex flex-col flex-1">
 
