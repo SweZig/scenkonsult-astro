@@ -19,6 +19,7 @@ const portMedium = (ljudData.portable.products as any[]).find((p:any) => p.artno
 const shureHeadset = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor_mikrofon as any[]), ...(ljudData.tillbehor_ljud as any[])]).find((p:any) => p.artno === 'SK-LJD-MIK-0023');
 const tradlosHand = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor_mikrofon as any[]), ...(ljudData.tillbehor_ljud as any[])]).find((p:any) => p.artno === 'SK-LJD-MIK-0016');
 const mhWash = (ljusData.effekter.products as any[]).find((p:any) => p.artno === 'SK-LJS-EFF-0011');
+const uplightBatteri = (ljusData.effekter.products as any[]).find((p:any) => p.artno === 'SK-LJS-EFF-0025');
 const ljusPaketSmall = (ljusData.paket.products as any[]).find((p:any) => p.artno === 'SK-LJS-PAK-0018');
 const scenSmall = (sceneData.products as any[]).find((p:any) => p.artno === 'SK-SCN-0001');
 
@@ -194,7 +195,7 @@ const pageSchema = {
   <ProduktRader
     eyebrow="Populärt till bröllop"
     rubrik="Lägg i varukorgen direkt"
-    lead="Det som oftast hyrs till bröllop, styckvis. Klicka på namnet för mått och specifikationer."
+    lead="Ett urval för bröllop, styckvis. Klicka på namnet för mått och specifikationer."
     rader={[
       { produkt: evSmall, not: "Tal och bakgrundsmusik", kategori: "Ljud" },
       { produkt: evMedium, not: "Mer räckvidd för större sällskap", kategori: "Ljud" },
@@ -202,6 +203,7 @@ const pageSchema = {
       { produkt: shureHeadset, not: "Toastmaster och celebrant", kategori: "Ljud" },
       { produkt: tradlosHand, not: "Tal vid bordet", kategori: "Ljud" },
       { produkt: mhWash, not: "Färgljus för dansgolvet", kategori: "Ljus" },
+      { produkt: uplightBatteri, not: "Färg på väggarna, utan kablar", kategori: "Ljus" },
       { produkt: ljusPaketSmall, not: "Stämningsljus på stativ", kategori: "Ljus" },
       { produkt: scenSmall, not: "4 m² för DJ eller trubadur", kategori: "Scen" },
     ]}

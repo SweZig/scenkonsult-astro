@@ -17,6 +17,7 @@ const pakSmallPP = _pak('SK-LJS-PAK-0001');  // Ljuspaket, Medium
 const pakMedium  = _pak('SK-LJS-PAK-0025');  // Ljuspaket, Medium++
 const mhWash     = effekter.find(p => p.artno === 'SK-LJS-EFF-0010');
 const ledPar     = effekter.find(p => p.artno === 'SK-LJS-EFF-0001');
+const ledBatteri = effekter.find(p => p.artno === 'SK-LJS-EFF-0025');
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -30,7 +31,7 @@ const faqSchema = {
   ]
 };
 const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'För ditt event', href: '/for/' }, { label: 'Guider', href: '/for/guider/' }, { label: 'Ljus till bröllop' }];
-const pageArticle = { headline: "Ljus till Bröllop Stockholm — Guide & Priser 2026", datePublished: "2025-01-01", dateModified: "2026-06-15" };
+const pageArticle = { headline: "Ljus till Bröllop Stockholm — Guide & Priser 2026", datePublished: "2025-01-01", dateModified: "2026-12-15" };
 ---
 <Layout article={pageArticle} breadcrumbs={pageBreadcrumbs}
   title="Ljus till Bröllop Stockholm — Guide & Priser 2026 | Scenkonsult"
@@ -44,7 +45,7 @@ const pageArticle = { headline: "Ljus till Bröllop Stockholm — Guide & Priser
     <section style="margin-bottom:3rem;">
       <h2 class="gl-h2">Ljus för bröllopets tre faser</h2>
       {[
-        { fas:"1. Vigseln", icon:"💍", rec:"Diskreta uplights i varm vit eller guld", why:"Sätter stämning utan att dra uppmärksamheten från ceremonin. LED PAR i varm vit längs väggar och vid altaret ger en mjuk glöd.", prod:"LED PAR (14×8W RGBW)", pris:`${jp('SK-LJS-EFF-0001')} kr/st` },
+        { fas:"1. Vigseln", icon:"💍", rec:"Diskreta uplights i varm vit eller guld", why:"Sätter stämning utan att dra uppmärksamheten från ceremonin. LED PAR i varm vit längs väggar och vid altaret ger en mjuk glöd.", prod:"LED PAR Uplight (14×8W RGBW)", pris:`${jp('SK-LJS-EFF-0001')} kr/st` },
         { fas:"2. Middagen", icon:"🥂", rec:"Färgade uplights + bordsljus", why:"Välj bröllopsparets favoritfärg i lokalens uplights. Kombinera med levande ljus på borden för maximal stämning.", prod:"Ljuspaket, Medium", pris:`${jp('SK-LJS-PAK-0001')} kr` },
         { fas:"3. Dansgolvet", icon:"🎉", rec:"Moving heads + discoljus + laser", why:"Nu ska det hända saker. Moving heads med rörelse och färg, stroboskop och laser skapar dansstämning på nolltid.", prod:"Ljuspaket, Medium++", pris:`${jp('SK-LJS-PAK-0025')} kr` },
       ].map(f => (
@@ -139,6 +140,12 @@ const pageArticle = { headline: "Ljus till Bröllop Stockholm — Guide & Priser
         />
         <ProductCard artno={mhWash.artno} name={mhWash.name} price={mhWash.price} priceNote="/st/dygn" image={mhWash.image} alt={mhWash.name} description={mhWash.description} specs={mhWash.specs ?? []} category="Ljuseffekter"
           manualUrl={mhWash.manualUrl}
+        />
+        <ProductCard artno={ledPar.artno} name={ledPar.name} price={ledPar.price} priceNote="/st/dygn" image={ledPar.image} alt={ledPar.alt ?? ledPar.name} description={ledPar.description} specs={ledPar.specs ?? []} category="Uplights"
+          manualUrl={ledPar.manualUrl} bulky={ledPar.bulky ?? false} monteringMin={ledPar.monteringMin}
+        />
+        <ProductCard artno={ledBatteri.artno} name={ledBatteri.name} price={ledBatteri.price} priceNote="/st/dygn" image={ledBatteri.image} alt={ledBatteri.alt ?? ledBatteri.name} description={ledBatteri.description} specs={ledBatteri.specs ?? []} category="Uplights"
+          manualUrl={ledBatteri.manualUrl} bulky={ledBatteri.bulky ?? false} monteringMin={ledBatteri.monteringMin}
         />
       </div>
       <div class="mt-5 flex flex-wrap gap-3">

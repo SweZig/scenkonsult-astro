@@ -12,6 +12,7 @@ import KonferensAppPromo from '../../../components/KonferensAppPromo.astro';
 import StreamingPlugg from '../../../components/StreamingPlugg.astro';
 import bildData from '../../../data/bild.json';
 import ljudData from '../../../data/ljud.json';
+import ljusData from '../../../data/ljus.json';
 
 const portMedium = (ljudData.portable.products as any[]).find((p:any) => p.artno === 'SK-LJD-POR-0003');
 const portMedPlus = (ljudData.portable.products as any[]).find((p:any) => p.artno === 'SK-LJD-POR-0004');
@@ -20,6 +21,7 @@ const shureMygga = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor_m
 const projektor = bildData.products.find((p:any) => p.artno === 'SK-BLD-0002');
 const skarm65 = bildData.products.find((p:any) => p.artno === 'SK-BLD-0003');
 const konferenspaket1 = (ljudData.mikrofoner as any[]).find((p:any) => p.artno === 'SK-LJD-KON-0001');
+const uplightBatteri = (ljusData.effekter.products as any[]).find((p:any) => p.artno === 'SK-LJS-EFF-0025');
 const touchskarm = bildData.products.find((p:any) => p.artno === 'SK-BLD-0021');
 
 import { buildPaket3 } from '../../../utils/paket';
@@ -140,7 +142,7 @@ const pageSchema = {
   <ProduktRader
     eyebrow="Populärt till konferens"
     rubrik="Lägg i varukorgen direkt"
-    lead="Det som oftast hyrs till konferens, styckvis. Hela utbudet finns på sidan för konferens-AV."
+    lead="Ett urval för konferens, styckvis. Hela utbudet finns på sidan för konferens-AV."
     rader={[
       { produkt: portMedium, not: "Kolumnhögtalare för mindre salar", kategori: "Ljud" },
       { produkt: portMedPlus, not: "Mer räckvidd för större salar", kategori: "Ljud" },
@@ -150,6 +152,7 @@ const pageSchema = {
       { produkt: projektor, not: "Ljusstark, HDMI", kategori: "Bild" },
       { produkt: skarm65, not: "Presentationer i mindre rum", kategori: "Bild" },
       { produkt: touchskarm, not: "Whiteboard och anteckningar för workshop", kategori: "Bild" },
+      { produkt: uplightBatteri, not: "Färgsätter scen och väggar, utan kablar", kategori: "Ljus" },
     ]}
     lankar={[{ label: "Konferens-AV", href: "/vara-tjanster/konferens-av/" }, { label: "Projektorer", href: "/vara-tjanster/hyra-bild-projektorer-skarmar/" }, { label: "TV-skärmar", href: "/vara-tjanster/hyra-bild-tv-skarmar/" }]}
   />

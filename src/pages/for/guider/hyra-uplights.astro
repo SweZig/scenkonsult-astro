@@ -7,10 +7,10 @@ import ljusData from '../../../data/ljus.json';
 const eff = ljusData.effekter.products as any[];
 const ep = (artno: string) => eff.find(p => p.artno === artno)?.price ?? 0;
 
-const ledPar     = eff.find(p => p.artno === 'SK-LJS-EFF-0001');
-const ledParMed  = eff.find(p => p.artno === 'SK-LJS-EFF-0002');
-const ledParXL   = eff.find(p => p.artno === 'SK-LJS-EFF-0004');
-const ledBatteri = eff.find(p => p.artno === 'SK-LJS-EFF-0005');
+// Korten i "Uplights att hyra" — kabelanslutna först, sedan batteridrivna
+const uplights = ['SK-LJS-EFF-0001', 'SK-LJS-EFF-0002', 'SK-LJS-EFF-0004', 'SK-LJS-EFF-0005', 'SK-LJS-EFF-0025']
+  .map(artno => eff.find(p => p.artno === artno && p.active !== false))
+  .filter(Boolean);
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -18,13 +18,13 @@ const faqSchema = {
   "mainEntity": [
     { "@type": "Question", "name": "Vad kostar det att hyra uplights?", "acceptedAnswer": { "@type": "Answer", "text": `En LED PAR uplight kostar från ${ep('SK-LJS-EFF-0001')} kr/st/dygn. Vi hyr ut per styck — köp precis så många du behöver för lokalen. 8 uplights längs väggarna räcker för de flesta festvåningar (50–80 gäster).` } },
     { "@type": "Question", "name": "Hur många uplights behöver man?", "acceptedAnswer": { "@type": "Answer", "text": "Räkna en uplight var 2–3 meter längs väggarna. En typisk festvåning på 150–200 m² behöver 8–12 uplights för täckande wallwash-effekt. Vill du bara lyfta fram specifika väggar eller dekorationer räcker 4–6 st." } },
-    { "@type": "Question", "name": "Kan man använda uplights utomhus?", "acceptedAnswer": { "@type": "Answer", "text": `Ja — våra batteridrivna uppladdningsbara armaturer (${ep('SK-LJS-EFF-0005')} kr/st) kräver inga kablar och passar perfekt utomhus. Kabelanslutna LED PAR fungerar också utomhus men kräver tillgång till 230V.` } },
-    { "@type": "Question", "name": "Vilka färger kan man välja?", "acceptedAnswer": { "@type": "Answer", "text": "Alla våra LED PAR-armaturer är RGBW — full färgmixning med röd, grön, blå och vit. Du kan välja exakt vilken nyans du vill ha via fjärrkontroll eller DMX. Populärast på bröllop: varm vit, ros och lavendel. På företagsfest: matcha företagets färger." } },
-    { "@type": "Question", "name": "Behöver man tekniker för att använda uplights?", "acceptedAnswer": { "@type": "Answer", "text": "Nej — våra LED PAR-armaturer har inbyggda musiksynkroniserade automatprogram och fjärrkontroll. Inga tekniker behövs. Plug in, välj färg med fjärrkontrollen och du är klar. 5–10 minuter att sätta upp." } }
+    { "@type": "Question", "name": "Kan man använda uplights utomhus?", "acceptedAnswer": { "@type": "Answer", "text": "Våra uplights är gjorda för inomhusbruk och tål inte regn eller fukt. Det gäller både de kabelanslutna och de batteridrivna modellerna. Vill du färgsätta en fasad, ett tält eller en trädgård — hör av dig, så föreslår vi en lösning som passar platsen." } },
+    { "@type": "Question", "name": "Vilka färger kan man välja?", "acceptedAnswer": { "@type": "Answer", "text": "Alla våra uplights är RGBW — full färgmixning med röd, grön, blå och vit. De batteridrivna modellerna har dessutom bärnsten och UV. Du väljer nyans på armaturen, via DMX eller med fjärrkontroll på de modeller som har det. Populärast på bröllop: varm vit, ros och lavendel. På företagsfest: matcha företagets färger." } },
+    { "@type": "Question", "name": "Behöver man tekniker för att använda uplights?", "acceptedAnswer": { "@type": "Answer", "text": "Nej — våra uplights har inbyggda automatprogram och fasta färger. Ställ ut dem, välj färg och du är klar. 5–10 minuter att sätta upp." } }
   ]
 };
 const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '/for/guider/' }, { label: 'Hyra uplights' }];
-const pageArticle = { headline: "Hyra Uplights Stockholm — LED PAR & Wallwash", datePublished: "2025-01-01", dateModified: "2026-06-15" };
+const pageArticle = { headline: "Hyra Uplights Stockholm — LED PAR & Wallwash", datePublished: "2025-01-01", dateModified: "2026-12-15" };
 ---
 <Layout article={pageArticle} breadcrumbs={pageBreadcrumbs}
   title="Hyra Uplights Stockholm — LED PAR & Wallwash | Scenkonsult"
@@ -83,7 +83,7 @@ const pageArticle = { headline: "Hyra Uplights Stockholm — LED PAR & Wallwash"
           </tbody>
         </table>
       </div>
-      <p style="color:rgba(255,255,255,0.60);font-size:0.78rem;margin-top:0.5rem;">Baserat på LED PAR 14×8W RGBW à <span class="sk-price-excl">{ep('SK-LJS-EFF-0001')}</span><span class="sk-price-incl hidden">{Math.round(ep('SK-LJS-EFF-0001')*1.25)}</span> kr/st.</p>
+      <p style="color:rgba(255,255,255,0.60);font-size:0.78rem;margin-top:0.5rem;">Baserat på LED PAR Uplight 14×8W RGBW à <span class="sk-price-excl">{ep('SK-LJS-EFF-0001')}</span><span class="sk-price-incl hidden">{Math.round(ep('SK-LJS-EFF-0001')*1.25)}</span> kr/st.</p>
     </section>
 
     <!-- Kabel vs batteri -->
@@ -102,9 +102,9 @@ const pageArticle = { headline: "Hyra Uplights Stockholm — LED PAR & Wallwash"
         <div style="background:#1e1850;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.5rem;">
           <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:white;margin:0 0 0.5rem;">🔋 Batteri</h3>
           <div style="color:#c4b5f4;font-weight:700;margin-bottom:0.75rem;">
-            <span class="sk-price-excl">{ep('SK-LJS-EFF-0005')}</span><span class="sk-price-incl hidden">{Math.round(ep('SK-LJS-EFF-0005')*1.25)}</span> kr/st
+            från <span class="sk-price-excl">{ep('SK-LJS-EFF-0005')}</span><span class="sk-price-incl hidden">{Math.round(ep('SK-LJS-EFF-0005')*1.25)}</span> kr/st
           </div>
-          {["Inga kablar — placera varsomhelst","Perfekt utomhus","Begränsad batteritid (4–8 h)","Något svagare ljus"].map((t,i) => (
+          {["Inga kablar — placera var som helst i lokalen","Två modeller: 4×18W och 6×18W, båda RGBWA+UV","Batteritid från ca 6 timmar, beroende på modell och läge","För inomhusbruk"].map((t,i) => (
             <div style={`color:rgba(255,255,255,${i<2?'0.7':'0.6'});font-size:0.86rem;padding:0.25rem 0;`}>{i<2?'✓':'–'} {t}</div>
           ))}
         </div>
@@ -115,18 +115,11 @@ const pageArticle = { headline: "Hyra Uplights Stockholm — LED PAR & Wallwash"
     <section style="margin-bottom:3rem;">
       <h2 class="gl-h2">Uplights att hyra</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <ProductCard artno={ledPar.artno} name={ledPar.name} price={ledPar.price} priceNote="/st/dygn" image={ledPar.image} alt={ledPar.name} description={ledPar.description ?? ''} specs={ledPar.specs ?? []} category="Uplights"
-          manualUrl={ledPar.manualUrl}
-        />
-        <ProductCard artno={ledParMed.artno} name={ledParMed.name} price={ledParMed.price} priceNote="/st/dygn" image={ledParMed.image} alt={ledParMed.name} description={ledParMed.description ?? ''} specs={ledParMed.specs ?? []} category="Uplights"
-          manualUrl={ledParMed.manualUrl}
-        />
-        <ProductCard artno={ledParXL.artno} name={ledParXL.name} price={ledParXL.price} priceNote="/st/dygn" image={ledParXL.image} alt={ledParXL.name} description={ledParXL.description ?? ''} specs={ledParXL.specs ?? []} category="Uplights"
-          manualUrl={ledParXL.manualUrl}
-        />
-        <ProductCard artno={ledBatteri.artno} name={ledBatteri.name} price={ledBatteri.price} priceNote="/st/dygn" image={ledBatteri.image} alt={ledBatteri.name} description={ledBatteri.description ?? ''} specs={ledBatteri.specs ?? []} category="Uplights"
-          manualUrl={ledBatteri.manualUrl}
-        />
+        {uplights.map((p: any) => (
+          <ProductCard artno={p.artno} name={p.name} price={p.price} priceNote="/st/dygn" image={p.image} alt={p.alt ?? p.name} description={p.description ?? ''} specs={p.specs ?? []} category="Uplights"
+            manualUrl={p.manualUrl} bulky={p.bulky ?? false} forceLeverans={p.forceLeverans} monteringMin={p.monteringMin}
+          />
+        ))}
       </div>
       <div class="mt-5 flex flex-wrap gap-3">
         <a href="/vara-tjanster/hyra-ljus/" class="inline-block border border-white/20 hover:border-brand-orange/40 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors">Hyra ljus i Stockholm →</a>

@@ -28,6 +28,7 @@ const evMedium = (ljudData.event.products as any[]).find((p:any) => p.artno === 
 const portMedium = (ljudData.portable.products as any[]).find((p:any) => p.artno === 'SK-LJD-POR-0003');
 const shureMygga = ([...(ljudData.mikrofoner as any[]), ...(ljudData.tillbehor_mikrofon as any[]), ...(ljudData.tillbehor_ljud as any[])]).find((p:any) => p.artno === 'SK-LJD-MIK-0022');
 const ljusPaket = (ljusData.paket.products as any[]).find((p:any) => p.artno === 'SK-LJS-PAK-0002');
+const uplightBatteri = (ljusData.effekter.products as any[]).find((p:any) => p.artno === 'SK-LJS-EFF-0025');
 const mhWash = (ljusData.effekter.products as any[]).find((p:any) => p.artno === 'SK-LJS-EFF-0010');
 
 // Karaoke: från-pris = billigaste uppsättningen i karaokebyggaren
@@ -211,6 +212,7 @@ const pageSchema = {
       { produkt: portMedium, not: "Batteridrivet — mingel och AW", kategori: "Ljud" },
       { produkt: shureMygga, not: "Diskret för talare och moderator", kategori: "Ljud" },
       { produkt: ljusPaket, not: "Stämningsljus för minglet", kategori: "Ljus" },
+      { produkt: uplightBatteri, not: "Väggarna i företagets färger, utan kablar", kategori: "Ljus" },
       { produkt: mhWash, not: "Färgljus för dansgolvet", kategori: "Ljus" },
     ]}
     lankar={[{ label: "Konferens-AV", href: "/vara-tjanster/konferens-av/" }, { label: "Hyra ljud", href: "/vara-tjanster/hyra-ljud/" }, { label: "Hyra ljus", href: "/vara-tjanster/hyra-ljus/" }]}
