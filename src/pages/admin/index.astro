@@ -28,6 +28,10 @@ const _scenAdminConfig = {
       price: t.price,
       height: t.artno === 'SK-SCN-ACC-0001' ? 40 : 60,
     })),
+  // Scenkjol i fasta längder per höjd och modell — samma artiklar som på sajten.
+  kjolar: (scenesData.tillbehor || [])
+    .filter((t: any) => t.active !== false && typeof t.skirtHeight === 'number' && typeof t.segmentMeters === 'number')
+    .map((t: any) => ({ artno: t.artno, name: t.name, price: t.price, height: t.skirtHeight, style: t.skirtStyle || 'rak', segmentMeters: t.segmentMeters })),
 };
 
 const _ledAdminConfig = {
@@ -1351,6 +1355,20 @@ const _dayConfig = tjansterData.hyresdagar || null;
     .quote-prod-table tr:last-child td { border-bottom: none; }
 
     /* ── RESPONSIVE ────────────────────────────────────── */
+    /* Flytta rad: greppet (dra) med mus, ▲▼ på pekskärm och smal skärm */
+    .row-move { display: none; flex-shrink: 0; gap: 4px; }
+    .row-move-btn {
+      min-width: 36px; min-height: 36px; padding: 0; border-radius: 8px; cursor: pointer;
+      border: 1px solid rgba(196,181,244,0.35); background: rgba(196,181,244,0.08);
+      color: var(--brand-lav); font-size: 0.8rem; line-height: 1; touch-action: manipulation;
+    }
+    .row-move-btn:disabled { opacity: 0.25; cursor: default; }
+    .row-moved, .row-moved td { background: rgba(196,181,244,0.16) !important; transition: background 0.3s; }
+    @media (pointer: coarse), (max-width: 600px) {
+      .row-move { display: inline-flex; }
+      .row-grip { display: none !important; }
+      .quote-prod-table .row-move { flex-direction: column; }
+    }
     @media (max-width: 600px) {
       .info-grid { grid-template-columns: 1fr; }
       .kanban-board { grid-template-columns: 1fr; }
@@ -1427,8 +1445,8 @@ const _dayConfig = tjansterData.hyresdagar || null;
       .product-table tbody { display: block; }
       .product-table tr {
         display: grid;
-        grid-template-columns: auto auto 1fr auto;
-        column-gap: 8px;
+        grid-template-columns: auto auto 1fr;
+        column-gap: 12px;
         row-gap: 10px;
         align-items: center;
         padding: 10px 12px;
@@ -1456,49 +1474,44 @@ const _dayConfig = tjansterData.hyresdagar || null;
         font-size: 0.92rem !important;
         font-weight: 600;
       }
-      /* Cell 2: antal-stepper (rad 2, kol 1) */
-      .product-table td:nth-child(2) {
-        grid-column: 1;
-        justify-self: start;
-      }
-      /* Cell 3: à-pris (rad 2, kol 2) */
-      .product-table td:nth-child(3) {
-        grid-column: 2;
-        position: relative;
-      }
-      .product-table td:nth-child(3)::before {
-        content: 'à-pris';
-        position: absolute;
-        top: -16px; left: 0;
-        font-size: 0.62rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-faint);
-        white-space: nowrap;
-      }
-      /* Cell 4: summa (rad 2, kol 3) */
-      .product-table td:nth-child(4) {
-        grid-column: 3;
-        justify-self: end;
-        text-align: right !important;
-        font-size: 0.95rem !important;
-        position: relative;
-      }
+      /* Rad 2: antal, dygn, à-pris · rad 3: ta bort, summa */
+      .product-table td:nth-child(2),
+      .product-table td:nth-child(3),
+      .product-table td:nth-child(4) { position: relative; padding-top: 16px !important; }
+      .product-table td:nth-child(2) { grid-column: 1; justify-self: start; }
+      .product-table td:nth-child(3) { grid-column: 2; justify-self: start; }
+      .product-table td:nth-child(4) { grid-column: 3; justify-self: end; }
+      .product-table td:nth-child(2)::before { content: 'Antal'; }
+      .product-table td:nth-child(3)::before { content: 'Dygn'; }
+      .product-table td:nth-child(4)::before { content: 'À-pris'; right: 0; }
+      .product-table td:nth-child(2)::before,
+      .product-table td:nth-child(3)::before,
       .product-table td:nth-child(4)::before {
-        content: 'Summa';
-        position: absolute;
-        top: -16px; right: 0;
-        font-size: 0.62rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-faint);
-        white-space: nowrap;
+        position: absolute; top: 0;
+        font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em;
+        color: var(--text-faint); white-space: nowrap;
       }
-      /* Cell 5: ta bort-knapp (rad 2, kol 4) */
-      .product-table td:nth-child(5) {
-        grid-column: 4;
-        justify-self: end;
+      .product-table td:nth-child(5) { grid-column: 2 / -1; grid-row: 3; justify-self: end; font-size: 0.95rem !important; white-space: nowrap; }
+      .product-table td:nth-child(6) { grid-column: 1; grid-row: 3; justify-self: start; }
+
+      /* Offertfönstrets rader: samma kortvy, annars hamnar pris och summa utanför skärmen */
+      .quote-prod-table, .quote-prod-table tbody { display: block; }
+      .quote-prod-table thead { display: none; }
+      .quote-prod-table tfoot { display: table; width: 100%; }
+      .quote-prod-table .row-move { flex-direction: row; }
+      .quote-prod-table tbody tr[data-qidx] {
+        display: grid; grid-template-columns: auto auto 1fr auto; gap: 8px 12px; align-items: center;
+        padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2);
       }
+      .quote-prod-table tbody tr[data-qidx] td { padding: 0 !important; border: none !important; width: auto !important; }
+      .quote-prod-table tbody tr[data-qidx] td:nth-child(1) { grid-column: 1; grid-row: 1; }
+      .quote-prod-table tbody tr[data-qidx] td:nth-child(2) { grid-column: 2 / -1; grid-row: 1; }
+      .quote-prod-table tbody tr[data-qidx] td:nth-child(3) { grid-column: 1; grid-row: 2; justify-self: start; }
+      .quote-prod-table tbody tr[data-qidx] td:nth-child(4) { grid-column: 2; grid-row: 2; }
+      .quote-prod-table tbody tr[data-qidx] td:nth-child(5) { grid-column: 3 / -1; grid-row: 2; justify-self: end; }
+      .quote-prod-table tbody tr[data-qidx] td:nth-child(6) { grid-column: 2 / -1; grid-row: 3; justify-self: end; }
+      .quote-prod-table tbody tr[data-qidx] td:nth-child(7) { grid-column: 1; grid-row: 3; }
+      .quote-prod-table tbody tr:not([data-qidx]), .quote-prod-table tbody tr:not([data-qidx]) td { display: block; }
 
       /* Separator-rader (Tjänster-rubriker) — visa som vanlig rad utan kort-styling */
       .product-table tr:has(td[colspan]) {
@@ -1829,6 +1842,20 @@ const _dayConfig = tjansterData.hyresdagar || null;
             </select>
           </div>
         </div>
+        <div style="margin-bottom:0.6rem">
+          <label class="form-label" style="font-size:0.72rem" for="scen-cfg-kjol">Scenkjol</label>
+          <select id="scen-cfg-kjol" onchange="adminScenConfigUpdate()" style="width:100%;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:0.4rem 0.6rem;font-size:0.85rem">
+            <option value="">— Ingen scenkjol —</option>
+            <option value="rak">Rak (4 m-längder)</option>
+            <option value="veckad">Veckad (2 m-längder)</option>
+          </select>
+          <div id="scen-cfg-kjol-sidor" style="display:none;flex-wrap:wrap;gap:0.4rem 1rem;margin-top:0.5rem;font-size:0.82rem;color:rgba(255,255,255,0.8)">
+            <label style="display:flex;align-items:center;gap:0.4rem;min-height:32px;cursor:pointer"><input type="checkbox" data-kjolsida="fram" checked onchange="adminScenConfigUpdate()">Fram</label>
+            <label style="display:flex;align-items:center;gap:0.4rem;min-height:32px;cursor:pointer"><input type="checkbox" data-kjolsida="vanster" checked onchange="adminScenConfigUpdate()">Vänster</label>
+            <label style="display:flex;align-items:center;gap:0.4rem;min-height:32px;cursor:pointer"><input type="checkbox" data-kjolsida="hoger" checked onchange="adminScenConfigUpdate()">Höger</label>
+            <label style="display:flex;align-items:center;gap:0.4rem;min-height:32px;cursor:pointer"><input type="checkbox" data-kjolsida="bak" onchange="adminScenConfigUpdate()">Bak</label>
+          </div>
+        </div>
         <div id="scen-cfg-preview" style="background:rgba(0,0,0,0.25);border-radius:6px;padding:0.6rem 0.75rem;margin-bottom:0.6rem;font-size:0.78rem;color:rgba(255,255,255,0.78);font-family:'Space Grotesk',sans-serif"></div>
         <div id="scen-cfg-warn" style="color:#ff9b9b;font-size:0.75rem;margin-bottom:0.6rem;display:none"></div>
         <button onclick="adminScenConfigAdd()" id="scen-cfg-add-btn" class="btn-action btn-success" style="width:100%;padding:0.5rem;font-size:0.85rem">Lägg till rader i offerten</button>
@@ -1900,15 +1927,16 @@ const _dayConfig = tjansterData.hyresdagar || null;
         </div>
         <div id="mon-cfg-rule" style="background:rgba(196,181,244,0.08);border-left:3px solid rgba(196,181,244,0.5);padding:0.5rem 0.7rem;margin-bottom:0.6rem;font-size:0.78rem;color:rgba(255,255,255,0.8);font-family:'Space Grotesk',sans-serif"></div>
         <button type="button" onclick="adminMonteringConfigCalc()" class="btn-action" style="width:100%;padding:0.45rem;font-size:0.8rem;margin-bottom:0.6rem;border-color:rgba(196,181,244,0.35);color:rgba(196,181,244,0.95);background:rgba(196,181,244,0.08)">Beräkna från offertens produkter</button>
-        <div id="mon-cfg-calc" style="display:none;background:rgba(0,0,0,0.25);border-radius:6px;padding:0.55rem 0.7rem;margin-bottom:0.6rem;font-size:0.74rem;color:rgba(255,255,255,0.72);font-family:'Space Grotesk',sans-serif;max-height:220px;overflow:auto"></div>
+        <div id="mon-cfg-calc" style="display:none;background:rgba(0,0,0,0.25);border-radius:6px;padding:0.55rem 0.7rem;margin-bottom:0.6rem;font-size:0.74rem;color:rgba(255,255,255,0.72);font-family:'Space Grotesk',sans-serif;max-height:40vh;overflow:auto"></div>
+        <button type="button" id="mon-cfg-save" onclick="adminMonteringTidSpara()" class="btn-action" style="display:none;width:100%;padding:0.45rem;font-size:0.8rem;margin-bottom:0.6rem;border-color:#fbbf24;color:#fbbf24;background:rgba(251,191,36,0.08)">Spara ändrade tider i produktregistret</button>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.6rem">
           <div>
-            <label class="form-label" style="font-size:0.72rem">Antal timmar (kan vara decimal)</label>
-            <input type="number" id="mon-cfg-hours" min="0.25" step="0.25" value="2" oninput="adminMonteringConfigUpdate()" style="width:100%;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:0.4rem 0.6rem;font-size:0.85rem">
+            <label class="form-label" style="font-size:0.72rem">Timmar per person</label>
+            <input type="number" id="mon-cfg-hours" min="0" step="any" value="2" oninput="adminMonteringHoursInput()" style="width:100%;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:0.4rem 0.6rem;font-size:0.85rem">
           </div>
           <div>
             <label class="form-label" style="font-size:0.72rem">Antal personer</label>
-            <input type="number" id="mon-cfg-pers" min="1" step="1" value="1" oninput="adminMonteringConfigUpdate()" style="width:100%;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:0.4rem 0.6rem;font-size:0.85rem">
+            <input type="number" id="mon-cfg-pers" min="1" step="1" value="1" oninput="adminMonteringPersInput()" style="width:100%;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:0.4rem 0.6rem;font-size:0.85rem">
           </div>
         </div>
         <div id="mon-cfg-preview" style="background:rgba(0,0,0,0.25);border-radius:6px;padding:0.6rem 0.75rem;margin-bottom:0.6rem;font-size:0.78rem;color:rgba(255,255,255,0.78);font-family:'Space Grotesk',sans-serif"></div>
@@ -2429,6 +2457,7 @@ function _liftConfigPanelsToBody() {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
+      _monTidAngra();
       bd.style.display = 'none';
     });
     document.body.appendChild(bd);
@@ -3886,7 +3915,7 @@ function prodGetItems() {
              ...(artno ? { artno } : {}), ...(_priceLocked ? { _priceLocked: true } : {}), ...monFalt };
   }).filter(i => i.name?.trim()); // skip empty/whitespace rows
 
-  // _note läggs ALLTID sist. Radindex för drag-and-drop och svcStart-logiken
+  // _note läggs ALLTID sist. Radindex för drag-and-drop och _sortRows
   // utgår från tabellens ordning, som inte innehåller noten — ligger den sist
   // påverkas inga index.
   const note = prodGetNoteItem();
@@ -4647,13 +4676,10 @@ function prodPickerAdd() {
   const p = _inheritDays({ id: opt.value, name: opt.dataset.name || opt.textContent.split(' — ')[0], price: parseInt(opt.dataset.price) || 0, qty: 1, category: cat }, prodGetItems());
   const items = prodGetItems();
   const existing = items.find(i => i.id === p.id && !i.custom);
-  if (existing) { existing.qty++; }
-  else {
-    const svcStart = items.findIndex(i => ['Tjänster','Tillägg'].includes(i.category));
-    items.splice(svcStart === -1 ? items.length : svcStart, 0, p);
-  }
-  currentCart.items = items;
+  if (existing) existing.qty++;
+  currentCart.items = existing ? items : _placeRow(items, p);
   renderTab('products');
+  markPanelDirty();
   sel.selectedIndex = 0;
 }
 
@@ -4831,23 +4857,21 @@ function dayPeriodBarHTML(daySum) {
 }
 
 function renderProductsTab() {
-  const allItems = (currentCart.items || []);
+  // Produkter före tjänster — även på äldre ordrar som sparats i blandad ordning.
+  const allItems = currentCart.items = _sortRows(currentCart.items);
   const noteItem = allItems.find(i => i._note);
   // Visa ALLA items i en flat tabell — produkter och tjänster ihop
   const items = allItems.filter(i => !i._note);
   const total = items.filter(i => i.name?.trim()).reduce((s,i) => s + ((i.price||0)*(i.qty||i.quantity||1)), 0);
   const daySum = cartDaySummary(items);
 
-  const SVC_CATS_DISPLAY = ['Tjänster', 'Tillägg'];
-  const isSvcItem = i => i.type === 'service' || SVC_CATS_DISPLAY.includes(i.category);
-  const firstSvcIdx = items.findIndex(i => isSvcItem(i));
+  const firstSvcIdx = items.findIndex(_quoteIsSvc);
 
   const rows = items.map((item, idx) => {
     const qty = item.qty || item.quantity || 1;
     const price = item.price || 0;
     const sub = qty * price;
     const {icon, color} = catIcon(item.category);
-    const isSvc = isSvcItem(item);
     // Separator-rad före första tjänst
     const separator = (idx === firstSvcIdx && firstSvcIdx > 0)
       ? `<tr><td colspan="6" style="padding:4px 0 2px"><div style="border-top:1px dashed rgba(196,181,244,0.25);margin:2px 0"></div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:rgba(196,181,244,0.4);padding:2px 4px">Tjänster</div></td></tr>`
@@ -4865,7 +4889,8 @@ function renderProductsTab() {
     return separator + `<tr data-idx="${idx}" class="prod-row" draggable="true" ondragstart="prodDragStart(event,${idx})" ondragover="prodDragOver(event)" ondrop="prodDrop(event,${idx})" ondragend="prodDragEnd(event)" style="cursor:default">
       <td style="vertical-align:top;padding:8px 6px">
         <div style="display:flex;align-items:flex-start;gap:6px">
-          <span style="flex-shrink:0;width:16px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding-top:6px;cursor:grab;opacity:0.35" title="Dra för att flytta">⠿</span>
+          <span style="flex-shrink:0;width:16px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding-top:6px;cursor:grab;opacity:0.35" class="row-grip" title="Dra för att flytta">⠿</span>
+          ${_moveBtnsHTML(items, idx, 'prodMove')}
           <button onclick="prodTogglePopout(${idx})" style="flex-shrink:0;width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:rgba(0,0,0,.2);color:${color};cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center" title="Produktinfo">${icon}</button>
           <div style="flex:1;min-width:0">
             <input class="prod-input prod-name" value="${htmlEscape(item.name)}" placeholder="Produktnamn" data-field="name" data-idx="${idx}" style="width:100%;font-size:0.85rem;background:#221f50!important;color:#f0eeff!important;color-scheme:dark;">
@@ -5027,6 +5052,7 @@ function prodDrop(e, dropIdx) {
   e.preventDefault();
   if (_dragSrcIdx === null || _dragSrcIdx === dropIdx) return;
   const items = prodGetItems();
+  markPanelDirty();
   const dragged = items[_dragSrcIdx];
   items.splice(_dragSrcIdx, 1);
   const newPos = _dragSrcIdx < dropIdx ? dropIdx - 1 : dropIdx;
@@ -5045,6 +5071,35 @@ window.prodDragOver  = prodDragOver;
 window.prodDrop      = prodDrop;
 window.prodDragEnd   = prodDragEnd;
 
+// ▲▼ i radlistan. Tomma rader läses inte av prodGetItems, så radens plats
+// räknas om bland raderna som har ett namn.
+function prodMove(idx, dir) {
+  const plats = [...document.querySelectorAll('#prod-tbody .prod-row')]
+    .filter(r => r.querySelector('[data-field="name"]')?.value?.trim())
+    .findIndex(r => Number(r.dataset.idx) === idx);
+  const ny = plats === -1 ? null : _moveRow(prodGetItems(), plats, dir);
+  if (!ny) return;
+  currentCart.items = ny;
+  renderTab('products');
+  markPanelDirty();
+  _visaFlyttad(document.querySelector(`#prod-tbody tr.prod-row[data-idx="${plats + dir}"]`));
+}
+function quoteMove(idx, dir) {
+  const ny = _moveRow(quoteItems, idx, dir);
+  if (!ny) return;
+  quoteItems = ny;
+  quoteRenderTable();
+  _visaFlyttad(document.querySelector(`#quote-prod-tbody tr[data-qidx="${idx + dir}"]`));
+}
+function _visaFlyttad(rad) {
+  if (!rad) return;
+  rad.classList.add('row-moved');
+  rad.scrollIntoView?.({ block: 'nearest' });
+  setTimeout(() => rad.classList.remove('row-moved'), 900);
+}
+window.prodMove  = prodMove;
+window.quoteMove = quoteMove;
+
 function prodTogglePopout(idx) {
   const el = document.getElementById('po-' + idx);
   if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
@@ -5055,30 +5110,20 @@ function prodAddFromCatalog(sel, isService) {
   try {
     const p = JSON.parse(sel.value.replace(/&quot;/g,'"'));
     const items = prodGetItems();
-    const svcStart = items.findIndex(i => ['Tjänster','Tillägg'].includes(i.category));
     const newItem = _inheritDays({ id: p.id||'', name: p.name||'', price: p.price||0, qty: 1, category: p.category||'', type: p.type||'product' }, items);
-    if (isService || svcStart === -1) {
-      items.push(newItem); // tjänster alltid sist, eller om inga tjänster finns
-    } else {
-      items.splice(svcStart, 0, newItem); // produkter insertas före första tjänst
-    }
-    currentCart.items = items;
+    currentCart.items = _placeRow(items, newItem);
     renderTab('products');
+    markPanelDirty();
   } catch(e) { toast('Fel vid tillägg', 'error'); }
   sel.value = '';
 }
 
 function prodAddFreeRow(isService) {
   const items = prodGetItems();
-  const svcStart = items.findIndex(i => ['Tjänster','Tillägg'].includes(i.category));
   const newItem = _inheritDays({ id: '', name: '', price: 0, qty: 1, category: isService ? 'Tjänster' : '' }, items);
-  if (isService || svcStart === -1) {
-    items.push(newItem);
-  } else {
-    items.splice(svcStart, 0, newItem);
-  }
-  currentCart.items = items;
+  currentCart.items = _placeRow(items, newItem);
   renderTab('products');
+  markPanelDirty();
 }
 
 async function prodSaveAndSendOffer() {
@@ -8316,15 +8361,7 @@ function quotePickerAdd() {
   }
   else {
     const newItem = { id, name, price, qty: 1, category: isSvc ? 'Tjänster' : '', type: isSvc ? 'service' : 'product' };
-    if (isSvc) {
-      quoteItems.push(newItem); // tjänster alltid sist
-    } else {
-      // Produkter insertas före första tjänst
-      const svcStart = quoteItems.findIndex(i => SVC_CATALOG_KEYS.includes(i._cat || '') || 
-        ['lev-standard','lev-skrymmande','lev-storbil','lev-storbil-slap','lev-lastbil','montering','rigg-teknik','faktura'].some(s => i.id === s));
-      if (svcStart === -1) quoteItems.push(newItem);
-      else quoteItems.splice(svcStart, 0, newItem);
-    }
+    quoteItems = _placeRow(quoteItems, newItem);
   }
 
   quoteRenderTable();
@@ -8336,13 +8373,9 @@ function quoteRenderTable() {
   const tfoot = $('quote-prod-tfoot');
   if (!tbody) return;
 
-  // Identifiera första tjänst-rad så vi kan rita en visuell separator —
-  // samma mönster som kund-order-vyn (rad 2774). Tjänst = type='service'
-  // eller category i SVC_CATALOG_KEYS (['Tjänster', 'Tillägg']) eller
-  // 'Leverans' (frakt-rader från frakt-konfiguratorn).
-  const SVC_DISPLAY = ['Tjänster', 'Tillägg', 'Leverans'];
-  const isSvcItem = i => i.type === 'service' || SVC_DISPLAY.includes(i.category);
-  const firstSvcIdx = quoteItems.findIndex(i => isSvcItem(i));
+  // Produkter före tjänster; separatorn ritas före första tjänsten.
+  quoteItems = _sortRows(quoteItems);
+  const firstSvcIdx = quoteItems.findIndex(_quoteIsSvc);
 
   tbody.innerHTML = quoteItems.map((item, idx) => {
     const nameCell = item.custom
@@ -8360,7 +8393,7 @@ function quoteRenderTable() {
         ondragstart="quoteDragStart(event,${idx})" ondragover="quoteDragOver(event)"
         ondrop="quoteDrop(event,${idx})" ondragend="quoteDragEnd(event)"
         style="cursor:default">
-      <td style="width:18px;padding:0 2px 0 0.5rem;cursor:grab;color:rgba(196,181,244,0.4);font-size:1rem;text-align:center;user-select:none" title="Drag för att ändra ordning">⠿</td>
+      <td style="width:18px;padding:0 2px 0 0.5rem;cursor:grab;color:rgba(196,181,244,0.4);font-size:1rem;text-align:center;user-select:none" title="Drag för att ändra ordning"><span class="row-grip">⠿</span>${_moveBtnsHTML(quoteItems, idx, 'quoteMove')}</td>
       <td>${nameCell}${volMetaHTML(item)}${quoteDayMetaHTML(item, idx)}<div id="qdp-${idx}" style="display:none">${quoteDayPanelHTML(item, idx)}</div></td>
       <td style="text-align:center">
         <div style="display:flex;align-items:center;justify-content:center;gap:3px">
@@ -9755,16 +9788,38 @@ window.openQuoteModalForCart = openQuoteModalForCart;
 // ─────────────────────────────────────────────────────────────
 let _quoteSearchFlat = null;
 
-// Helper: infoga en hårdvaru-rad före första tjänst (samma logik som
-// quotePickerAdd) så tjänster alltid ligger sist i listan.
-const _QUOTE_SVC_DISPLAY = ['Tjänster', 'Tillägg', 'Leverans'];
+// RADORDNING — en regel för hela admin: produkter först, sedan tjänster och
+// leverans, anmärkningen sist. Alla vägar som lägger till rader går via
+// _placeRow. Tidigare hade varje väg en egen kontroll som kände igen olika
+// saker: frakt ur fraktrutan (kategori 'Leverans') och tjänster från varukorgen
+// ('Tjänst') missades, och då hamnade produkten under tjänsterna.
+const _SVC_CATS = new Set(['Tjänster', 'Tjänst', 'Tillägg', 'Leverans', 'Montering', 'Bokningsavgift']);
 function _quoteIsSvc(i) {
-  return i?.type === 'service' || _QUOTE_SVC_DISPLAY.includes(i?.category);
+  if (!i || i._note) return false;
+  return i.type === 'service' || _SVC_CATS.has(i.category) || SVC_IDS_ALL.has(i.id)
+    || /^SK-(LEV|TJN)-/.test(i.artno || i.id || '');
 }
-function _quoteInsertHardware(item) {
-  const svcStart = quoteItems.findIndex(_quoteIsSvc);
-  if (svcStart === -1) quoteItems.push(item);
-  else quoteItems.splice(svcStart, 0, item);
+function _sortRows(items) {
+  const a = items || [];
+  return [...a.filter(i => !i._note && !_quoteIsSvc(i)), ...a.filter(_quoteIsSvc), ...a.filter(i => i._note)];
+}
+// Lägger raden sist i sin egen grupp.
+function _placeRow(items, item) { return _sortRows([...(items || []), item]); }
+
+// Flytta en rad ett steg inom sin grupp (▲▼-knapparna — dra-och-släpp finns
+// inte på pekskärm). Returnerar ny lista, eller null om raden inte kan flyttas.
+function _moveRow(items, idx, dir) {
+  const j = idx + dir;
+  const a = items[idx], b = items[j];
+  if (!a || !b || b._note || _quoteIsSvc(a) !== _quoteIsSvc(b)) return null;
+  const ny = [...items];
+  ny[idx] = b; ny[j] = a;
+  return ny;
+}
+function _moveBtnsHTML(items, idx, fn) {
+  const btn = (dir, tecken, text) =>
+    `<button type="button" class="row-move-btn" onclick="${fn}(${idx},${dir})" aria-label="${text}" title="${text}"${_moveRow(items, idx, dir) ? '' : ' disabled'}>${tecken}</button>`;
+  return `<span class="row-move">${btn(-1, '▲', 'Flytta upp')}${btn(1, '▼', 'Flytta ned')}</span>`;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -9798,25 +9853,13 @@ function _commitTargetItem(item) {
       ? prodGetItems()
       : (currentCart.items || []);
     item = _inheritDays(item, items);
-    const isSvc = _quoteIsSvc(item);
-    if (isSvc) {
-      items.push(item);
-    } else {
-      const svcStart = items.findIndex(_quoteIsSvc);
-      if (svcStart === -1) items.push(item);
-      else items.splice(svcStart, 0, item);
-    }
-    currentCart.items = items;
+    currentCart.items = _placeRow(items, item);
     renderTab('products');
     markPanelDirty();
   } else {
     // Default: quote-modalen
     item = _inheritDays(item, quoteItems);
-    if (_quoteIsSvc(item)) {
-      quoteItems.push(item);
-    } else {
-      _quoteInsertHardware(item);
-    }
+    quoteItems = _placeRow(quoteItems, item);
     quoteRenderTable();
   }
 }
@@ -10019,6 +10062,34 @@ function _scenSurfaceKey(m) {
   return `${sizeKey}-${surf}`;
 }
 
+// Scenkjol: antal längder per vald sida, avrundat uppåt — samma regel som
+// scenkonfiguratorn på sajten (SceneConfigurator.astro). Fram/bak = bredden,
+// vänster/höger = djupet. Returnerar { ...artikel, qty } eller null.
+function _scenKjolRad(w, d, height, style, sidor, kjolar) {
+  const k = (kjolar || []).find(x => x.height === height && x.style === style);
+  if (!k || !sidor.length) return null;
+  const qty = sidor.reduce((n, s) => n + Math.ceil((s === 'fram' || s === 'bak' ? w : d) / k.segmentMeters), 0);
+  return qty > 0 ? { ...k, qty } : null;
+}
+
+// Läser kjolvalen ur rutan och spärrar modeller som inte finns i vald höjd.
+function _scenKjolVal(w, d, height) {
+  const cfg = window.__ADMIN_SCEN_CONFIG__ || {};
+  const sel = document.getElementById('scen-cfg-kjol');
+  if (!sel) return null;
+  [...sel.options].forEach(o => {
+    if (o.value) o.disabled = !(cfg.kjolar || []).some(k => k.height === height && k.style === o.value);
+  });
+  if (sel.value && sel.options[sel.selectedIndex].disabled) {
+    const fri = [...sel.options].find(o => o.value && !o.disabled);
+    sel.value = fri ? fri.value : '';
+  }
+  document.getElementById('scen-cfg-kjol-sidor').style.display = sel.value ? 'flex' : 'none';
+  if (!sel.value) return null;
+  const sidor = [...document.querySelectorAll('[data-kjolsida]:checked')].map(c => c.dataset.kjolsida);
+  return _scenKjolRad(w, d, height, sel.value, sidor, cfg.kjolar);
+}
+
 function adminScenConfigOpen() {
   const panel = document.getElementById('admin-scen-config');
   if (!panel) return;
@@ -10118,7 +10189,12 @@ function adminScenConfigUpdate() {
     lines.push(`1 × ${takOpt.dataset.name} = <strong style="color:#c4b5f4">${takSubtotal.toLocaleString('sv')} kr</strong>`);
   }
 
-  const total = modSubtotal + trappSubtotal + takSubtotal;
+  const kjol = _scenKjolVal(w, d, parseInt(hSel.value) || 40);
+  const kjolSubtotal = kjol ? kjol.qty * kjol.price : 0;
+  if (kjol) lines.push(`${kjol.qty} × ${kjol.name} (${kjol.price.toLocaleString('sv')} kr) = <strong style="color:#c4b5f4">${kjolSubtotal.toLocaleString('sv')} kr</strong>`);
+  else if (document.getElementById('scen-cfg-kjol').value) lines.push('<span style="color:#fbbf24">Välj minst en sida för scenkjolen.</span>');
+
+  const total = modSubtotal + trappSubtotal + takSubtotal + kjolSubtotal;
   lines.push(`<div style="margin-top:0.4rem;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.1)"><strong style="color:white">Totalt: ${(total||0).toLocaleString('sv')} kr/dygn</strong> <span style="color:rgba(255,255,255,0.5);font-size:0.7rem">exkl. transport/montering</span></div>`);
   preview.innerHTML = lines.join('<br>');
 }
@@ -10181,9 +10257,22 @@ function adminScenConfigAdd() {
     });
   }
 
+  // 4) Scenkjol (om vald)
+  const kjol = _scenKjolVal(w, d, height);
+  if (kjol) {
+    _commitTargetItem({
+      id:    kjol.artno,
+      name:  `${prefix} ${kjol.name}`,
+      price: kjol.price,
+      qty:   kjol.qty,
+      category: 'Scen',
+      type: 'product',
+    });
+  }
+
   _targetRender();
   adminScenConfigClose();
-  toast?.(`✓ Lade till ${trapp > 0 ? '2–3' : '1–2'} rader (Scen ${w}×${d}·${height}cm)`);
+  toast?.(`✓ Scen ${w}×${d}·${height}cm tillagd`);
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -10460,10 +10549,17 @@ function adminFraktConfigAdd() {
 // "Beräkna från offertens produkter" kör samma motor som varukorgen
 // (window.skMontering, src/lib/montering.cjs) på offertens hårdvarurader och
 // fyller i teknikertiden. Admin kan skriva över; raden märks då "justerad".
-// Tiden är total teknikertid (montering + demontering). Antal personer
-// multiplicerar bara när admin anger tiden för hand.
+// Arbetet är total teknikertid (montering + demontering) och delas på antalet
+// personer: 6 h för en person blir 3 h för två. Priset räknas på totaltiden och
+// ändras alltså inte av antalet personer. Skrivs timmarna in för hand gäller de
+// per person, och totaltiden blir timmar × personer.
+//
+// Grundtiden per artikel (monteringMin) kan rättas direkt i rutan. Ändringen
+// räknas in genast och sparas i produktdatan via admin-montering-tid.
 // ─────────────────────────────────────────────────────────────
-let _monCalc = null;   // { minuter, fastKr } från senaste beräkningen
+let _monCalc = null;      // { minuter, fastKr } från senaste beräkningen
+let _monTotalMin = 120;   // total teknikertid i minuter — sanningen bakom fälten
+let _monTidEdits = {};    // osparade grundtider: artno → { ny, gammal (katalogposten) }
 
 // Monteringsfälten på en rad (src/lib/montering.cjs → RADFALT). Förs vidare
 // överallt där admin bygger om rader.
@@ -10479,7 +10575,7 @@ function _monTargetItems() {
   const items = _configTarget === 'productsTab'
     ? ((typeof prodGetItems === 'function') ? prodGetItems() : (currentCart.items || []))
     : (typeof quoteItems !== 'undefined' ? quoteItems : []);
-  return (items || []).filter(i => i && !_quoteIsSvc(i));
+  return (items || []).filter(i => i && !i._note && !_quoteIsSvc(i));
 }
 
 function adminMonteringConfigCalc() {
@@ -10504,28 +10600,102 @@ function adminMonteringConfigCalc() {
   if (!items.length) {
     html = '<span style="color:rgba(255,255,255,0.5)">Offerten har inga produktrader ännu.</span>';
   } else {
-    const rows = r.rader.filter(x => x.min > 0).map(x =>
-      `<div style="display:flex;justify-content:space-between;gap:0.5rem"><span>${esc(nameOf(x.artno))} × ${esc(x.qty)}${x.b > 1 ? ' · ' + x.b + ' tekn.' : ''}${x.s === 'fast' ? ' · fast' : ''}</span><span>${fm(x.min)}</span></div>`);
-    if (r.pott.rader.length) {
-      const n = r.pott.rader.length;
-      rows.push(`<div style="display:flex;justify-content:space-between;gap:0.5rem"><span title="${esc(r.pott.rader.map(x => nameOf(x.artno) + ' × ' + x.qty).join(', '))}">Småtillbehör (${n} ${n === 1 ? 'rad' : 'rader'} samlade)</span><span>${fm(r.pott.min)}</span></div>`);
-    }
+    // Grundtiden (min per styck) är redigerbar när artikeln finns i registret.
+    const faktor = eng.params.demonteringFaktor || 1;
+    const rad = (a, qty, t, info, min, fast) => {
+      // Uträkningen i klartext: montering + demontering (fast tid har ingen demontering).
+      const m = Math.round(min / faktor);
+      const delar = !min ? '' : fast ? 'fast tid, ingen demontering' : `${m} + ${Math.round(min) - m} = ${fm(min)}`;
+      const andrad = !!_monTidEdits[a];
+      const falt = /^SK-/.test(a)
+        ? `<input type="number" inputmode="decimal" min="0" max="1440" step="0.5" value="${t === null ? '' : esc(t)}" placeholder="–" data-mon-artno="${esc(a)}" onchange="adminMonteringTidEdit(this)" aria-label="Minuter per styck, ${esc(nameOf(a))}" style="width:68px;text-align:right;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid ${andrad ? '#fbbf24' : 'rgba(255,255,255,0.18)'};border-radius:6px;padding:0.25rem 0.35rem;font-size:0.8rem">`
+        : '<span></span>';
+      return `<div style="display:grid;grid-template-columns:1fr 68px 68px;gap:0.5rem;align-items:center;padding:0.2rem 0"><span>${esc(nameOf(a))} × ${esc(qty)}${info}${delar ? `<br><span style="color:rgba(255,255,255,0.5);font-size:0.68rem">${delar}</span>` : ''}</span>${falt}<span style="text-align:right;color:${min === null ? '#fbbf24' : 'inherit'}">${min === null ? 'saknas' : fm(min)}</span></div>`;
+    };
+    const antal = (a) => items.filter(i => (i.artno || i.id) === a || i.id === a).reduce((n, i) => n + (Number(i.qty) || 1), 0) || 1;
+    const rows = [
+      '<div style="display:grid;grid-template-columns:1fr 68px 68px;gap:0.5rem;align-items:end;line-height:1.25;color:rgba(255,255,255,0.5);font-size:0.68rem"><span>Produkt</span><span style="text-align:right">Montering min/st</span><span style="text-align:right">Mont. + demont.</span></div>',
+      ...r.rader.map(x => rad(x.artno, x.qty, x.t, (x.b > 1 ? ' · ' + x.b + ' tekn.' : ''), x.min, x.s === 'fast')),
+      ...r.pott.rader.map(x => rad(x.artno, x.qty, x.t, '', x.min)),
+      ...r.saknas.map(a => rad(a, antal(a), null, '', null)),
+    ];
     if (r.extraMin > 0) rows.push(`<div style="display:flex;justify-content:space-between"><span>Egen tid på rader (LED-vägg)</span><span>${fm(r.extraMin)}</span></div>`);
     html = rows.join('') +
       `<div style="margin-top:0.35rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.1)"><strong style="color:white">${eng.formatTid(r.minuter)} teknikertid</strong> (avrundat uppåt till kvart)${r.fastKr ? ' + fast belopp ' + r.fastKr.toLocaleString('sv') + ' kr' : ''}</div>`;
     if (r.manuella.length) html += `<div style="margin-top:0.35rem;color:#fbbf24">Offereras separat (ingår inte): ${r.manuella.map(a => esc(nameOf(a))).join(', ')}</div>`;
-    if (r.saknas.length) html += `<div style="margin-top:0.35rem;color:#fbbf24">Saknar monteringstid: ${r.saknas.map(a => esc(nameOf(a))).join(', ')}</div>`;
+    html += '<div style="margin-top:0.35rem;color:rgba(255,255,255,0.5);font-size:0.68rem">Skriv tiden för att montera en styck. Demontering läggs till automatiskt med lika lång tid. Krävs flera tekniker räknas allas tid, och flera av samma sort går fortare per styck.</div>';
   }
   box.innerHTML = html;
   box.style.display = 'block';
   _monCalc = { minuter: r.minuter, fastKr: r.fastKr };
-  document.getElementById('mon-cfg-hours').value = String(r.minuter / 60);
-  document.getElementById('mon-cfg-pers').value = '1';
-  adminMonteringConfigUpdate();
+  _monTotalMin = r.minuter;
+  const n = Object.keys(_monTidEdits).length;
+  const saveBtn = document.getElementById('mon-cfg-save');
+  saveBtn.style.display = n ? 'block' : 'none';
+  saveBtn.textContent = `Spara ${n === 1 ? 'ändrad tid' : n + ' ändrade tider'} i produktregistret`;
+  adminMonteringPersInput();
 }
 
-function _monIsCalc(hours, pers) {
-  return !!_monCalc && pers === 1 && Math.abs(hours * 60 - _monCalc.minuter) < 0.5;
+function _monPers() { return Math.max(1, parseInt(document.getElementById('mon-cfg-pers').value) || 1); }
+// Antal personer ändrat: samma arbete, delat på fler.
+function adminMonteringPersInput() {
+  document.getElementById('mon-cfg-hours').value = String(+(_monTotalMin / 60 / _monPers()).toFixed(2));
+  adminMonteringConfigUpdate();
+}
+// Timmar inskrivna för hand: gäller per person.
+function adminMonteringHoursInput() {
+  _monTotalMin = (parseFloat(document.getElementById('mon-cfg-hours').value) || 0) * 60 * _monPers();
+  adminMonteringConfigUpdate();
+}
+function _monIsCalc() {
+  return !!_monCalc && Math.abs(_monTotalMin - _monCalc.minuter) < 0.5;
+}
+
+// ── Grundtid per artikel ──────────────────────────────────────
+function adminMonteringTidEdit(input) {
+  const a = input.dataset.monArtno;
+  const items = window.skMontering.catalog.items;
+  const v = parseFloat(String(input.value).replace(',', '.'));
+  if (!(v >= 0 && v <= 1440) || Math.round(v * 2) !== v * 2) {
+    toast('Ange hela eller halva minuter, 0–1440', 'error');
+    adminMonteringConfigCalc();
+    return;
+  }
+  const gammal = _monTidEdits[a] ? _monTidEdits[a].gammal : items[a];
+  if (gammal && gammal.t === v) { items[a] = gammal; delete _monTidEdits[a]; }
+  else { items[a] = { ...(gammal || {}), t: v }; _monTidEdits[a] = { ny: v, gammal }; }
+  adminMonteringConfigCalc();
+}
+// Osparade tider gäller bara medan rutan är öppen.
+function _monTidAngra() {
+  const items = window.skMontering?.catalog?.items || {};
+  for (const [a, e] of Object.entries(_monTidEdits)) {
+    if (e.gammal) items[a] = e.gammal; else delete items[a];
+  }
+  _monTidEdits = {};
+}
+async function adminMonteringTidSpara() {
+  const changes = Object.entries(_monTidEdits).map(([artno, e]) => ({ artno, monteringMin: e.ny }));
+  if (!changes.length) return true;
+  const btn = document.getElementById('mon-cfg-save');
+  btn.disabled = true; btn.textContent = 'Sparar…';
+  let data = null;
+  try { data = (await api('admin-montering-tid', { method: 'POST', body: JSON.stringify({ changes }) })).data; } catch (_) {}
+  btn.disabled = false;
+  // Det som sparats är inte längre en osparad ändring — resten ligger kvar.
+  (data?.saved || []).forEach(s => { delete _monTidEdits[s.artno]; });
+  (data?.failed || []).forEach(f => toast(`${f.artno}: ${f.error}`, 'error'));
+  const klart = !!data?.ok;
+  if (klart) toast('✓ Tiderna sparade. Sajtens varukorg får dem om ett par minuter.');
+  else if (!data?.failed?.length) toast('Kunde inte spara tiderna' + (data?.error ? `: ${data.error}` : ''), 'error');
+  if (document.getElementById('admin-montering-config').style.display !== 'none') adminMonteringConfigCalcBehallPers();
+  return klart;
+}
+// Räkna om utan att tappa en handskriven totaltid.
+function adminMonteringConfigCalcBehallPers() {
+  const egen = _monIsCalc() ? null : _monTotalMin;
+  adminMonteringConfigCalc();
+  if (egen !== null) { _monTotalMin = egen; adminMonteringPersInput(); }
 }
 function adminMonteringConfigOpen() {
   const panel = document.getElementById('admin-montering-config');
@@ -10536,27 +10706,33 @@ function adminMonteringConfigOpen() {
 
   const cfg = window.__ADMIN_MONTERING_CONFIG__ || {};
   const ruleEl = document.getElementById('mon-cfg-rule');
-  ruleEl.innerHTML = `💡 <strong>Regel:</strong> ${cfg.prisPerTimme || 600} kr/tim, minimum ${cfg.minDebiteringMin || 15} min per order. Tiden räknas från produkterna med samma regler som varukorgen och är total teknikertid (montering + demontering).`;
+  ruleEl.innerHTML = `💡 <strong>Regel:</strong> ${cfg.prisPerTimme || 600} kr/tim, minimum ${cfg.minDebiteringMin || 15} min per order. Tiden räknas från produkterna med samma regler som varukorgen och är total teknikertid (montering + demontering). Fler personer delar på tiden, priset är detsamma.`;
 
+  _monTidAngra();
   _monCalc = null;
+  _monTotalMin = 120;
+  document.getElementById('mon-cfg-pers').value = '1';
+  document.getElementById('mon-cfg-save').style.display = 'none';
   const box = document.getElementById('mon-cfg-calc');
   if (box) { box.style.display = 'none'; box.innerHTML = ''; }
   panel.style.display = 'block';
   _showConfigBackdrop(true);
   // Förifyll med beräkningen när offerten redan har produkter.
   if (_monTargetItems().length) adminMonteringConfigCalc();
-  else adminMonteringConfigUpdate();
+  else adminMonteringPersInput();
 }
 
 function adminMonteringConfigClose() {
+  _monTidAngra();
   document.getElementById('admin-montering-config').style.display = 'none';
   _showConfigBackdrop(false);
 }
 
 function adminMonteringConfigUpdate() {
   const cfg = window.__ADMIN_MONTERING_CONFIG__ || {};
-  const hours = parseFloat(document.getElementById('mon-cfg-hours').value) || 0;
-  const pers = parseInt(document.getElementById('mon-cfg-pers').value) || 1;
+  const pers = _monPers();
+  const totalHours = _monTotalMin / 60;
+  const hours = totalHours / pers;
   const prisPerTim = cfg.prisPerTimme || 600;
 
   const preview = document.getElementById('mon-cfg-preview');
@@ -10565,33 +10741,44 @@ function adminMonteringConfigUpdate() {
     return;
   }
 
-  const totalHours = hours * pers;
-  const isCalc = _monIsCalc(hours, pers);
+  const isCalc = _monIsCalc();
   const fastKr = isCalc ? (_monCalc.fastKr || 0) : 0;
   const totalPris = Math.round(totalHours * prisPerTim) + fastKr;
   const tag = _monCalc ? (isCalc ? ' · <span style="color:#86efac">beräknad</span>' : ' · <span style="color:#fbbf24">justerad</span>') : '';
   preview.innerHTML = `
-    <div>${pers} pers × ${+hours.toFixed(2)} tim × ${prisPerTim} kr/tim${fastKr ? ' + fast ' + fastKr.toLocaleString('sv') + ' kr' : ''}${tag}</div>
+    <div>${pers} pers × ${window.SkMonteringLib.formatTid(hours * 60)}${pers > 1 ? ' = ' + window.SkMonteringLib.formatTid(_monTotalMin) + ' arbete' : ''} · ${prisPerTim} kr/tim${fastKr ? ' + fast ' + fastKr.toLocaleString('sv') + ' kr' : ''}${tag}</div>
     <div style="margin-top:0.4rem;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.1)"><strong style="color:white">Totalt: ${totalPris.toLocaleString('sv')} kr</strong> (${+totalHours.toFixed(2)} debiterade timmar)</div>
   `;
 }
 
-function adminMonteringConfigAdd() {
+async function adminMonteringConfigAdd() {
   const cfg = window.__ADMIN_MONTERING_CONFIG__ || {};
-  const hours = parseFloat(document.getElementById('mon-cfg-hours').value) || 0;
-  const pers = parseInt(document.getElementById('mon-cfg-pers').value) || 1;
+  const pers = _monPers();
+  const totalHours = _monTotalMin / 60;
+  const hours = totalHours / pers;
   const prisPerTim = cfg.prisPerTimme || 600;
   if (hours <= 0) return;
 
-  const totalHours = hours * pers;
-  const isCalc = _monIsCalc(hours, pers);
+  const isCalc = _monIsCalc();
   const fastKr = isCalc ? (_monCalc.fastKr || 0) : 0;
   const totalPris = Math.round(totalHours * prisPerTim) + fastKr;
-  const tidTxt = window.skMontering ? window.skMontering.formatTid(totalHours * 60) : `${totalHours} tim`;
-  const labelExtra = isCalc
-    ? ` (${tidTxt}, beräknad)`
-    : pers > 1 ? ` (${pers} pers × ${+hours.toFixed(2)} tim${_monCalc ? ', justerad' : ''})`
-               : ` (${tidTxt}${_monCalc ? ', justerad' : ''})`;
+  const formatTid = window.SkMonteringLib.formatTid;
+  const tidTxt = pers > 1 ? `${pers} pers × ${formatTid(hours * 60)}` : formatTid(_monTotalMin);
+  const labelExtra = ` (${tidTxt}${isCalc ? ', beräknad' : _monCalc ? ', justerad' : ''})`;
+
+  if (Object.keys(_monTidEdits).length
+      && confirm('Du har ändrat monteringstider som inte är sparade.\n\nOK = spara dem i produktregistret också\nAvbryt = använd dem bara på den här raden')) {
+    if (!await adminMonteringTidSpara()) return;
+  }
+
+  // Finns redan en monteringsrad: ersätt den, annars debiteras montering dubbelt.
+  const arMon = i => i.id === 'montering' || (i.artno || i.id) === (cfg.artno || 'SK-TJN-0001');
+  const rader = _configTarget === 'productsTab' ? prodGetItems() : quoteItems;
+  const gamla = rader.filter(arMon);
+  if (gamla.length && confirm(`Det finns redan montering på ${fmt(gamla.reduce((n, i) => n + i.price * (i.qty || 1), 0))} kr.\n\nOK = ersätt den\nAvbryt = lägg till en rad till`)) {
+    if (_configTarget === 'productsTab') { currentCart.items = rader.filter(i => !arMon(i)); renderTab('products'); }
+    else quoteItems = rader.filter(i => !arMon(i));
+  }
 
   _commitTargetItem({
     id:    cfg.artno || 'SK-TJN-0001',
@@ -10639,6 +10826,10 @@ window.adminMonteringConfigClose   = adminMonteringConfigClose;
 window.adminMonteringConfigUpdate  = adminMonteringConfigUpdate;
 window.adminMonteringConfigAdd     = adminMonteringConfigAdd;
 window.adminMonteringConfigCalc    = adminMonteringConfigCalc;
+window.adminMonteringPersInput     = adminMonteringPersInput;
+window.adminMonteringHoursInput    = adminMonteringHoursInput;
+window.adminMonteringTidEdit       = adminMonteringTidEdit;
+window.adminMonteringTidSpara      = adminMonteringTidSpara;
 </script>
 
 </body>
