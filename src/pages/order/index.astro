@@ -1616,7 +1616,7 @@ function renderInvoiceSection(c) {
 
   const eInvoiceShown = (c.use_invoice_email && c.invoice_email) ? c.invoice_email : null;
   const peppolFlag = c.wants_peppol
-    ? `<div class="inv-peppol-flag">⚡ E-faktura via Peppol/EDI önskas${c.peppol_id ? ' · ' + esc(c.peppol_id) : ''}</div>`
+    ? `<div class="inv-peppol-flag">⚡ E-faktura via Peppol/EDI — ni får ingen faktura på mejl</div>`
     : '';
 
   const view = document.getElementById('invoiceView');
@@ -1626,7 +1626,7 @@ function renderInvoiceSection(c) {
     (c.vat_exempt ? row('VAT-nummer', c.customer_vat_id) : '') +
     row('Fakturareferens / PO', c.customer_ref) +
     row('Fakturaadress', c.customer_invoice_address || (c.customer_address ? c.customer_address + ' (samma som kontakt)' : null)) +
-    row('E-faktura skickas till', eInvoiceShown || (c.customer_email ? c.customer_email + ' (vanlig e-post)' : null)) +
+    row('Fakturan skickas till', c.wants_peppol ? 'Peppol' + (c.peppol_id ? ' ' + c.peppol_id : '') : eInvoiceShown || (c.customer_email ? c.customer_email + ' (vanlig e-post)' : null)) +
     peppolFlag +
     (locked
       ? `<p style="margin:0.9rem 0 0;color:rgba(255,255,255,0.55);font-size:0.82rem">Fakturan är skapad och uppgifterna är låsta. Kontakta oss på <a href="tel:${atob('MDcyNDQ4MTAwMA==')}" style="color:#c4b5f4">072-448 10 00</a> för ändringar.</p>`

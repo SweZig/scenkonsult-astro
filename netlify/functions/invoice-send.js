@@ -1,14 +1,17 @@
 // netlify/functions/invoice-send.js
-// POST { cart_id } + Bearer TOKEN
+// POST { cart_id, resend?, expect_peppol?, notify_contact? } + Bearer TOKEN
 // 1. Hämtar order från Supabase
 // 2. Sätter K-nummer om det saknas
 // 3. Genererar PDF med PDFKit
-// 4. Skickar via Resend med PDF som bilaga
+// 4. Skickar via Resend med PDF som bilaga — vem som får den avgörs av
+//    src/lib/faktura-mottagare.cjs. Peppol: bara info@, kunden mejlas inte.
 // 5. Uppdaterar invoice_sent_at + status → fakturerad
 
 const { isAdmin, escapeHtml, supabase: createSupabase, logAudit, getOrCreateInvoiceNumber, isBookingFee } = require('./_lib');
 const { getVillkor, betalvillkor } = require('./_invoice-villkor');
 const { daySummary, dayNote, dayCell, itemQty, itemUnitPrice, lineTotalUndiscounted } = require('./_day-display');
+const { mottagare } = require('../../src/lib/faktura-mottagare.cjs');
+const { skickaBesked } = require('./_bestallar-besked');
 const PDFDocument = require('pdfkit');
 const MomsPdf = require('./_moms-pdf');
 const { Moms } = MomsPdf;
@@ -343,7 +346,9 @@ function generatePdfBuffer(cart, invoiceNumber, logoBuffer, swishQrBuffer) {
 }
 
 // ── Skicka via Resend ─────────────────────────────────────────────────────────
-async function sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, invoiceToEmail, ccList) {
+async function sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, m) {
+  const invoiceToEmail = m.to;
+  const ccList = m.cc;
   const items     = (cart.items||[]).filter(i=>!i._note && i.name);
   const totalExcl = items.reduce((s,i)=>s+((i.price||0)*(i.qty||1)),0);
   const totalIncl = Moms.inclOf(totalExcl, cart);
@@ -374,8 +379,8 @@ async function sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, invoiceT
 
   const plain = `Faktura ${invoiceNumber} från Scenkonsult Norden\n\nHej ${cart.customer_name||''}!\n\nBifogat finner du faktura ${invoiceNumber}.\nAtt betala: ${amountTxt}\n${_vat.exempt ? _vat.notice.sv + '\n' + _vat.notice.en + '\n' : ''}\nFrågor? Ring 072-448 10 00.\n\n---\nScenkonsult Norden`;
 
-  // Skicka till kund
-  const res = await fetch(RESEND_API, {
+  // Skicka till kund — aldrig vid Peppol, då finns ingen mottagare
+  const res = m.peppol ? null : await fetch(RESEND_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
     body: JSON.stringify({
@@ -390,7 +395,7 @@ async function sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, invoiceT
       }],
     }),
   });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  if (res && !res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 
   // Internt filnamn efter kunden (Faktura_K2186_Valter_Meyerhoffer.pdf) så att
   // kopiorna i info-inkorgen går att söka på kund. Kunden får fortfarande
@@ -419,9 +424,9 @@ async function sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, invoiceT
   <p style="margin:0;color:rgba(255,255,255,0.6);font-size:12px;">Scen · Ljud · Bild · Ljus · DJ — Stockholm sedan 1986</p>
 </td></tr>
 <tr><td style="background:#fff;padding:32px;border-left:1px solid #e0e0e8;border-right:1px solid #e0e0e8;">
-  <h2 style="color:#1e1850;margin:0 0 12px;">Faktura ${invoiceNumber} — skickad</h2>
-  <p style="color:#444;line-height:1.7;margin:0 0 16px;">Faktura <strong>${invoiceNumber}</strong> har skickats till:</p>
-  <p style="background:#f4f4f7;border-radius:6px;padding:10px 14px;font-size:15px;font-weight:700;color:#1e1850;margin:0 0 20px;">${escapeHtml(invoiceToEmail)}${invoiceToEmail!==cart.customer_email?" <span style=\"font-size:11px;color:#888\">(alternativ adress)</span>":""}</p>
+  <h2 style="color:#1e1850;margin:0 0 12px;">Faktura ${invoiceNumber} — ${m.peppol ? 'lägg in i Peppol' : 'skickad'}</h2>
+  <p style="color:#444;line-height:1.7;margin:0 0 16px;">${m.peppol ? `Kunden har inte mejlats. Lägg in faktura <strong>${invoiceNumber}</strong> i Peppol till:` : `Faktura <strong>${invoiceNumber}</strong> har skickats till:`}</p>
+  <p style="background:#f4f4f7;border-radius:6px;padding:10px 14px;font-size:15px;font-weight:700;color:#1e1850;margin:0 0 20px;">${m.peppol ? escapeHtml(cart.peppol_id || 'Peppol-ID saknas — fråga kunden') : escapeHtml([invoiceToEmail, ...ccList].join(', '))}</p>
   <p style="color:#444;font-size:14px;margin:0 0 4px;"><strong>Kund:</strong> ${escapeHtml(cart.customer_name || '—')}${cart.customer_company ? ' / ' + escapeHtml(cart.customer_company) : ''}</p>
   <p style="color:#444;font-size:14px;margin:0 0 4px;"><strong>Belopp:</strong> ${amountTxt}</p>
   <p style="color:#444;font-size:14px;margin:0 0 4px;"><strong>Cart-ID:</strong> ${cart.id}</p>
@@ -435,24 +440,30 @@ async function sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, invoiceT
 
   // Intern kopia — 600 ms efter kundmailet (Resends rate limit). Fel loggas
   // men stoppar inte svaret.
-  await sleep(600);
-  await fetch(RESEND_API, {
+  if (!m.peppol) await sleep(600);
+  const intern = fetch(RESEND_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
     body: JSON.stringify({
       from: FROM, to: ['info@scenkonsult.se'],
-      reply_to: cart.customer_email,
-      subject: `Faktura ${invoiceNumber} skickad → ${invoiceToEmail}`,
+      reply_to: cart.customer_email || 'info@scenkonsult.se',
+      subject: m.peppol ? `Lägg in i Peppol: faktura ${invoiceNumber} — ${cart.customer_company || cart.customer_name || cart.id}` : `Faktura ${invoiceNumber} skickad → ${invoiceToEmail}`,
       html: internalHtml,
-      text: `Faktura ${invoiceNumber} skickad till: ${cart.customer_email}\nKund: ${cart.customer_name||'—'}\nCart-ID: ${cart.id}\nOffert skapad: ${quoteCreated || '—'}${leadDays !== null ? ` (ledtid ${leadDays} d)` : ''}`,
+      text: `Faktura ${invoiceNumber} ${m.peppol ? `ska läggas in i Peppol: ${cart.peppol_id || 'Peppol-ID saknas'} (kunden har inte mejlats)` : `skickad till: ${[invoiceToEmail, ...ccList].join(', ')}`}\nKund: ${cart.customer_name||'—'}\nCart-ID: ${cart.id}\nOffert skapad: ${quoteCreated || '—'}${leadDays !== null ? ` (ledtid ${leadDays} d)` : ''}`,
       attachments: [{
         filename: internalFilename,
         content:  pdfBuffer.toString('base64'),
       }],
     }),
-  }).catch(e => console.error('INVOICE_INTERNAL_COPY_ERROR:', e.message));
-
-  return res.json();
+  });
+  if (m.peppol) {
+    // Enda exemplaret av underlaget — misslyckas det ska fakturan inte
+    // markeras som registrerad.
+    const r = await intern;
+    if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
+    return;
+  }
+  await intern.catch(e => console.error('INVOICE_INTERNAL_COPY_ERROR:', e.message));
 }
 
 // ── Handler ───────────────────────────────────────────────────────────────────
@@ -468,7 +479,7 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body || '{}'); }
   catch { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Ogiltigt JSON' }) }; }
 
-  const { cart_id, resend, override_invoice_number } = body;
+  const { cart_id, resend, override_invoice_number, expect_peppol, notify_contact } = body;
   if (!cart_id) return { statusCode: 400, headers, body: JSON.stringify({ error: 'cart_id krävs' }) };
 
   // Validera ev. override-nummer
@@ -487,22 +498,16 @@ exports.handler = async (event) => {
     const db = createSupabase();
     const { data: cart, error } = await db.from('carts').select('*').eq('id', cart_id).single();
     if (error || !cart) return { statusCode: 404, headers, body: JSON.stringify({ error: 'Order hittades inte' }) };
-    if (!cart.customer_email) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Kunden saknar e-postadress' }) };
+    const m = mottagare(cart);
+    // Admin har godkänt ett visst skickesätt i bekräftelserutan. Har ordern
+    // ändrats sedan dess: stoppa hellre än att mejla fel personer.
+    if (typeof expect_peppol === 'boolean' && expect_peppol !== m.peppol)
+      return { statusCode: 409, headers, body: JSON.stringify({ error: 'Skickesättet har ändrats på ordern. Ladda om och försök igen.' }) };
+    if (!m.peppol && !m.to) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Kunden saknar e-postadress' }) };
     // Momsfri faktura kräver kompletta uppgifter (VAT-nr för EU, land) — annars
     // blir fakturan felaktig. Stoppa hellre här än skicka den.
     const momsFel = Moms.validate(cart);
     if (momsFel) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Momsuppgifter: ' + momsFel }) };
-
-  // Bygg CC-lista:
-  // - Om alternativ fakturamail är aktiv → lägg customer_email som CC (får kopia)
-  // - Om cc_email är satt → lägg alltid till
-  const ccList = [
-    ...(cart.use_invoice_email && cart.invoice_email && cart.customer_email ? [cart.customer_email] : []),
-    ...(cart.cc_email ? [cart.cc_email] : []),
-  ];
-    const invoiceToEmail = (cart.use_invoice_email && cart.invoice_email)
-      ? cart.invoice_email
-      : cart.customer_email;
 
     let invoiceNumber;
     if (overrideNum) {
@@ -567,7 +572,7 @@ exports.handler = async (event) => {
     }
 
     const pdfBuffer = await generatePdfBuffer({ ...cart, invoice_number: invoiceNumber }, invoiceNumber, logoBuffer, swishQrBuffer);
-    await sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, invoiceToEmail, ccList);
+    await sendInvoiceEmail(apiKey, cart, invoiceNumber, pdfBuffer, m);
 
     const now = new Date().toISOString();
     await db.update('carts', { invoice_number: invoiceNumber, invoice_sent_at: now }, 'id', cart_id);
@@ -581,10 +586,24 @@ exports.handler = async (event) => {
         body: JSON.stringify({ status: 'fakturerad' })
       });
     }
-    await logAudit(db, cart_id, 'admin', resend ? 'invoice_resent' : 'invoice_sent', { invoice_number: invoiceNumber, to: cart.customer_email });
+    await logAudit(db, cart_id, 'admin', resend ? 'invoice_resent' : 'invoice_sent', {
+      invoice_number: invoiceNumber,
+      to: m.peppol ? `Peppol ${cart.peppol_id || '(ID saknas)'}` : [m.to, ...m.cc].join(', '),
+    });
+
+    // Besked till beställaren — sist, så att ett fel här aldrig stoppar fakturan
+    let notified = null;
+    if (notify_contact === true && m.bestallare) {
+      try {
+        await sleep(600);
+        await skickaBesked(apiKey, FROM, m.bestallare, { namn: cart.customer_name, invoiceNumber, peppol: m.peppol, to: m.to });
+        notified = m.bestallare;
+        await logAudit(db, cart_id, 'admin', 'invoice_contact_notified', { to: notified });
+      } catch (e) { console.error('INVOICE_NOTIFY_ERROR:', e.message); }
+    }
 
     console.log('INVOICE_SENT:', JSON.stringify({ cart_id, invoice_number: invoiceNumber }));
-    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, invoice_number: invoiceNumber }) };
+    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, invoice_number: invoiceNumber, peppol: m.peppol, to: m.to, notified, notify_failed: notify_contact === true && !!m.bestallare && !notified }) };
 
   } catch (err) {
     console.error('INVOICE_ERROR:', err.message, err.stack);
