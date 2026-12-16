@@ -10601,17 +10601,21 @@ function adminMonteringConfigCalc() {
     html = '<span style="color:rgba(255,255,255,0.5)">Offerten har inga produktrader ännu.</span>';
   } else {
     // Grundtiden (min per styck) är redigerbar när artikeln finns i registret.
-    const rad = (a, qty, t, info, min) => {
+    const faktor = eng.params.demonteringFaktor || 1;
+    const rad = (a, qty, t, info, min, fast) => {
+      // Uträkningen i klartext: montering + demontering (fast tid har ingen demontering).
+      const m = Math.round(min / faktor);
+      const delar = !min ? '' : fast ? 'fast tid, ingen demontering' : `${m} + ${Math.round(min) - m} = ${fm(min)}`;
       const andrad = !!_monTidEdits[a];
       const falt = /^SK-/.test(a)
-        ? `<input type="number" inputmode="decimal" min="0" max="1440" step="0.5" value="${t === null ? '' : esc(t)}" placeholder="–" data-mon-artno="${esc(a)}" onchange="adminMonteringTidEdit(this)" aria-label="Minuter per styck, ${esc(nameOf(a))}" style="width:58px;text-align:right;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid ${andrad ? '#fbbf24' : 'rgba(255,255,255,0.18)'};border-radius:6px;padding:0.25rem 0.35rem;font-size:0.8rem">`
+        ? `<input type="number" inputmode="decimal" min="0" max="1440" step="0.5" value="${t === null ? '' : esc(t)}" placeholder="–" data-mon-artno="${esc(a)}" onchange="adminMonteringTidEdit(this)" aria-label="Minuter per styck, ${esc(nameOf(a))}" style="width:68px;text-align:right;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid ${andrad ? '#fbbf24' : 'rgba(255,255,255,0.18)'};border-radius:6px;padding:0.25rem 0.35rem;font-size:0.8rem">`
         : '<span></span>';
-      return `<div style="display:grid;grid-template-columns:1fr 58px 62px;gap:0.5rem;align-items:center;padding:0.2rem 0"><span>${esc(nameOf(a))} × ${esc(qty)}${info}</span>${falt}<span style="text-align:right;color:${min === null ? '#fbbf24' : 'inherit'}">${min === null ? 'saknas' : fm(min)}</span></div>`;
+      return `<div style="display:grid;grid-template-columns:1fr 68px 68px;gap:0.5rem;align-items:center;padding:0.2rem 0"><span>${esc(nameOf(a))} × ${esc(qty)}${info}${delar ? `<br><span style="color:rgba(255,255,255,0.5);font-size:0.68rem">${delar}</span>` : ''}</span>${falt}<span style="text-align:right;color:${min === null ? '#fbbf24' : 'inherit'}">${min === null ? 'saknas' : fm(min)}</span></div>`;
     };
     const antal = (a) => items.filter(i => (i.artno || i.id) === a || i.id === a).reduce((n, i) => n + (Number(i.qty) || 1), 0) || 1;
     const rows = [
-      '<div style="display:grid;grid-template-columns:1fr 58px 62px;gap:0.5rem;color:rgba(255,255,255,0.5);font-size:0.68rem"><span>Produkt</span><span style="text-align:right">min/st</span><span style="text-align:right">Totalt</span></div>',
-      ...r.rader.map(x => rad(x.artno, x.qty, x.t, (x.b > 1 ? ' · ' + x.b + ' tekn.' : '') + (x.s === 'fast' ? ' · fast' : ''), x.min)),
+      '<div style="display:grid;grid-template-columns:1fr 68px 68px;gap:0.5rem;align-items:end;line-height:1.25;color:rgba(255,255,255,0.5);font-size:0.68rem"><span>Produkt</span><span style="text-align:right">Montering min/st</span><span style="text-align:right">Mont. + demont.</span></div>',
+      ...r.rader.map(x => rad(x.artno, x.qty, x.t, (x.b > 1 ? ' · ' + x.b + ' tekn.' : ''), x.min, x.s === 'fast')),
       ...r.pott.rader.map(x => rad(x.artno, x.qty, x.t, '', x.min)),
       ...r.saknas.map(a => rad(a, antal(a), null, '', null)),
     ];
@@ -10619,7 +10623,7 @@ function adminMonteringConfigCalc() {
     html = rows.join('') +
       `<div style="margin-top:0.35rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.1)"><strong style="color:white">${eng.formatTid(r.minuter)} teknikertid</strong> (avrundat uppåt till kvart)${r.fastKr ? ' + fast belopp ' + r.fastKr.toLocaleString('sv') + ' kr' : ''}</div>`;
     if (r.manuella.length) html += `<div style="margin-top:0.35rem;color:#fbbf24">Offereras separat (ingår inte): ${r.manuella.map(a => esc(nameOf(a))).join(', ')}</div>`;
-    html += '<div style="margin-top:0.35rem;color:rgba(255,255,255,0.5);font-size:0.68rem">min/st är ren monteringstid. I totalen ingår demontering, antal tekniker och att flera av samma sort går fortare per styck.</div>';
+    html += '<div style="margin-top:0.35rem;color:rgba(255,255,255,0.5);font-size:0.68rem">Skriv tiden för att montera en styck. Demontering läggs till automatiskt med lika lång tid. Krävs flera tekniker räknas allas tid, och flera av samma sort går fortare per styck.</div>';
   }
   box.innerHTML = html;
   box.style.display = 'block';
