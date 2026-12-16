@@ -41,18 +41,34 @@ for (const sida of ['privatperson', 'foretag']) {
   t(`…och den står på /hyresvillkor/${sida}/`, html.includes(langre), true);
 }
 
-// 4) Varukorgen
-const cart = fs.readFileSync('src/pages/varukorg/index.astro', 'utf8');
-const ruta = cart.slice(cart.indexOf('flerdygn-hint'), cart.indexOf('flerdygn-hint') + 1200);
-t('varukorgsrutan saknar satser', SATSER.test(ruta), false);
-t('varukorgsrutan hänvisar till offert', /offertförfrågan/i.test(ruta), true);
+// 4) Sajten och Sven nämner inte flerdygnsrabatten alls (beslut 2026-12-16).
+// Den finns kvar som funktion och syns i offert, orderlänk och faktura när den
+// faktiskt lämnats — därför är admin, ordersidan och dokumenten undantagna.
+const path = require('path');
+const NAMNER = /flerdygnsrabatt|dygnsrabatt|multi-day discount|fördelaktiga för längre|rabatt[^.<]{0,40}(flera|längre) (dygn|dagar|hyr)|(flera|längre) (dygn|dagar|hyr)[^.<]{0,40}rabatt/i;
+const UNDANTAG = ['src/pages/admin', 'src/pages/order', 'src/lib/day-pricing.js', 'src/data/quote-catalog.json', 'src/data/order-catalog-flat.json'];
+const utanKommentar = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/^\s*\/\/.*$/gm, '').replace(/"_comment[^"]*"\s*:\s*"(?:[^"\\]|\\.)*"/g, '');
+const filer = [];
+(function ga(d) {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.posix.join(d, e.name);
+    if (UNDANTAG.some((u) => p.startsWith(u))) continue;
+    if (e.isDirectory()) ga(p);
+    else if (/\.(astro|json|ts|js|mjs|cjs)$/.test(e.name)) filer.push(p);
+  }
+})('src');
+filer.push('netlify/generate-products.mjs', 'scripts/generate-llms.mjs');
+t('sökningen hittar filerna', filer.length > 100 && filer.includes('src/pages/varukorg/index.astro'), true);
+t('ingen sida eller datafil nämner flerdygnsrabatt',
+  filer.filter((f) => NAMNER.test(utanKommentar(fs.readFileSync(f, 'utf8')))), []);
 
-// 5) Sven får räkna men inte avslöja
+// 5) Sven räknar inte flerdygnspriser och känner inte till faktorerna
 const sven = fs.readFileSync('netlify/functions/sven-chat.mjs', 'utf8');
-const block = sven.slice(sven.indexOf('HYRESDYGN OCH FLERDYGNSRABATT'), sven.indexOf('HYRESDYGN OCH FLERDYGNSRABATT') + 1400);
-t('Sven har faktorerna kvar (för att räkna rätt)', /2 dygn = 1,5/.test(block), true);
-t('Sven saknar procentsatser per dag', /Dag 2: 50 % rabatt/.test(block), false);
-t('Sven instrueras att inte avslöja', /ALDRIG säga hur de är uppbyggda/.test(block), true);
+t('Svens instruktioner nämner inte flerdygnsrabatten', /dygnsrabatt/i.test(sven), false);
+t('Sven får inte lova rabatt för längre hyra', /Ta inte upp rabatt för längre hyra/.test(sven), true);
+t('Sven har inga dagfaktorer', /2 dygn = 1,5|dagfaktor/i.test(sven), false);
+t('Sven hänvisar flerdygnspris till offerten', /ALDRIG själv ut ett totalpris för flera dygn/.test(sven), true);
 
 // 6) Det kunden SKA se finns kvar
 console.log('\nDET KUNDEN SKA SE — kvar orört');
