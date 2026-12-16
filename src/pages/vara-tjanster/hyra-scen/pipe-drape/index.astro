@@ -1,4 +1,5 @@
 ---
+import { videoObject } from '../../../../lib/video-schema.mjs';
 import Layout from '../../../../layouts/Layout.astro';
 import KunskapBlock from '../../../../components/KunskapBlock.astro';
 import ModernHero from '../../../../components/ModernHero.astro';
@@ -88,15 +89,13 @@ const _lowInkl = Math.round(_low * 1.25);
           "acceptedAnswer": { "@type": "Answer", "text": f.a }
         }))
       },
-      {
-        "@type": "VideoObject",
-        "name": "Så fungerar Pipe & Drape-systemet",
-        "description": "Demonstration av hur ett Pipe & Drape-system byggs — stolpar, bärstänger, tyngdplattor och scenmolton.",
-        "thumbnailUrl": "https://i.ytimg.com/vi/_CcWobeNCp8/hqdefault.jpg",
-        "uploadDate": "2026-06-18T00:00:00Z",
-        "contentUrl": "https://youtu.be/_CcWobeNCp8",
-        "embedUrl": "https://www.youtube.com/embed/_CcWobeNCp8"
-      },
+      videoObject({
+        id: "_CcWobeNCp8",
+        titel: "Så fungerar Pipe & Drape-systemet",
+        beskrivning: "Demonstration av hur ett Pipe & Drape-system byggs — stolpar, bärstänger, tyngdplattor och scenmolton.",
+        publicerad: "2023-02-10T04:30:24-08:00",
+        sekunder: 100
+      }),
       {
         "@type": "BreadcrumbList",
         "itemListElement": [

@@ -3,10 +3,13 @@ import SlutRuta from '../../components/event/SlutRuta.astro';
 import SidHuvud from '../../components/SidHuvud.astro';
 import Layout from '../../layouts/Layout.astro';
 import YouTubeKlick from '../../components/YouTubeKlick.astro';
+import { videoObject } from '../../lib/video-schema.mjs';
 
 const filmer = [
   {
     id: "hmIlyWm69nI",
+    publicerad: "2026-03-22T04:16:27-07:00",
+    sekunder: 84,
     titel: "Hur det fungerar att hyra hos oss",
     beskrivning: "En snabb genomgång av hela uthyrningsprocessen — från att du kontaktar oss till att utrustningen är levererad och riggad. Perfekt om du aldrig hyrt AV-utrustning förut.",
     tags: ["Kom igång", "Uthyrning"],
@@ -14,6 +17,8 @@ const filmer = [
   },
   {
     id: "05nTsqFyjwM",
+    publicerad: "2026-03-22T04:17:07-07:00",
+    sekunder: 90,
     titel: "Hur man kopplar in ett hyrt ljudsystem",
     beskrivning: "Steg för steg: hur du kopplar in PA-systemet du hyrt, vad som kopplas var och hur du undviker de vanligaste misstagen. Inga förkunskaper krävs.",
     tags: ["Ljud", "Installation"],
@@ -21,6 +26,8 @@ const filmer = [
   },
   {
     id: "nBwdoFUn8uk",
+    publicerad: "2026-03-29T07:24:28-07:00",
+    sekunder: 152,
     titel: "Kontakter inom ljud — vad heter vad?",
     beskrivning: "Lär dig känna igen och namnge de vanligaste kontakterna inom ljud — XLR, jack, RCA och mer. Bra att ha koll på innan du hyr PA-utrustning.",
     tags: ["Ljud", "Kontakter", "Teknik"],
@@ -28,6 +35,8 @@ const filmer = [
   },
   {
     id: "NtYcryqyfsw",
+    publicerad: "2026-03-22T04:19:02-07:00",
+    sekunder: 133,
     titel: "Kontakter inom bild — vad heter vad?",
     beskrivning: "De vanligaste kontakterna för projektorer och skärmar — HDMI, DisplayPort, VGA, SDI och mer. Vet du vilken kabel du behöver innan du hyr?",
     tags: ["Bild", "Kontakter", "Projektor", "Skärm"],
@@ -35,6 +44,8 @@ const filmer = [
   },
   {
     id: "R-GMd6uMNVY",
+    publicerad: "2026-03-29T07:15:58-07:00",
+    sekunder: 108,
     titel: "LED-teknik — egenskaper och funktioner hos olika LED-skärmar",
     beskrivning: "Vad skiljer olika LED-skärmar åt? Sven går igenom pixelpitch, ljusstyrka, inomhus vs utomhus och vad du bör tänka på när du hyr LED-utrustning.",
     tags: ["Bild", "LED", "Skärm", "Teknik"],
@@ -42,6 +53,8 @@ const filmer = [
   },
   {
     id: "JkanC_CMmLY",
+    publicerad: "2026-06-06T02:56:27-07:00",
+    sekunder: 139,
     titel: "Så kopplar du in Event-ljudpaketet",
     beskrivning: "Sven går steg för steg igenom hur du kopplar in vårt Event-ljudpaket: vad som ansluts var och hur du undviker de vanligaste misstagen. Perfekt för fester, mottagningar och mindre tillställningar.",
     tags: ["Ljud", "Ljudpaket", "Event", "Installation"],
@@ -49,6 +62,8 @@ const filmer = [
   },
   {
     id: "LSnzgiwDRMA",
+    publicerad: "2026-06-06T02:57:04-07:00",
+    sekunder: 142,
     titel: "Så kopplar du in kolumnhögtalarna",
     beskrivning: "Sven visar hur du själv kopplar in våra kolumnhögtalare, vad de olika kontakterna och reglagen gör och hur du kommer igång. Inga förkunskaper krävs.",
     tags: ["Ljud", "Ljudpaket", "Kolumn", "Installation"],
@@ -56,6 +71,8 @@ const filmer = [
   },
   {
     id: "gpu903eACmo",
+    publicerad: "2026-06-06T02:57:28-07:00",
+    sekunder: 200,
     titel: "Så kopplar du in Music & Live-ljudpaketet",
     beskrivning: "Sven visar hur du kopplar in våra Music- och Live-ljudpaket för band och artister, vad de olika kontakterna och reglagen gör och hur du undviker de vanligaste misstagen.",
     tags: ["Ljud", "Ljudpaket", "Music", "Live", "Installation"],
@@ -63,6 +80,8 @@ const filmer = [
   },
   {
     id: "mr-1UM2YbJo",
+    publicerad: "2026-06-06T02:58:03-07:00",
+    sekunder: 123,
     titel: "Så kopplar du in Portable-ljudpaketet",
     beskrivning: "Sven visar hur du själv kopplar in vårt Portable-ljudpaket, vad de olika kontakterna och reglagen gör och hur du kommer igång — var du än är. Inga förkunskaper krävs.",
     tags: ["Ljud", "Ljudpaket", "Portable", "Installation"],
@@ -78,11 +97,7 @@ const schema = {
   "itemListElement": filmer.map((f, i) => ({
     "@type": "ListItem",
     "position": i + 1,
-    "item": {
-      "@type": "VideoObject",
-      "name": f.titel,
-      "embedUrl": `https://www.youtube.com/embed/${f.id}`
-    }
+    "item": videoObject(f)
   }))
 };
 const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '/for/guider/' }, { label: 'Svens Kunskapsskola' }];
