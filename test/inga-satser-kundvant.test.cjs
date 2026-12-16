@@ -31,8 +31,15 @@ t('kundtext hänvisar till offert', /offert/i.test(kt), true);
 // 3) Hyresvillkoren
 const v = fs.readFileSync('netlify/functions/_invoice-villkor.js', 'utf8');
 t('villkoren saknar satser', SATSER.test(v), false);
-t('villkoren nämner flerdygnsrabatt', /flerdygnsrabatt/i.test(v), true);
-t('villkoren hänvisar till offerten', /framgår av offerten/i.test(v), true);
+// Fakturans villkor lovade flerdygnsrabatt i fyra månader utan att sajtens
+// villkor gjorde det (rättat 2026-12-16). Samma mening ska stå på båda ställena.
+t('fakturans villkor lovar ingen rabatt', /rabatt/i.test(v), false);
+const langre = 'Längre hyresperioder kan arrangeras mot tillägg och ska bekräftas skriftligen i samband med bokningen.';
+t('fakturan (B2C och B2B) har sajtens mening om längre hyra', v.split(langre).length - 1, 2);
+for (const sida of ['privatperson', 'foretag']) {
+  const html = fs.readFileSync(`src/pages/hyresvillkor/${sida}.astro`, 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  t(`…och den står på /hyresvillkor/${sida}/`, html.includes(langre), true);
+}
 
 // 4) Varukorgen
 const cart = fs.readFileSync('src/pages/varukorg/index.astro', 'utf8');
