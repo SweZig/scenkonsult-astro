@@ -37,7 +37,7 @@ export const DEFAULT_DAY_CONFIG = {
   standard: [0, 50, 50, 75],
   fortsattning: 75,
   maxDygn: 120,
-  kundtext: 'Vid hyra över flera dygn lämnar vi flerdygnsrabatt — begär offert så räknar vi fram ert pris.',
+  kundtext: 'Priserna avser ett hyresdygn. Vid längre hyra — begär offert så räknar vi fram ert pris.',
 };
 
 /** Artikel-ID:n som aldrig dygnsprissätts — engångstjänster och personal. */
