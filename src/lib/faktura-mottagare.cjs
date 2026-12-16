@@ -13,8 +13,9 @@
  * `bestallare` är adressen som kan få ett kort besked utan faktura. Den är null
  * när beställaren redan får själva fakturan.
  *
- * Betalningspåminnelser följer inte regeln: de går till både fakturaadressen
- * och beställaren (invoice-reminder-send.js), även för Peppol-kunder.
+ * Betalningspåminnelser följer inte regeln: admin väljer mottagare i rutan
+ * "Påminn om betalning". paminnelseAdresser() ger valen; förvalt är både
+ * fakturaadressen och beställaren, även för Peppol-kunder.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -38,10 +39,29 @@
     return { peppol: false, to: to, cc: cc, bestallare: farRedan ? null : kund };
   }
 
+  var EPOST = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/;
+  function arEpost(v) { return EPOST.test(ren(v)); }
+
+  /** Adresserna på ordern, utan dubbletter: [{ adress, roll, vald }]. Fakturaadressen först. */
+  function paminnelseAdresser(cart) {
+    cart = cart || {};
+    var ut = [];
+    [[cart.invoice_email, 'Fakturaadress', !!cart.use_invoice_email],
+     [cart.customer_email, 'Beställare', true],
+     [cart.cc_email, 'Kopieadress', true]].forEach(function (r) {
+      var a = ren(r[0]);
+      if (!a) return;
+      var fanns = ut.filter(function (x) { return samma(x.adress, a); })[0];
+      if (fanns) { fanns.vald = fanns.vald || r[2]; return; }
+      ut.push({ adress: a, roll: r[1], vald: r[2] });
+    });
+    return ut;
+  }
+
   /** Svenskt Peppol-ID ur organisationsnumret: 0007:5560123456. Tomt om numret inte har tio siffror. */
   function peppolIdAvOrgnr(orgnr) {
     var s = String(orgnr || '').replace(/\D/g, '');
     return s.length === 10 ? '0007:' + s : '';
   }
-  return { mottagare: mottagare, peppolIdAvOrgnr: peppolIdAvOrgnr };
+  return { mottagare: mottagare, peppolIdAvOrgnr: peppolIdAvOrgnr, paminnelseAdresser: paminnelseAdresser, arEpost: arEpost };
 });

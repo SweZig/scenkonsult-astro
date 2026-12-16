@@ -5878,7 +5878,7 @@ function renderFakturaTab() {
         ${c.invoice_reminder_log.map(r => {
           const nm = ['','Påminnelse','Påminnelse 2','Krav','Inkassokrav'][r.level] || ('Nivå '+r.level);
           const feeKr = Math.round((r.fee_ore||0)/100);
-          return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.76rem;color:var(--text-muted);padding:2px 0"><span>Nivå ${r.level} · ${nm}${feeKr?` · +${feeKr} kr avgift`:''}${r.due?` · betaldag ${fmtDate(r.due)}`:''}</span><span style="white-space:nowrap">${r.at?fmtDate(r.at):''}</span></div>`;
+          return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.76rem;color:var(--text-muted);padding:2px 0"><span>Nivå ${r.level} · ${nm}${feeKr?` · +${feeKr} kr avgift`:''}${r.due?` · betaldag ${fmtDate(r.due)}`:''}${Array.isArray(r.to) ? `<br><span style="color:var(--text-faint)">till ${htmlEscape(r.to.join(', '))}</span>` : ''}</span><span style="white-space:nowrap">${r.at?fmtDate(r.at):''}</span></div>`;
         }).join('')}
       </div>
     ` : ''}
@@ -8088,6 +8088,7 @@ const PAY_LEVELS = [
   { n: 4, name: 'Inkassokrav',  tone: 'Formell. +180 kr inkassoavgift, varning om Kronofogden.',    fee: 180, color: '#dc2626' },
 ];
 let _payRemSel = 0, _payRemPrev = 0, _payRemDays = 0, _payRemBase = 0;
+let _payRemAdr = [], _payRemExtra = '';   // mottagarna: [{ adress, roll, vald }] + egen adress
 
 function payRemAccFee(level) { return (level >= 3 ? 60 : 0) + (level >= 4 ? 180 : 0); }
 function payRemRecommend(days, prev) {
@@ -8104,8 +8105,8 @@ function sendPaymentReminder() {
   if (!c) return;
   if (!c.invoice_number) { toast('Ingen faktura skickad ännu — skapa fakturan först', 'error'); return; }
   if (c.invoice_paid_at) { toast('Fakturan är redan markerad som betald', 'error'); return; }
-  const toEmail = (c.use_invoice_email && c.invoice_email) ? c.invoice_email : c.customer_email;
-  if (!toEmail) { toast('Saknar mottagaradress för påminnelsen', 'error'); return; }
+  _payRemAdr = window.SkFakturaMottagare.paminnelseAdresser(c);
+  _payRemExtra = '';
 
   // Dagar försenad + senast skickade nivå
   _payRemDays = 0;
@@ -8131,9 +8132,32 @@ function sendPaymentReminder() {
   payRemRender();
 }
 
+// Valda mottagare. Ogiltig egen adress → null, så att den aldrig tappas tyst.
+function payRemMottagare() {
+  const extra = _payRemExtra.trim();
+  if (extra && !window.SkFakturaMottagare.arEpost(extra)) return null;
+  const alla = _payRemAdr.filter(a => a.vald).map(a => a.adress);
+  if (extra && !alla.some(a => a.toLowerCase() === extra.toLowerCase())) alla.push(extra);
+  return alla;
+}
+function payRemToggle(i, vald) { _payRemAdr[i].vald = vald; payRemMottagarStatus(); }
+function payRemExtraInput(v) { _payRemExtra = v; payRemMottagarStatus(); }
+// Uppdaterar bara status och knapp — hela rutan ritas inte om, då tappas fokus.
+function payRemMottagarStatus() {
+  const m = payRemMottagare();
+  const el = document.getElementById('payrem-status'), btn = document.getElementById('payrem-send');
+  const fel = m === null ? 'Den egna adressen är inte en giltig e-postadress.' : m.length ? '' : 'Välj minst en mottagare.';
+  if (el) { el.textContent = fel; el.style.display = fel ? 'block' : 'none'; }
+  if (btn) { btn.disabled = !!fel; btn.style.opacity = fel ? '0.45' : ''; }
+}
+
 function payRemRender() {
   const c = currentCart; if (!c) return;
-  const toEmail = (c.use_invoice_email && c.invoice_email) ? c.invoice_email : c.customer_email;
+  const mottagare = _payRemAdr.map((a, i) => `
+    <label style="display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;font-size:0.85rem;color:var(--text)">
+      <input type="checkbox" ${a.vald ? 'checked' : ''} onchange="window.payRemToggle(${i}, this.checked)" style="accent-color:#c4b5f4;width:18px;height:18px;flex-shrink:0">
+      <span style="overflow-wrap:anywhere">${htmlEscape(a.adress)} <span style="color:var(--text-faint);font-size:0.76rem">· ${a.roll}</span></span>
+    </label>`).join('');
   const rec = payRemRecommend(_payRemDays, _payRemPrev);
   const nf = (n) => n.toLocaleString('sv-SE');
   const dTxt = _payRemDays > 0 ? `förfallen ${_payRemDays} ${_payRemDays===1?'dag':'dagar'}` : (_payRemDays===0 ? 'förfaller idag' : `förfaller om ${-_payRemDays} dagar`);
@@ -8163,15 +8187,24 @@ function payRemRender() {
     <div style="background:rgba(15,12,40,0.99);border:1px solid rgba(196,181,244,0.22);border-radius:14px;max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.55);max-height:92vh;overflow:auto">
       <div style="padding:18px 20px 4px">
         <div style="font-size:1.15rem;font-weight:700;color:#fff">Påminn om betalning — välj nivå</div>
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:5px">Faktura <b style="color:var(--brand-lav)">${c.invoice_number}</b> · ${dTxt} · ${histTxt}<br>Skickas till ${htmlEscape(toEmail)}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:5px">Faktura <b style="color:var(--brand-lav)">${c.invoice_number}</b> · ${dTxt} · ${histTxt}${c.wants_peppol ? '<br>Fakturan gick via Peppol. Påminnelsen skickas som mejl.' : ''}</div>
       </div>
       <div style="padding:12px 20px 4px;display:grid;grid-template-columns:1fr 1fr;gap:9px">${cards}</div>
+      <div style="padding:12px 20px 0">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);margin-bottom:2px">Skicka till</div>
+        ${mottagare}
+        <input type="email" id="payrem-extra" value="${htmlEscape(_payRemExtra)}" oninput="window.payRemExtraInput(this.value)" placeholder="+ Annan e-postadress" aria-label="Annan e-postadress" autocomplete="off"
+          style="width:100%;margin-top:4px;font-size:0.85rem;font-family:inherit;padding:8px 10px;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid var(--border);border-radius:7px">
+        <div id="payrem-status" style="display:none;color:var(--amber);font-size:0.78rem;margin-top:6px"></div>
+        <div style="color:var(--text-faint);font-size:0.74rem;margin-top:6px">Alla får samma mejl med påminnelsen som PDF, inte fakturan. Mottagarna ser varandras adresser.</div>
+      </div>
       <div style="padding:10px 20px 18px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);margin-top:12px">
         <span style="font-size:0.76rem;color:var(--amber);margin-right:auto;max-width:55%">${warn}</span>
         <button type="button" class="btn-action" onclick="window.payRemClose()" style="font-size:0.82rem">Avbryt</button>
         <button type="button" class="btn-action btn-success" id="payrem-send" onclick="window.payRemSend()" style="font-size:0.82rem">Skicka nivå ${_payRemSel} →</button>
       </div>
     </div>`;
+  payRemMottagarStatus();
 }
 
 function payRemPick(n) { _payRemSel = n; payRemRender(); }
@@ -8180,23 +8213,25 @@ function payRemClose() { const ov = document.getElementById('payrem-overlay'); i
 async function payRemSend() {
   const c = currentCart; if (!c) return;
   const level = _payRemSel;
+  const to = payRemMottagare();
+  if (!to || !to.length) { payRemMottagarStatus(); return; }
   const btn = document.getElementById('payrem-send');
   if (btn) { btn.disabled = true; btn.textContent = 'Skickar…'; }
   const { ok, data } = await api('invoice-reminder-send', {
     method: 'POST',
-    body: JSON.stringify({ cart_id: c.id, level }),
+    body: JSON.stringify({ cart_id: c.id, level, to }),
     timeoutMs: 30000,
   });
   if (ok) {
     const names = ['', 'Påminnelse', 'Påminnelse 2', 'Krav (+60 kr)', 'Inkassokrav (+180 kr)'];
-    toast('📩 ' + (names[level] || 'Påminnelse') + ' skickad!');
+    toast('📩 ' + (names[level] || 'Påminnelse') + ' skickad till ' + to.join(', '));
     currentCart.invoice_reminder_sent_at = new Date().toISOString();
     currentCart.invoice_reminder_level = level;
     currentCart.invoice_reminder_fee_ore = (data && data.fee_ore) || payRemAccFee(level) * 100;
     currentCart.invoice_reminder_due_date = (data && data.due) || currentCart.invoice_reminder_due_date;
     currentCart.invoice_reminder_log = [
       ...(Array.isArray(currentCart.invoice_reminder_log) ? currentCart.invoice_reminder_log : []),
-      { level, at: new Date().toISOString(), fee_ore: payRemAccFee(level)*100, due: (data&&data.due)||null, overdue_days: _payRemDays },
+      { level, at: new Date().toISOString(), fee_ore: payRemAccFee(level)*100, due: (data&&data.due)||null, overdue_days: _payRemDays, to },
     ];
     payRemClose();
     loadCarts();
@@ -8209,6 +8244,8 @@ async function payRemSend() {
 
 window.sendPaymentReminder = sendPaymentReminder;
 window.payRemPick = payRemPick;
+window.payRemToggle = payRemToggle;
+window.payRemExtraInput = payRemExtraInput;
 window.payRemClose = payRemClose;
 window.payRemSend = payRemSend;
 

@@ -16,6 +16,7 @@
 
 const { isAdmin, supabase: createSupabase, logAudit } = require('./_lib');
 const PDFDocument = require('pdfkit');
+const { paminnelseAdresser, arEpost } = require('../../src/lib/faktura-mottagare.cjs');
 const MomsPdf = require('./_moms-pdf');
 const { Moms } = MomsPdf;
 let QRCode; try { QRCode = require('qrcode'); } catch (e) { QRCode = null; }
@@ -256,7 +257,7 @@ function emailBodyParas(level, cart, invoiceNumber, dueDate, overdue, kravDate) 
     default: return [
       `Hej ${namn}!`,
       `Vår faktura <strong>${invoiceNumber}</strong> förföll till betalning ${sinceMail}. Vi ser den ännu inte som betald — kanske har den bara råkat hamna mellan stolarna.`,
-      `Har du redan betalat kan du bortse från detta mail; det kan ta någon dag innan betalningen registreras. En kopia finns bifogad som PDF.`,
+      `Har du redan betalat kan du bortse från detta mail; det kan ta någon dag innan betalningen registreras. Påminnelsen finns också bifogad som PDF.`,
     ];
   }
 }
@@ -356,13 +357,21 @@ exports.handler = async (event) => {
     if (!cart.invoice_number) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Ingen faktura skickad ännu — skapa och skicka fakturan först' }) };
     if (cart.invoice_paid_at) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Fakturan är redan markerad som betald' }) };
 
-    // Mottagare: fakturaadress om aktiv, annars kundens mail
-    const toEmail = (cart.use_invoice_email && cart.invoice_email) ? cart.invoice_email : cart.customer_email;
+    // Mottagare: de admin valt i rutan. Utan val (äldre klient): orderns
+    // adresser. Första adressen blir mottagare, resten kopia.
+    let valda;
+    if (body.to !== undefined) {
+      valda = Array.isArray(body.to) ? body.to.map(a => typeof a === 'string' ? a.trim() : '') : [];
+      const ogiltig = valda.find(a => !arEpost(a));
+      if (!valda.length || ogiltig !== undefined)
+        return { statusCode: 400, headers, body: JSON.stringify({ error: valda.length ? `Ogiltig e-postadress: ${ogiltig || '(tom)'}` : 'Välj minst en mottagare' }) };
+      valda = valda.filter((a, i) => valda.findIndex(b => b.toLowerCase() === a.toLowerCase()) === i);
+      if (valda.length > 6) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Max 6 mottagare' }) };
+    } else {
+      valda = paminnelseAdresser(cart).filter(a => a.vald).map(a => a.adress);
+    }
+    const [toEmail, ...ccList] = valda;
     if (!toEmail) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Saknar mottagaradress (varken fakturaadress eller kundmail)' }) };
-    const ccList = [
-      ...(cart.use_invoice_email && cart.invoice_email && cart.customer_email ? [cart.customer_email] : []),
-      ...(cart.cc_email ? [cart.cc_email] : []),
-    ];
 
     const invoiceNumber = cart.invoice_number;
     const overdue = daysOverdue(cart.invoice_due_date);
@@ -402,7 +411,7 @@ exports.handler = async (event) => {
 
     // ── Uppdatera cart: nivå, ackumulerad avgift, historik, sista betaldag ──
     const nowIso = new Date().toISOString();
-    const logEntry = { level, at: nowIso, fee_ore: feeOre, due: kravDate, overdue_days: overdue };
+    const logEntry = { level, at: nowIso, fee_ore: feeOre, due: kravDate, overdue_days: overdue, to: valda };
     const prevLog  = Array.isArray(cart.invoice_reminder_log) ? cart.invoice_reminder_log : [];
     const fullUpdate = {
       invoice_reminder_level:    level,
@@ -421,11 +430,11 @@ exports.handler = async (event) => {
     }
 
     await logAudit(db, cart_id, 'admin', 'invoice_reminder_sent', {
-      invoice_number: invoiceNumber, to: toEmail, level, fee_ore: feeOre, overdue_days: overdue, due: kravDate,
+      invoice_number: invoiceNumber, to: valda.join(', '), level, fee_ore: feeOre, overdue_days: overdue, due: kravDate,
     });
 
     console.log('INVOICE_REMINDER_SENT:', JSON.stringify({ cart_id, invoice_number: invoiceNumber, to: toEmail, level, overdue, fee_ore: feeOre }));
-    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, to: toEmail, level, overdue_days: overdue, fee_ore: feeOre, total_incl: totalIncl, due: kravDate }) };
+    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, to: valda, level, overdue_days: overdue, fee_ore: feeOre, total_incl: totalIncl, due: kravDate }) };
 
   } catch (err) {
     console.error('INVOICE_REMINDER_ERROR:', err.message, err.stack);

@@ -5,7 +5,7 @@
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 Object.assign(process.env, { SUPABASE_URL: 'https://stub.supabase.local', SUPABASE_SERVICE_KEY: 'stub', ADMIN_TOKEN: 'admin-test', RESEND_API_KEY: 'stub' });
-const { mottagare, peppolIdAvOrgnr } = require(path.join(ROOT, 'src/lib/faktura-mottagare.cjs'));
+const { mottagare, peppolIdAvOrgnr, paminnelseAdresser } = require(path.join(ROOT, 'src/lib/faktura-mottagare.cjs'));
 const { byggBesked } = require(path.join(ROOT, 'netlify/functions/_bestallar-besked.js'));
 
 let ok = 0, fel = 0;
@@ -26,6 +26,10 @@ t('ifylld men avstängd fakturaadress används inte', mottagare({ ...BAS, invoic
 t('admins kopieadress är kvar', mottagare({ ...BAS, invoice_email: F, use_invoice_email: true, cc_email: X }).cc, [X]);
 t('Peppol slår allt annat', mottagare({ ...BAS, invoice_email: F, use_invoice_email: true, cc_email: X, wants_peppol: true }), { peppol: true, to: null, cc: [], bestallare: K });
 t('Peppol-ID ur org.nr', [peppolIdAvOrgnr('556012-3456'), peppolIdAvOrgnr('123'), peppolIdAvOrgnr(null)], ['0007:5560123456', '', '']);
+
+t('påminnelse: fakturaadress och beställare förvalda', paminnelseAdresser({ ...BAS, invoice_email: F, use_invoice_email: true }).map(a => [a.adress, a.vald]), [[F, true], [K, true]]);
+t('påminnelse: avstängd fakturaadress är valbar men inte förvald', paminnelseAdresser({ ...BAS, invoice_email: F }).map(a => [a.adress, a.vald]), [[F, false], [K, true]]);
+t('påminnelse: samma adress visas en gång', paminnelseAdresser({ ...BAS, invoice_email: 'Anna@Kund.se', use_invoice_email: true, cc_email: K }).length, 1);
 
 // ── 2. Beskedet kan inte förväxlas med en faktura ─────────────
 for (const d of [{ peppol: true, to: null }, { peppol: false, to: F }]) {
@@ -90,6 +94,19 @@ const log = console.log; const tyst = async (f) => { console.log = () => {}; try
   t('kredit: bara fakturaadressen', [r.status, ut()], [200, [[F, 'PDF'], INFO]]);
   r = await tyst(() => kor('invoice-credit', { ...sand, ...pep }, { mode: 'full', resend: true }));
   t('kredit via Peppol: bara info@', [r.status, ut()], [200, [INFO]]);
+
+  const fakt = { invoice_sent_at: '2026-12-01T10:00:00Z', invoice_due_date: '2026-12-05', ...adr };
+  r = await tyst(() => kor('invoice-reminder-send', fakt, { level: 1 }));
+  t('påminnelse utan val: som tidigare, fakturaadress + beställare', ut(), [[F, K, 'PDF']]);
+  r = await tyst(() => kor('invoice-reminder-send', fakt, { level: 1, to: [K, X, 'ANNA@kund.se'] }));
+  t('påminnelse: bara valda mottagare, utan dubbletter', ut(), [[K, X, 'PDF']]);
+  t('påminnelse: mottagarna sparas i historiken', patchar.some(p => JSON.stringify(p.invoice_reminder_log?.at(-1)?.to) === JSON.stringify([K, X])), true);
+  r = await tyst(() => kor('invoice-reminder-send', { ...fakt, ...pep }, { level: 1, to: [K] }));
+  t('påminnelse till Peppol-kund går som mejl', ut(), [[K, 'PDF']]);
+  for (const to of [[], ['inte-en-adress'], [''], ['a@b.se,c@d.se']]) {
+    r = await tyst(() => kor('invoice-reminder-send', fakt, { level: 1, to }));
+    t(`påminnelse: ${JSON.stringify(to)} avvisas, inget mejl`, [r.status, mejl.length], [400, 0]);
+  }
 
   console.log(fel ? `❌ ${fel} fel, ${ok} ok` : `✅ ALLA ${ok} KONTROLLER GRÖNA`);
   process.exit(fel ? 1 : 0);
