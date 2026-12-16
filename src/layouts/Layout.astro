@@ -94,7 +94,8 @@ const hreflangLinks = alternates.length
 // kategori-banner från URL:en. Faller tillbaka på hero-bilden.
 const OG_DEFAULT = '/images/hero/scen3_hero.webp';
 const _ogMap: { test: (p: string) => boolean; img: string }[] = [
-  { test: p => p.includes('/hyra-scen'), img: '/images/tjanster/plugg_scener.webp' },
+  { test: p => p.includes('/hyra-scen/pipe-drape'), img: '/images/tjanster/plugg_scener.webp' },
+  { test: p => p.includes('/hyra-scen'), img: '/images/event/kundevent_tele2_scen_delning.jpg' },
   { test: p => p.includes('/hyra-ljud/event'), img: '/images/tjanster/plugg_event_ljud.webp' },
   { test: p => p.includes('/hyra-ljud/live'), img: '/images/tjanster/plugg_live_ljud.webp' },
   { test: p => p.includes('/hyra-ljud/music'), img: '/images/tjanster/plugg_dance_ljud.webp' },
@@ -118,7 +119,7 @@ const _ogMap: { test: (p: string) => boolean; img: string }[] = [
   { test: p => p.includes('/guider/hyra-projektor') || p.includes('/guider/') && p.includes('projektor'), img: '/images/tjanster/plugg_bild.webp' },
   { test: p => p.includes('/guider/') && (p.includes('ljus') || p.includes('uplights') || p.includes('dmx') || p.includes('rokmaskin') || p.includes('rokvatska')), img: '/images/tjanster/plugg_ljus.webp' },
   { test: p => p.includes('/guider/') && (p.includes('ljud') || p.includes('pa-system') || p.includes('stor-pa') || p.includes('mikrofon')), img: '/images/tjanster/plugg_ljud.webp' },
-  { test: p => p.includes('/guider/') && p.includes('scen'), img: '/images/tjanster/plugg_scener.webp' },
+  { test: p => p.includes('/guider/') && p.includes('scen'), img: '/images/event/kundevent_tele2_scen_delning.jpg' },
 ];
 const _resolvedOg = image || (_ogMap.find(m => m.test(Astro.url.pathname))?.img ?? OG_DEFAULT);
 
