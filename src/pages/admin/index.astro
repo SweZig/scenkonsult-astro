@@ -10,6 +10,8 @@ import MonteringEngine from '../../components/MonteringEngine.astro';
 import FraktEngine from '../../components/FraktEngine.astro';
 // Momsregeln (utländsk företagskund = ingen svensk moms) → window.SkMoms
 import momsLibSrc from '../../lib/moms.cjs?raw';
+// Vem får fakturan (Peppol, fakturaadress, beställare) → window.SkFakturaMottagare
+import mottagareLibSrc from '../../lib/faktura-mottagare.cjs?raw';
 import { utanInterna } from '../../utils/utanInterna';
 
 // Förbered data för admin-konfiguratorerna (klient-side använder window-globals)
@@ -1530,6 +1532,7 @@ const _dayConfig = tjansterData.hyresdagar || null;
   <MonteringEngine />
   <FraktEngine />
   <script is:inline set:html={momsLibSrc}></script>
+  <script is:inline set:html={mottagareLibSrc}></script>
   <script is:inline define:vars={{ quoteCatalog: utanInterna(quoteCatalogData), scenConfig: utanInterna(_scenAdminConfig), ledConfig: utanInterna(_ledAdminConfig), fraktConfig: utanInterna(_fraktAdminConfig), monteringConfig: utanInterna(_monteringAdminConfig), dayConfig: utanInterna(_dayConfig) }}>
     window.__ADMIN_QUOTE_CATALOG__   = quoteCatalog;
     window.__ADMIN_SCEN_CONFIG__     = scenConfig;
@@ -3669,7 +3672,7 @@ function renderTab(tab) {
       if (statusEl) {
         if (checked && emailVal) {
           statusEl.style.cssText = 'margin-top:6px;font-size:0.78rem;padding:5px 10px;border-radius:6px;background:rgba(196,181,244,0.15);color:#c4b5f4';
-          statusEl.innerHTML = '✓ Faktura skickas till: <strong>' + htmlEscape(emailVal) + '</strong>';
+          statusEl.innerHTML = '✓ Faktura skickas bara till: <strong>' + htmlEscape(emailVal) + '</strong>';
         } else {
           statusEl.style.cssText = 'margin-top:6px;font-size:0.78rem;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.60)';
           statusEl.innerHTML = '→ Faktura skickas till kundens mail: <strong>' + htmlEscape(customerEmail) + '</strong>';
@@ -3709,8 +3712,6 @@ function renderTab(tab) {
         customer_company: $('edit-company')?.value.trim()   || null,
         customer_ref:     $('edit-custref')?.value.trim()   || null,
         customer_invoice_address: $('edit-invoice-address')?.value.trim() || null,
-        wants_peppol:     $('edit-wants-peppol')?.checked ? true : false,
-        peppol_id:        ($('edit-wants-peppol')?.checked && $('edit-peppol-id')?.value.trim()) ? $('edit-peppol-id').value.trim() : null,
         // Momsbehandling — bara när fältet går att ändra (låst efter skickad faktura)
         ...($('edit-vat-exempt') && !$('edit-vat-exempt').disabled ? (() => {
           const ex = $('edit-vat-exempt').checked && (document.querySelector('input[name="ctype"]:checked')?.value === 'b2b');
@@ -4393,7 +4394,7 @@ function renderInfoTab() {
         <input class="info-edit-input" id="edit-invoice-email" type="email" value="${htmlEscape(c.invoice_email)}" placeholder="fakturamail@foretag.se" oninput="toggleInvoiceEmailActive(document.getElementById('use-invoice-email')?.checked)" style="background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid var(--border);border-radius:6px;padding:0.35rem 0.6rem;font-family:inherit;font-size:0.9rem;width:100%;margin-top:4px">
         <div id="invoice-email-status" style="margin-top:6px;font-size:0.78rem;padding:5px 10px;border-radius:6px;${c.invoice_email&&c.use_invoice_email?'background:rgba(196,181,244,0.15);color:#c4b5f4':'background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.60)'}">
           ${c.invoice_email&&c.use_invoice_email
-            ? '✓ Faktura skickas till: <strong>'+htmlEscape(c.invoice_email)+'</strong>'
+            ? '✓ Faktura skickas bara till: <strong>'+htmlEscape(c.invoice_email)+'</strong>'
             : '→ Faktura skickas till kundens mail: <strong>'+htmlEscape(c.customer_email||'saknas')+'</strong>'}
         </div>
       </div>
@@ -4413,12 +4414,9 @@ function renderInfoTab() {
         <textarea class="info-edit-input" id="edit-invoice-address" placeholder="Lämna tom = samma som kontakt-/leveransadress" style="background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid var(--border);border-radius:6px;padding:0.35rem 0.6rem;font-family:inherit;font-size:0.9rem;width:100%;resize:vertical;min-height:48px">${htmlEscape(c.customer_invoice_address)}</textarea>
       </div>
       <div class="info-field" style="grid-column:1/-1">
-        <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:var(--text)">
-          <input type="checkbox" id="edit-wants-peppol" ${c.wants_peppol?'checked':''} onchange="document.getElementById('peppol-id-wrap').style.display=this.checked?'block':'none'" style="accent-color:#fbbf24;width:15px;height:15px">
-          <span>${c.wants_peppol?'⚡ ':''}Kund önskar e-faktura via Peppol/EDI <span style="color:var(--text-muted);font-size:0.78rem">(manuell hantering)</span></span>
-        </label>
-        <div id="peppol-id-wrap" style="display:${c.wants_peppol?'block':'none'};margin-top:0.4rem">
-          <input class="info-edit-input" id="edit-peppol-id" value="${htmlEscape(c.peppol_id)}" placeholder="Peppol-ID / GLN, t.ex. 0007:5560123456" style="background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid var(--border);border-radius:6px;padding:0.35rem 0.6rem;font-family:inherit;font-size:0.9rem;width:100%">
+<div style="font-size:0.82rem;color:${c.wants_peppol?'#fbbf24':'var(--text-muted)'}">
+          ${c.wants_peppol ? '⚡ Kunden vill ha fakturan via Peppol' + (c.peppol_id ? ' · ' + htmlEscape(c.peppol_id) : ' · ID saknas') : 'E-post eller Peppol väljs i Faktura-fliken'}
+          <a href="#" onclick="document.querySelector('.panel-tab[data-tab=faktura]').click();return false;" style="color:var(--brand-lav);white-space:nowrap">Öppna Faktura →</a>
         </div>
       </div>
       <div class="info-field" style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:0.6rem;margin-top:0.2rem">
@@ -5761,6 +5759,7 @@ function renderLogTab() {
     'invoice_created':    { icon: '🧾', label: 'Faktura skapad', color: 'var(--amber)' },
     'invoice_sent':       { icon: '📤', label: 'Faktura skickad', color: 'var(--amber)' },
     'invoice_resent':     { icon: '📤', label: 'Faktura skickad om', color: 'var(--amber)' },
+    'invoice_contact_notified': { icon: '📧', label: 'Beställaren meddelad om fakturan', color: 'var(--text-muted)' },
     'invoice_paid':       { icon: '💚', label: 'Faktura markerad betald', color: 'var(--green)' },
     'invoice_reminder_sent': { icon: '📩', label: 'Betalningspåminnelse skickad', color: 'var(--amber)' },
     'order_confirmed':    { icon: '✅', label: 'Order bekräftad av kund', color: 'var(--green)' },
@@ -5810,7 +5809,7 @@ function renderFakturaTab() {
       <span style="font-size:1rem;font-weight:700;color:var(--brand-lav)">${invNum}</span>
       ${invNum === '— (ej skapad)' ? `<span id="inv-preview-num" style="font-size:0.75rem;color:var(--text-faint)">beräknar nästa nummer…</span>` : ''}
       ${isPaid ? '<span class="req-badge req-paid" style="font-size:0.75rem;padding:2px 8px;border-radius:20px">💚 Betald</span>' :
-        isSent ? '<span class="s-fakturerad" style="font-size:0.75rem;padding:2px 8px;border-radius:20px">🧾 Skickad</span>' :
+        isSent ? `<span class="s-fakturerad" style="font-size:0.75rem;padding:2px 8px;border-radius:20px">${c.wants_peppol ? '⚡ Registrerad (Peppol)' : '🧾 Skickad'}</span>` :
         '<span class="s-waiting" style="font-size:0.75rem;padding:2px 8px;border-radius:20px">⏳ Ej skickad</span>'}
     </div>
 
@@ -5854,6 +5853,8 @@ function renderFakturaTab() {
       ${(!c.customer_address && !c.event_location)||(c.customer_type==='b2b'&&!c.customer_orgnr) ? '<a href="#" onclick="window.renderTab(\'info\');return false;" style="color:var(--amber);font-size:0.78rem">⚠ Komplettera i Info-fliken →</a>' : ''}
     </div>
 
+    ${invUtskickHTML(c)}
+
     <div class="section-label">Belopp</div>
     <div style="font-size:0.82rem">
       <div style="display:flex;justify-content:space-between;padding:3px 0;color:var(--text-muted)"><span>Produkter & tjänster exkl. moms</span><span>${fmt(total)} kr</span></div>
@@ -5864,8 +5865,8 @@ function renderFakturaTab() {
     <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn-action" onclick="invSaveFields()" style="font-size:0.8rem">💾 Spara uppgifter</button>
       ${!isSent && !isPaid
-        ? `<button class="btn-action btn-success" onclick="invCreateAndSend()" style="font-size:0.8rem">🧾 Skapa &amp; skicka faktura</button>`
-        : `<button class="btn-action" onclick="invResend()" style="font-size:0.8rem;border-color:var(--brand-lav);color:var(--brand-lav)">📤 Skicka om faktura ${invNum !== '— (ej skapad)' ? invNum : ''}</button>`}
+        ? `<button class="btn-action btn-success" onclick="invCreateAndSend()" style="font-size:0.8rem">${c.wants_peppol ? '⚡ Registrera faktura (Peppol)' : '🧾 Skapa &amp; skicka faktura'}</button>`
+        : `<button class="btn-action" onclick="invResend()" style="font-size:0.8rem;border-color:var(--brand-lav);color:var(--brand-lav)">${c.wants_peppol ? '📤 Skicka underlaget till info@ igen' : `📤 Skicka om faktura ${invNum !== '— (ej skapad)' ? invNum : ''}`}</button>`}
       ${!isPaid && isSent ? `<button class="btn-action btn-success" onclick="invMarkPaid()" style="font-size:0.8rem">💚 Markera betald</button>` : ''}
       ${isPaid ? `<button class="btn-action" onclick="invUnmarkPaid()" style="font-size:0.8rem;border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.6)">↩ Avmarkera betald</button>` : ''}
       <button class="btn-action" onclick="invDownloadPdf()" style="font-size:0.78rem;border-color:rgba(196,181,244,0.45);color:rgba(196,181,244,0.8)">📄 Spara som PDF</button>
@@ -5877,7 +5878,7 @@ function renderFakturaTab() {
         ${c.invoice_reminder_log.map(r => {
           const nm = ['','Påminnelse','Påminnelse 2','Krav','Inkassokrav'][r.level] || ('Nivå '+r.level);
           const feeKr = Math.round((r.fee_ore||0)/100);
-          return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.76rem;color:var(--text-muted);padding:2px 0"><span>Nivå ${r.level} · ${nm}${feeKr?` · +${feeKr} kr avgift`:''}${r.due?` · betaldag ${fmtDate(r.due)}`:''}</span><span style="white-space:nowrap">${r.at?fmtDate(r.at):''}</span></div>`;
+          return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.76rem;color:var(--text-muted);padding:2px 0"><span>Nivå ${r.level} · ${nm}${feeKr?` · +${feeKr} kr avgift`:''}${r.due?` · betaldag ${fmtDate(r.due)}`:''}${Array.isArray(r.to) ? `<br><span style="color:var(--text-faint)">till ${htmlEscape(r.to.join(', '))}</span>` : ''}</span><span style="white-space:nowrap">${r.at?fmtDate(r.at):''}</span></div>`;
         }).join('')}
       </div>
     ` : ''}
@@ -5996,6 +5997,43 @@ function renderFakturaTab() {
   `;
 }
 
+// ── Så skickas fakturan: e-post eller Peppol ─────────────────
+// Mottagarna räknas av src/lib/faktura-mottagare.cjs — samma regel som servern.
+function invUtskickHTML(c) {
+  const m = window.SkFakturaMottagare.mottagare(c);
+  const forslag = window.SkFakturaMottagare.peppolIdAvOrgnr(c.customer_orgnr);
+  const val = (peppol, text) => `
+    <label style="flex:1;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:8px;cursor:pointer;border:1px solid ${!!c.wants_peppol === peppol ? 'var(--brand-lav)' : 'var(--border)'};background:${!!c.wants_peppol === peppol ? 'rgba(196,181,244,0.12)' : 'transparent'}">
+      <input type="radio" name="inv-utskick" value="${peppol ? 'peppol' : 'epost'}" ${!!c.wants_peppol === peppol ? 'checked' : ''} onchange="invSetUtskick(${peppol})" style="accent-color:#c4b5f4"> ${text}
+    </label>`;
+  return `
+    <div class="section-label">Så skickas fakturan</div>
+    <div style="font-size:0.82rem;margin-bottom:10px">
+      <div style="display:flex;gap:6px;margin-bottom:8px">${val(false, '📧 E-post')}${val(true, '⚡ Peppol')}</div>
+      ${m.peppol ? `
+        <label for="inv-peppol-id" style="display:block;color:var(--text-faint);font-size:0.72rem;margin-bottom:2px">Peppol-ID / GLN</label>
+        <input id="inv-peppol-id" value="${htmlEscape(c.peppol_id || '')}" placeholder="T.ex. 0007:5560123456" onchange="invSetUtskick(true)"
+          style="width:100%;font-size:0.85rem;padding:6px 8px;background:#221f50!important;color:#f0eeff!important;color-scheme:dark;border:1px solid var(--border);border-radius:5px">
+        ${!c.peppol_id ? `<div style="color:var(--amber);font-size:0.78rem;margin-top:5px">⚠ Peppol-ID saknas.${forslag ? ` <a href="#" onclick="document.getElementById('inv-peppol-id').value='${forslag}';invSetUtskick(true);return false;" style="color:var(--brand-lav)">Använd ${forslag} (från org.nr)</a>` : ' Fråga kunden, eller fyll i org.nr i Info-fliken.'}</div>` : ''}
+        <div style="color:var(--text-muted);font-size:0.78rem;margin-top:6px;line-height:1.5">Kunden mejlas ingen faktura. PDF:en går till info@scenkonsult.se som underlag, och du lägger in fakturan i Peppol.</div>`
+      : `
+        <div style="color:var(--text-muted);line-height:1.5">Går till: <strong style="color:var(--text)">${htmlEscape(m.to || 'e-postadress saknas')}</strong>${m.cc.length ? ` · kopia till ${htmlEscape(m.cc.join(', '))}` : ''}
+          <a href="#" onclick="document.querySelector('.panel-tab[data-tab=info]').click();return false;" style="color:var(--brand-lav);white-space:nowrap">Ändra i Info →</a></div>
+        ${m.bestallare ? `<div style="color:var(--text-faint);font-size:0.78rem;margin-top:3px">Beställaren (${htmlEscape(m.bestallare)}) får ingen kopia.</div>` : ''}`}
+    </div>`;
+}
+// Sparas direkt, så att bekräftelserutan och servern alltid är överens.
+async function invSetUtskick(peppol) {
+  const falt = document.getElementById('inv-peppol-id');
+  const updates = { wants_peppol: peppol };
+  if (falt) updates.peppol_id = falt.value.trim() || null;
+  const { ok } = await api('cart-update', { method: 'POST', body: JSON.stringify({ cart_id: currentCart.id, ...updates }) });
+  if (ok) Object.assign(currentCart, updates);
+  else toast('Kunde inte spara skickesättet', 'error');
+  renderTab('faktura');
+}
+window.invSetUtskick = invSetUtskick;
+
 // ── Swish-QR i Faktura-fliken ────────────────────────────────
 // Måste ge EXAKT samma sträng som fakturans QR (invoice-send.js och
 // invoice-pdf-download.js): C<nummer>;<belopp med komma>;<meddelande>;<lock_mask>.
@@ -6105,8 +6143,21 @@ function invUpdateDueDate() {
   dueEl.value = base.toISOString().slice(0,10);
 }
 
+// Ett Peppol-ID som just skrivits in hinner inte alltid sparas innan knappen
+// trycks — ta med det som står i fältet. invSaveFields sparar det.
+function _invLasPeppolId() {
+  const falt = document.getElementById('inv-peppol-id');
+  if (falt) currentCart.peppol_id = falt.value.trim() || null;
+}
+function _invUtskickToast(data, num) {
+  if (data.notify_failed) toast('Fakturan är klar, men beskedet till beställaren kunde inte skickas', 'error');
+  toast(data.peppol ? `Faktura ${num} registrerad — underlaget ligger i info@ ⚡` : `Faktura ${num} skickad till ${data.to} 📧`);
+}
+
 async function invCreateAndSend() {
-  if (!currentCart.customer_email) { toast('Kunden saknar e-postadress', 'error'); return; }
+  _invLasPeppolId();
+  const m = window.SkFakturaMottagare.mottagare(currentCart);
+  if (!m.peppol && !m.to) { toast('Kunden saknar e-postadress', 'error'); return; }
 
   // Hämta nästa fakturanummer från servern — tar hänsyn till BÅDE riktiga
   // fakturor och reservationer (som admin-carts filtrerar bort).
@@ -6132,12 +6183,12 @@ async function invCreateAndSend() {
   const confirmed = await showInvoiceConfirmDialog(previewNum, totalIncl);
   if (!confirmed) return;
 
-  // Spara uppgifter först
-  await invSaveFields();
+  // Spara uppgifter först — utan dem kan fakturan gå fel väg
+  if (!await invSaveFields()) return;
   const btn = document.querySelector('[onclick="invCreateAndSend()"]');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Skapar faktura…'; }
   try {
-    const sendBody = { cart_id: currentCart.id };
+    const sendBody = { cart_id: currentCart.id, expect_peppol: m.peppol, notify_contact: confirmed.notify };
     // Skicka med override-numret atomiskt så invoice-send använder rätt K-nummer
     if (confirmed.override && confirmed.invoice_number) {
       sendBody.override_invoice_number = confirmed.invoice_number;
@@ -6150,7 +6201,7 @@ async function invCreateAndSend() {
       currentCart.status = 'fakturerad';
       currentCart.invoice_sent_at = new Date().toISOString();
       currentCart.invoice_number = data.invoice_number;
-      toast('Faktura ' + data.invoice_number + ' skapad och skickad! 📧');
+      _invUtskickToast(data, data.invoice_number);
       await loadCarts();
       renderTab('faktura');
       renderPanelFooter();
@@ -6164,8 +6215,12 @@ async function invCreateAndSend() {
   }
 }
 
-function showInvoiceConfirmDialog(invoiceNum, totalIncl) {
+function showInvoiceConfirmDialog(invoiceNum, totalIncl, resend = false) {
   return new Promise(resolve => {
+    const m = window.SkFakturaMottagare.mottagare(currentCart);
+    const radMottagare = m.peppol
+      ? `Peppol ${htmlEscape(currentCart.peppol_id || '')}<br><span style="color:rgba(255,255,255,0.6);font-size:0.78rem">Kunden mejlas ingen faktura. PDF till info@scenkonsult.se.</span>${currentCart.peppol_id ? '' : '<br><span style="color:#fbbf24;font-size:0.78rem">⚠ Peppol-ID saknas</span>'}`
+      : htmlEscape(m.to) + (m.cc.length ? `<br><span style="color:rgba(255,255,255,0.6);font-size:0.78rem">Kopia: ${htmlEscape(m.cc.join(', '))}</span>` : '');
     // Remove any existing dialog
     document.getElementById('inv-confirm-dialog')?.remove();
 
@@ -6174,7 +6229,7 @@ function showInvoiceConfirmDialog(invoiceNum, totalIncl) {
     dlg.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem';
     dlg.innerHTML = `
       <div style="background:#1a1740;border:1px solid rgba(196,181,244,0.3);border-radius:16px;padding:1.75rem;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.5)">
-        <div style="font-size:1rem;font-weight:700;color:#f0eeff;margin-bottom:1rem">🧾 Bekräfta fakturautskick</div>
+        <div style="font-size:1rem;font-weight:700;color:#f0eeff;margin-bottom:1rem">${resend ? '📤 Skicka om faktura' : m.peppol ? '⚡ Registrera faktura för Peppol' : '🧾 Bekräfta fakturautskick'}</div>
         <div style="background:rgba(196,181,244,0.08);border:1px solid rgba(196,181,244,0.2);border-radius:10px;padding:1rem;margin-bottom:1.25rem">
           <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem">
             <span style="color:rgba(255,255,255,0.5);font-size:0.85rem">Fakturanummer</span>
@@ -6184,12 +6239,17 @@ function showInvoiceConfirmDialog(invoiceNum, totalIncl) {
             <span style="color:rgba(255,255,255,0.5);font-size:0.85rem">${window.SkMoms.info(currentCart).exempt ? 'Belopp (Non-VAT invoice)' : 'Belopp inkl. moms'}</span>
             <span style="color:#f0eeff;font-weight:600;font-size:0.9rem">${totalIncl.toLocaleString('sv-SE')} kr</span>
           </div>
-          <div style="display:flex;justify-content:space-between">
+          <div style="display:flex;justify-content:space-between;gap:1rem">
             <span style="color:rgba(255,255,255,0.5);font-size:0.85rem">Mottagare</span>
-            <span style="color:#f0eeff;font-size:0.85rem">${htmlEscape((currentCart.use_invoice_email && currentCart.invoice_email) ? currentCart.invoice_email : currentCart.customer_email)}</span>
+            <span style="color:#f0eeff;font-size:0.85rem;text-align:right;overflow-wrap:anywhere">${radMottagare}</span>
           </div>
         </div>
-        <div style="margin-bottom:1.25rem">
+        ${m.bestallare ? `
+        <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:1.25rem;cursor:pointer;font-size:0.85rem;color:#f0eeff">
+          <input type="checkbox" id="inv-confirm-notify" style="accent-color:#c4b5f4;width:18px;height:18px;margin-top:1px;flex-shrink:0">
+          <span>Meddela beställaren (${htmlEscape(m.bestallare)})<br><span style="color:rgba(255,255,255,0.55);font-size:0.76rem">Kort besked om att fakturan är på väg och att de inte behöver göra något. Ingen faktura och inget belopp.</span></span>
+        </label>` : ''}
+        <div style="margin-bottom:1.25rem;${resend ? 'display:none' : ''}">
           <label style="display:block;font-size:0.78rem;color:rgba(255,255,255,0.60);margin-bottom:4px">Justera fakturanummer (om fel)</label>
           <div style="display:flex;align-items:center;gap:6px">
             <span style="color:rgba(255,255,255,0.5);font-weight:600">K</span>
@@ -6200,7 +6260,7 @@ function showInvoiceConfirmDialog(invoiceNum, totalIncl) {
         </div>
         <div style="display:flex;gap:0.75rem">
           <button id="inv-confirm-cancel" style="flex:1;padding:0.75rem;background:transparent;border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:rgba(255,255,255,0.6);cursor:pointer;font-family:inherit;font-size:0.85rem">Avbryt</button>
-          <button id="inv-confirm-ok" style="flex:2;padding:0.75rem;background:#c4b5f4;border:none;border-radius:8px;color:#0c0a24;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.9rem">Skicka faktura →</button>
+          <button id="inv-confirm-ok" style="flex:2;padding:0.75rem;background:#c4b5f4;border:none;border-radius:8px;color:#0c0a24;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.9rem">${m.peppol ? (resend ? 'Skicka underlaget →' : 'Registrera faktura →') : 'Skicka faktura →'}</button>
         </div>
       </div>`;
 
@@ -6224,9 +6284,10 @@ function showInvoiceConfirmDialog(invoiceNum, totalIncl) {
           console.warn('invoice-reserve misslyckades — fortsätter ändå:', e.message);
         }
       }
+      const notify = !!dlg.querySelector('#inv-confirm-notify')?.checked;
       dlg.remove();
       // Returnera valt nummer atomiskt — invoice-send applicerar det
-      resolve({ invoice_number: finalInvoiceNumber, override: isOverride });
+      resolve({ invoice_number: finalInvoiceNumber, override: isOverride, notify });
     };
     dlg.onclick = e => { if (e.target === dlg) { dlg.remove(); resolve(null); } };
   });
@@ -6240,42 +6301,14 @@ async function invSaveFields() {
     invoice_due_date: document.getElementById('inv-due')?.value || null,
     payment_terms_days: parseInt(document.getElementById('inv-terms')?.value || '5'),
   };
+  if (document.getElementById('inv-peppol-id')) { _invLasPeppolId(); updates.peppol_id = currentCart.peppol_id; }
   const { ok } = await api('cart-update', { method: 'POST', body: JSON.stringify(updates) });
   if (ok) {
     Object.assign(currentCart, updates);
     toast('Fakturauppgifter sparade!');
     renderTab('faktura');
   } else toast('Kunde inte spara', 'error');
-}
-
-async function invSendEmail() {
-  if (!currentCart.customer_email) { toast('Kunden saknar e-postadress', 'error'); return; }
-  if (!confirm(`Skicka faktura till ${currentCart.customer_email}?`)) return;
-  // Spara eventuella ändringar i fakturainfo först
-  await invSaveFields().catch(() => {});
-  const btn = document.querySelector('[onclick="invSendEmail()"]');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Genererar PDF…'; }
-  try {
-    const { ok, data } = await api('invoice-send', {
-      method: 'POST',
-      body: JSON.stringify({ cart_id: currentCart.id })
-    });
-    if (ok && !data.error) {
-      currentCart.status = 'fakturerad';
-      currentCart.invoice_sent_at = new Date().toISOString();
-      currentCart.invoice_number = data.invoice_number;
-      toast(`Faktura ${data.invoice_number} skickad! 📧`);
-      loadCarts();
-      renderTab('faktura');
-      renderPanelFooter();
-    } else {
-      toast(data?.error || 'Fel vid utskick', 'error');
-    }
-  } catch (e) {
-    toast('Nätverksfel: ' + e.message, 'error');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '📧 Skicka faktura via mail'; }
-  }
+  return ok;
 }
 
 async function invMarkPaid() {
@@ -6327,17 +6360,22 @@ async function invUnmarkPaid() {
 async function invResend() {
   const invNum = currentCart.invoice_number;
   if (!invNum) { toast('Ingen faktura skapad än', 'error'); return; }
-  if (!confirm(`Skicka om faktura ${invNum} till ${currentCart.customer_email}?`)) return;
-  await invSaveFields();
+  _invLasPeppolId();
+  const m = window.SkFakturaMottagare.mottagare(currentCart);
+  if (!m.peppol && !m.to) { toast('Kunden saknar e-postadress', 'error'); return; }
+  const summa = (currentCart.items||[]).filter(i=>!i._note&&i.name?.trim()).reduce((s,i)=>s+((i.price||0)*(i.qty||1)),0);
+  const confirmed = await showInvoiceConfirmDialog(invNum, window.SkMoms.inclOf(summa, currentCart), true);
+  if (!confirmed) return;
+  if (!await invSaveFields()) return;
   const btn = document.querySelector('[onclick="invResend()"]');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Skickar…'; }
   try {
     const { ok, data } = await api('invoice-send', {
       method: 'POST',
-      body: JSON.stringify({ cart_id: currentCart.id, resend: true })
+      body: JSON.stringify({ cart_id: currentCart.id, resend: true, expect_peppol: m.peppol, notify_contact: confirmed.notify })
     });
     if (ok && !data.error) {
-      toast('Faktura ' + invNum + ' skickad om! 📧');
+      _invUtskickToast(data, invNum);
     } else {
       toast(data?.error || 'Kunde inte skicka faktura', 'error');
     }
@@ -6522,7 +6560,7 @@ async function invCreateCredit() {
       toast(data?.error || 'Kunde inte skapa kreditfaktura', 'error');
       return;
     }
-    toast(`Kreditfaktura ${data.credit_invoice_number} skickad! 📧`);
+    toast(currentCart.wants_peppol ? `Kreditfaktura ${data.credit_invoice_number} skapad — underlaget ligger i info@ ⚡` : `Kreditfaktura ${data.credit_invoice_number} skickad! 📧`);
     // Hämta om hela ordern från detalj-endpointen (select *) — annars saknar
     // currentCart credit_invoice_number och ser inte att fakturan nollställts
     // vid full kreditering (listan i loadCarts har inte de kolumnerna).
@@ -6557,7 +6595,7 @@ window.invCreateCredit = invCreateCredit;
 
 async function invResendCredit() {
   if (!currentCart?.credit_invoice_number) return;
-  if (!confirm(`Skicka om kreditfaktura ${currentCart.credit_invoice_number}?\n\nPDF regenereras och skickas på nytt.`)) return;
+  if (!confirm(`Skicka om kreditfaktura ${currentCart.credit_invoice_number}?\n\nPDF regenereras och skickas till ${currentCart.wants_peppol ? 'info@ som underlag för Peppol' : window.SkFakturaMottagare.mottagare(currentCart).to}.`)) return;
   try {
     const { ok, data } = await api('invoice-credit', {
       method: 'POST',
@@ -6596,7 +6634,7 @@ function showCreditDialog(preview) {
     dlg.innerHTML = `
       <div style="background:#1a1740;border:1px solid rgba(239,68,68,0.3);border-radius:16px;padding:1.6rem;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.5);max-height:90vh;overflow-y:auto">
         <div style="font-size:1rem;font-weight:700;color:#fca5a5;margin-bottom:0.4rem">↩ Skapa kreditfaktura</div>
-        <div style="color:rgba(255,255,255,0.55);font-size:0.78rem;margin-bottom:1rem">Krediterar ${preview.invoice_number || '—'} · ${origIncl.toLocaleString('sv-SE')} kr ${preview.vat_exempt ? '(ingen svensk moms)' : 'inkl. moms'}</div>
+        <div style="color:rgba(255,255,255,0.55);font-size:0.78rem;margin-bottom:1rem">Krediterar ${preview.invoice_number || '—'} · ${origIncl.toLocaleString('sv-SE')} kr ${preview.vat_exempt ? '(ingen svensk moms)' : 'inkl. moms'}<br>${(m => m.peppol ? 'Kunden mejlas inte — underlag för Peppol till info@' : 'Skickas till ' + htmlEscape([m.to, ...m.cc].join(', ')))(window.SkFakturaMottagare.mottagare(currentCart))}</div>
 
         <!-- Val-radios -->
         <label style="display:block;padding:10px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:9px;margin-bottom:8px;cursor:pointer">
@@ -8050,6 +8088,7 @@ const PAY_LEVELS = [
   { n: 4, name: 'Inkassokrav',  tone: 'Formell. +180 kr inkassoavgift, varning om Kronofogden.',    fee: 180, color: '#dc2626' },
 ];
 let _payRemSel = 0, _payRemPrev = 0, _payRemDays = 0, _payRemBase = 0;
+let _payRemAdr = [], _payRemExtra = '';   // mottagarna: [{ adress, roll, vald }] + egen adress
 
 function payRemAccFee(level) { return (level >= 3 ? 60 : 0) + (level >= 4 ? 180 : 0); }
 function payRemRecommend(days, prev) {
@@ -8066,8 +8105,8 @@ function sendPaymentReminder() {
   if (!c) return;
   if (!c.invoice_number) { toast('Ingen faktura skickad ännu — skapa fakturan först', 'error'); return; }
   if (c.invoice_paid_at) { toast('Fakturan är redan markerad som betald', 'error'); return; }
-  const toEmail = (c.use_invoice_email && c.invoice_email) ? c.invoice_email : c.customer_email;
-  if (!toEmail) { toast('Saknar mottagaradress för påminnelsen', 'error'); return; }
+  _payRemAdr = window.SkFakturaMottagare.paminnelseAdresser(c);
+  _payRemExtra = '';
 
   // Dagar försenad + senast skickade nivå
   _payRemDays = 0;
@@ -8093,9 +8132,32 @@ function sendPaymentReminder() {
   payRemRender();
 }
 
+// Valda mottagare. Ogiltig egen adress → null, så att den aldrig tappas tyst.
+function payRemMottagare() {
+  const extra = _payRemExtra.trim();
+  if (extra && !window.SkFakturaMottagare.arEpost(extra)) return null;
+  const alla = _payRemAdr.filter(a => a.vald).map(a => a.adress);
+  if (extra && !alla.some(a => a.toLowerCase() === extra.toLowerCase())) alla.push(extra);
+  return alla;
+}
+function payRemToggle(i, vald) { _payRemAdr[i].vald = vald; payRemMottagarStatus(); }
+function payRemExtraInput(v) { _payRemExtra = v; payRemMottagarStatus(); }
+// Uppdaterar bara status och knapp — hela rutan ritas inte om, då tappas fokus.
+function payRemMottagarStatus() {
+  const m = payRemMottagare();
+  const el = document.getElementById('payrem-status'), btn = document.getElementById('payrem-send');
+  const fel = m === null ? 'Den egna adressen är inte en giltig e-postadress.' : m.length ? '' : 'Välj minst en mottagare.';
+  if (el) { el.textContent = fel; el.style.display = fel ? 'block' : 'none'; }
+  if (btn) { btn.disabled = !!fel; btn.style.opacity = fel ? '0.45' : ''; }
+}
+
 function payRemRender() {
   const c = currentCart; if (!c) return;
-  const toEmail = (c.use_invoice_email && c.invoice_email) ? c.invoice_email : c.customer_email;
+  const mottagare = _payRemAdr.map((a, i) => `
+    <label style="display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;font-size:0.85rem;color:var(--text)">
+      <input type="checkbox" ${a.vald ? 'checked' : ''} onchange="window.payRemToggle(${i}, this.checked)" style="accent-color:#c4b5f4;width:18px;height:18px;flex-shrink:0">
+      <span style="overflow-wrap:anywhere">${htmlEscape(a.adress)} <span style="color:var(--text-faint);font-size:0.76rem">· ${a.roll}</span></span>
+    </label>`).join('');
   const rec = payRemRecommend(_payRemDays, _payRemPrev);
   const nf = (n) => n.toLocaleString('sv-SE');
   const dTxt = _payRemDays > 0 ? `förfallen ${_payRemDays} ${_payRemDays===1?'dag':'dagar'}` : (_payRemDays===0 ? 'förfaller idag' : `förfaller om ${-_payRemDays} dagar`);
@@ -8125,15 +8187,24 @@ function payRemRender() {
     <div style="background:rgba(15,12,40,0.99);border:1px solid rgba(196,181,244,0.22);border-radius:14px;max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.55);max-height:92vh;overflow:auto">
       <div style="padding:18px 20px 4px">
         <div style="font-size:1.15rem;font-weight:700;color:#fff">Påminn om betalning — välj nivå</div>
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:5px">Faktura <b style="color:var(--brand-lav)">${c.invoice_number}</b> · ${dTxt} · ${histTxt}<br>Skickas till ${htmlEscape(toEmail)}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:5px">Faktura <b style="color:var(--brand-lav)">${c.invoice_number}</b> · ${dTxt} · ${histTxt}${c.wants_peppol ? '<br>Fakturan gick via Peppol. Påminnelsen skickas som mejl.' : ''}</div>
       </div>
       <div style="padding:12px 20px 4px;display:grid;grid-template-columns:1fr 1fr;gap:9px">${cards}</div>
+      <div style="padding:12px 20px 0">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);margin-bottom:2px">Skicka till</div>
+        ${mottagare}
+        <input type="email" id="payrem-extra" value="${htmlEscape(_payRemExtra)}" oninput="window.payRemExtraInput(this.value)" placeholder="+ Annan e-postadress" aria-label="Annan e-postadress" autocomplete="off"
+          style="width:100%;margin-top:4px;font-size:0.85rem;font-family:inherit;padding:8px 10px;background:#0f0d2a!important;color:#f0eeff!important;color-scheme:dark;border:1px solid var(--border);border-radius:7px">
+        <div id="payrem-status" style="display:none;color:var(--amber);font-size:0.78rem;margin-top:6px"></div>
+        <div style="color:var(--text-faint);font-size:0.74rem;margin-top:6px">Alla får samma mejl med påminnelsen som PDF, inte fakturan. Mottagarna ser varandras adresser.</div>
+      </div>
       <div style="padding:10px 20px 18px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);margin-top:12px">
         <span style="font-size:0.76rem;color:var(--amber);margin-right:auto;max-width:55%">${warn}</span>
         <button type="button" class="btn-action" onclick="window.payRemClose()" style="font-size:0.82rem">Avbryt</button>
         <button type="button" class="btn-action btn-success" id="payrem-send" onclick="window.payRemSend()" style="font-size:0.82rem">Skicka nivå ${_payRemSel} →</button>
       </div>
     </div>`;
+  payRemMottagarStatus();
 }
 
 function payRemPick(n) { _payRemSel = n; payRemRender(); }
@@ -8142,23 +8213,25 @@ function payRemClose() { const ov = document.getElementById('payrem-overlay'); i
 async function payRemSend() {
   const c = currentCart; if (!c) return;
   const level = _payRemSel;
+  const to = payRemMottagare();
+  if (!to || !to.length) { payRemMottagarStatus(); return; }
   const btn = document.getElementById('payrem-send');
   if (btn) { btn.disabled = true; btn.textContent = 'Skickar…'; }
   const { ok, data } = await api('invoice-reminder-send', {
     method: 'POST',
-    body: JSON.stringify({ cart_id: c.id, level }),
+    body: JSON.stringify({ cart_id: c.id, level, to }),
     timeoutMs: 30000,
   });
   if (ok) {
     const names = ['', 'Påminnelse', 'Påminnelse 2', 'Krav (+60 kr)', 'Inkassokrav (+180 kr)'];
-    toast('📩 ' + (names[level] || 'Påminnelse') + ' skickad!');
+    toast('📩 ' + (names[level] || 'Påminnelse') + ' skickad till ' + to.join(', '));
     currentCart.invoice_reminder_sent_at = new Date().toISOString();
     currentCart.invoice_reminder_level = level;
     currentCart.invoice_reminder_fee_ore = (data && data.fee_ore) || payRemAccFee(level) * 100;
     currentCart.invoice_reminder_due_date = (data && data.due) || currentCart.invoice_reminder_due_date;
     currentCart.invoice_reminder_log = [
       ...(Array.isArray(currentCart.invoice_reminder_log) ? currentCart.invoice_reminder_log : []),
-      { level, at: new Date().toISOString(), fee_ore: payRemAccFee(level)*100, due: (data&&data.due)||null, overdue_days: _payRemDays },
+      { level, at: new Date().toISOString(), fee_ore: payRemAccFee(level)*100, due: (data&&data.due)||null, overdue_days: _payRemDays, to },
     ];
     payRemClose();
     loadCarts();
@@ -8171,6 +8244,8 @@ async function payRemSend() {
 
 window.sendPaymentReminder = sendPaymentReminder;
 window.payRemPick = payRemPick;
+window.payRemToggle = payRemToggle;
+window.payRemExtraInput = payRemExtraInput;
 window.payRemClose = payRemClose;
 window.payRemSend = payRemSend;
 
@@ -9486,6 +9561,7 @@ const ACTIVITY_EVENT_LABELS = {
   'invoice_created':            { icon: '🧾', label: 'Faktura skapad',                          color: 'var(--amber)' },
   'invoice_sent':               { icon: '📤', label: 'Faktura skickad',                         color: 'var(--amber)' },
   'invoice_resent':             { icon: '📤', label: 'Faktura skickad om',                      color: 'var(--amber)' },
+  'invoice_contact_notified':   { icon: '📧', label: 'Beställaren meddelad om fakturan',        color: 'var(--text-muted)' },
   'invoice_paid':               { icon: '💚', label: 'Faktura markerad betald',                 color: 'var(--green)' },
   'invoice_reminder_sent':      { icon: '📩', label: 'Betalningspåminnelse skickad',            color: 'var(--amber)' },
   'order_confirmed':            { icon: '✅', label: 'Order bekräftad av kund',                 color: 'var(--green)' },
@@ -9746,7 +9822,6 @@ window.invMarkPaid         = invMarkPaid;
 window.invUnmarkPaid       = invUnmarkPaid;
 window.invResend           = invResend;
 window.invLoadPreviewNumber= invLoadPreviewNumber;
-window.invSendEmail        = invSendEmail;
 window.invSaveFields       = invSaveFields;
 window.invUpdateDueDate    = invUpdateDueDate;
 window.invCreateAndSend    = invCreateAndSend;

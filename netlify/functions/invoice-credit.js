@@ -14,6 +14,7 @@
 const { isAdmin, escapeHtml, supabase: createSupabase, logAudit, getTakenInvoiceNumbers, isBookingFee } = require('./_lib');
 const { dayNote: _dayNote } = require('./_day-display');
 const PDFDocument = require('pdfkit');
+const { mottagare } = require('../../src/lib/faktura-mottagare.cjs');
 const MomsPdf = require('./_moms-pdf');
 const { Moms } = MomsPdf;
 const { PAGE_BOTTOM, CONT_TOP, ensureSpace, drawContinuationLabel } = require('./_pdf-paging');
@@ -238,11 +239,8 @@ function generateCreditPdfBuffer(cart, creditNumber, creditLines, totalExcl, ref
 
 // ── E-postutskick ───────────────────────────────────────────────────────────
 async function sendCreditEmail(apiKey, cart, creditNumber, pdfBuffer, refundPercent, totalIncl) {
-  const toEmail = (cart.use_invoice_email && cart.invoice_email) ? cart.invoice_email : cart.customer_email;
-  const ccList = [
-    ...(cart.use_invoice_email && cart.invoice_email && cart.customer_email ? [cart.customer_email] : []),
-    ...(cart.cc_email ? [cart.cc_email] : []),
-  ];
+  // Samma mottagare som fakturan. Peppol: kunden mejlas inte, bara info@.
+  const { peppol, to: toEmail, cc: ccList } = mottagare(cart);
 
   const subj = `Kreditfaktura ${creditNumber} från Scenkonsult Norden`;
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f7f7fb;font-family:Arial,sans-serif;">
@@ -279,29 +277,36 @@ async function sendCreditEmail(apiKey, cart, creditNumber, pdfBuffer, refundPerc
   };
   if (ccList.length) payload.cc = ccList;
 
-  const res = await fetch(RESEND_API, {
+  const res = peppol ? null : await fetch(RESEND_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  if (res && !res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 
   // Intern kopia — 600 ms efter kundmailet (Resends rate limit)
-  await sleep(600);
-  await fetch(RESEND_API, {
+  const vart = peppol ? `Peppol ${cart.peppol_id || '(ID saknas)'}` : [toEmail, ...ccList].join(', ');
+  const gjort = peppol ? 'ska läggas in i Peppol, kunden har inte mejlats:' : 'skickad till';
+  if (!peppol) await sleep(600);
+  const intern = fetch(RESEND_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
     body: JSON.stringify({
       from: FROM, to: ['info@scenkonsult.se'],
       reply_to: cart.customer_email || 'info@scenkonsult.se',
-      subject: `Kreditfaktura ${creditNumber} skickad → ${toEmail}`,
-      html: `<p>Kreditfaktura <strong>${creditNumber}</strong> skickad till ${escapeHtml(toEmail)}.<br>Ursprungsfaktura: ${cart.invoice_number || '—'}<br>Belopp: ${Math.abs(totalIncl).toLocaleString('sv-SE')} kr ${Moms.info(cart).suffix}${refundPercent != null && refundPercent < 100 ? ` (${refundPercent} %)` : ''}</p>`,
-      text: `Kreditfaktura ${creditNumber} skickad till ${toEmail}.\nUrsprungsfaktura: ${cart.invoice_number || '—'}\nBelopp: ${Math.abs(totalIncl).toLocaleString('sv-SE')} kr ${Moms.info(cart).suffix}`,
+      subject: peppol ? `Lägg in i Peppol: kreditfaktura ${creditNumber} — ${cart.customer_company || cart.customer_name || cart.id}` : `Kreditfaktura ${creditNumber} skickad → ${toEmail}`,
+      html: `<p>Kreditfaktura <strong>${creditNumber}</strong> ${gjort} ${escapeHtml(vart)}.<br>Ursprungsfaktura: ${cart.invoice_number || '—'}<br>Belopp: ${Math.abs(totalIncl).toLocaleString('sv-SE')} kr ${Moms.info(cart).suffix}${refundPercent != null && refundPercent < 100 ? ` (${refundPercent} %)` : ''}</p>`,
+      text: `Kreditfaktura ${creditNumber} ${gjort} ${vart}.\nUrsprungsfaktura: ${cart.invoice_number || '—'}\nBelopp: ${Math.abs(totalIncl).toLocaleString('sv-SE')} kr ${Moms.info(cart).suffix}`,
       attachments: [{ filename: `Kreditfaktura_${creditNumber}_Scenkonsult.pdf`, content: pdfBuffer.toString('base64') }],
     }),
-  }).catch(e => console.error('CREDIT_INTERNAL_COPY_ERROR:', e.message));
-
-  return res.json();
+  });
+  if (peppol) {
+    // Enda exemplaret av underlaget — misslyckas det ska inget markeras som klart
+    const r = await intern;
+    if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
+    return;
+  }
+  await intern.catch(e => console.error('CREDIT_INTERNAL_COPY_ERROR:', e.message));
 }
 
 // ── Bygg kredit-rader ───────────────────────────────────────────────────────
@@ -364,7 +369,8 @@ exports.handler = async (event) => {
     if (error || !cart) return { statusCode: 404, headers, body: JSON.stringify({ error: 'Order hittades inte' }) };
     if (!cart.invoice_number || !cart.invoice_sent_at)
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Kan bara kreditera skickade fakturor' }) };
-    if (!cart.customer_email) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Kunden saknar e-postadress' }) };
+    const m = mottagare(cart);
+    if (!m.peppol && !m.to) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Kunden saknar e-postadress' }) };
 
     // Bestäm procent
     let percent;
