@@ -6,6 +6,8 @@ import SectionHeader from '../../../components/SectionHeader.astro';
 import CartButton from '../../../components/CartButton.astro';
 import data from '../../../data/ljudtekniker.json';
 import tjanster from '../../../data/tjanster.json';
+import { fyllPriser, fyllFaq } from '../../../lib/tjanstpriser.mjs';
+const faq = fyllFaq(data.faq, tjanster);
 
 // Lös upp tjänsteposterna från tjanster.json (master för pris/namn/bild).
 const services = (tjanster as any).services as any[];
@@ -19,7 +21,7 @@ const fromInkl = Math.round(fromExcl * 1.25);
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": data.faq.map((f: { q: string; a: string }) => ({
+  "mainEntity": faq.map((f: { q: string; a: string }) => ({
     "@type": "Question",
     "name": f.q,
     "acceptedAnswer": { "@type": "Answer", "text": f.a }
@@ -28,8 +30,8 @@ const faqSchema = {
 ---
 <Layout
   schemaExtra={faqSchema}
-  title={data.metaTitle}
-  description={data.metaDescription}
+  title={fyllPriser(data.metaTitle, tjanster)}
+  description={fyllPriser(data.metaDescription, tjanster)}
 >
   <ModernHero
     bild={{ src: "/images/event/uf_strawberry_arena_2.webp", w: 1050, alt: "Mixerbord på Strawberry Arena", text: "Strawberry Arena — Ung Företagsamhet" }}
@@ -139,7 +141,7 @@ const faqSchema = {
   <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
     <SectionHeader h2="Vanliga frågor" marginBottom="2rem" />
     <div class="space-y-3">
-      {data.faq.map(f => (
+      {faq.map(f => (
         <details class="bg-brand-navy border border-white/10 rounded-xl group">
           <summary class="cursor-pointer list-none px-5 py-4 font-semibold text-white flex items-center justify-between gap-4">
             {f.q}

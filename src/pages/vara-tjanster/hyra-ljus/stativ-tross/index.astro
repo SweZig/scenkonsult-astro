@@ -6,6 +6,8 @@ import CartButton from '../../../../components/CartButton.astro';
 import ElTillbehorCard from '../../../../components/ElTillbehorCard.astro';
 import ProductCard from '../../../../components/ProductCard.astro';
 import ljusData from '../../../../data/ljus.json';
+import _tjansterData from '../../../../data/tjanster.json';
+import { fyllFaq } from '../../../../lib/tjanstpriser.mjs';
 import _elData from '../../../../data/el.json';
 import _bildData from '../../../../data/bild.json';
 // Tillbehör som bor i bild.json men även hör hemma på trossen.
@@ -19,7 +21,7 @@ const trossExtra = TROSS_EXTRA_REFS
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": ljusData.stativ.faq.map((f: {q:string,a:string}) => ({
+  "mainEntity": fyllFaq(ljusData.stativ.faq, _tjansterData).map((f: {q:string,a:string}) => ({
     "@type": "Question",
     "name": f.q,
     "acceptedAnswer": { "@type": "Answer", "text": f.a }

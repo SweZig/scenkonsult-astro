@@ -9,6 +9,9 @@ import EventFaq from '../../../components/event/EventFaq.astro';
 import SlutRuta from '../../../components/event/SlutRuta.astro';
 import EventBilder from '../../../components/EventBilder.astro';
 import ljudData from '../../../data/ljud.json';
+import tjansterData from '../../../data/tjanster.json';
+import { tjanstPriser } from '../../../lib/tjanstpriser.mjs';
+const _tp = tjanstPriser(tjansterData as any);
 import ljusData from '../../../data/ljus.json';
 import sceneData from '../../../data/scenes.json';
 import bildData from '../../../data/bild.json';
@@ -79,7 +82,7 @@ const faq = [
   },
   {
     q: "Kan vi hyra utrustning utan att ha tekniker på plats?",
-    a: "Ja, alla våra standardpaket är byggda för självinstallation. Vi går igenom allt vid avhämtning och tillhandahåller instruktioner. Vill du ha tekniker på plats erbjuder vi det som tillägg (600 kr/tim)."
+    a: `Ja, alla våra standardpaket är byggda för självinstallation. Vi går igenom allt vid avhämtning och tillhandahåller instruktioner. Vill du ha tekniker på plats erbjuder vi det som tillägg (${_tp.teknikerpris.toLocaleString("sv-SE")} kr/tim).`
   },
   {
     q: "Behöver vi en scen på ett bröllop?",

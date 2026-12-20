@@ -3,11 +3,14 @@ import SidHuvud from '../../components/SidHuvud.astro';
 import SlutRuta from '../../components/event/SlutRuta.astro';
 import Layout from '../../layouts/Layout.astro';
 import site from '../../data/site.json';
+import tjanster from '../../data/tjanster.json';
+import { fyllFaq } from '../../lib/tjanstpriser.mjs';
+const faq = fyllFaq(site.faq, tjanster);
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": site.faq.map(f => ({
+  "mainEntity": faq.map(f => ({
     "@type": "Question",
     "name": f.q,
     "acceptedAnswer": {
@@ -40,7 +43,7 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Vanliga frågor 
       <button type="button" class="sk-knapp" data-sven-oppna>Fråga Sven</button>
     </div>
     <div class="fq-lista">
-      {site.faq.map((f) => (
+      {faq.map((f) => (
         <details class="bg-brand-navy">
           <summary class="flex items-center justify-between cursor-pointer list-none">
             <h2>{f.q}</h2>

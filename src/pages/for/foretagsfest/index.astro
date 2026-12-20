@@ -10,6 +10,8 @@ import SlutRuta from '../../../components/event/SlutRuta.astro';
 import KundRad from '../../../components/event/KundRad.astro';
 import EventBilder from '../../../components/EventBilder.astro';
 import ljudData from '../../../data/ljud.json';
+import { tjanstPriser } from '../../../lib/tjanstpriser.mjs';
+const _tp = tjanstPriser(_tjData as any);
 import ljusData from '../../../data/ljus.json';
 import karaokeData from '../../../data/karaoke.json';
 import _bildData from '../../../data/bild.json';
@@ -80,7 +82,7 @@ const ffPaket = buildPaket3(ffPaketDefs);
 const faq = [
   {
     q: "Hur lång tid tar det att rigga och plocka ned utrustningen?",
-    a: "Ett standardpaket med ljud och ljus tar 1–2 timmar att rigga upp. Vår monteringstjänst (600 kr/tim) är tillgänglig om ni inte vill sköta det själva — vi kan vara klara i god tid innan gästerna anländer."
+    a: `Ett standardpaket med ljud och ljus tar 1–2 timmar att rigga upp. Vår monteringstjänst (${_tp.monteringspris.toLocaleString("sv-SE")} kr/tim) är tillgänglig om ni inte vill sköta det själva — vi kan vara klara i god tid innan gästerna anländer.`
   },
   {
     q: "Kan vi hyra utrustning till en lokal vi inte äger?",
@@ -92,7 +94,7 @@ const faq = [
   },
   {
     q: "Kan vi boka tekniker som är på plats hela kvällen?",
-    a: "Ja, vi erbjuder tekniker på plats (600 kr/tim, min 4 timmar). Det ger er trygghet och frigör er att fokusera på gästerna — inte på kablar och volymknappar."
+    a: `Ja, vi erbjuder tekniker på plats (${_tp.teknikerpris.toLocaleString("sv-SE")} kr/tim, minst 2 timmar). Det ger er trygghet och frigör er att fokusera på gästerna — inte på kablar och volymknappar.`
   },
   {
     q: "Kan ni hantera stora företagsevent med 300+ gäster?",
