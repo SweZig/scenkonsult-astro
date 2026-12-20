@@ -12,6 +12,8 @@ import BildTillbehor from '../../../components/BildTillbehor.astro';
 import { EL_230V } from '../../../data/bildTillbehor';
 import bildData from '../../../data/bild.json';
 import _tjansterData from '../../../data/tjanster.json';
+import EventFaq from '../../../components/event/EventFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -306,6 +308,8 @@ const tillbehorGrupper = [
 </style>
 
   <BildVidare nuvarande="/vara-tjanster/hyra-bild-projektorer-skarmar/" />
+
+  <EventFaq rubrik="Vanliga frågor om projektorer och skärmar" faq={faqUrSchema(faqSchema)} />
 
   <KunskapBlock
     guides={[

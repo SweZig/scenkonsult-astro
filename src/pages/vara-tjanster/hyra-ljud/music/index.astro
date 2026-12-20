@@ -11,6 +11,8 @@ import _ljudData from '../../../../data/ljud.json';
 import _elData from '../../../../data/el.json';
 import _ljusData from '../../../../data/ljus.json';
 import _tjansterData from '../../../../data/tjanster.json';
+import EventFaq from '../../../../components/event/EventFaq.astro';
+import { faqUrSchema } from '../../../../utils/faqUrSchema.ts';
 const _artnoAliases: Record<string,string> = {
   'XLR Multikabel 15 m, 6 kan.':          'SK-LJD-MIK-0014',
   'XLR Multikabel 25 m, 8 kan.':          'SK-LJD-MIK-0015',
@@ -288,6 +290,8 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
 </script>
 
 <!-- rebuild: 2026-05-21 GSC unstuck -->
+  <EventFaq rubrik="Vanliga frågor om Music-ljud" faq={faqUrSchema(faqSchema)} />
+
   <KunskapBlock
     guides={[
     { href: "/for/guider/hyra-pa-system/", label: "Hyra PA-system — guide" },

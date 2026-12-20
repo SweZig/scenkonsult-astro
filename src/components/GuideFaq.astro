@@ -1,0 +1,24 @@
+---
+/**
+ * Vanliga frågor inne i en guide (GuideLayout). Samma uppmärkning som
+ * guiderna som redan visade sin FAQ. Rendera alltid ur sidans schema via
+ * faqUrSchema(), så att synligt innehåll och FAQPage-markup är samma sak.
+ */
+interface Props { faq: Array<{ q: string; a: string }>; rubrik?: string }
+const { faq, rubrik = 'Vanliga frågor' } = Astro.props;
+---
+{faq.length > 0 && (
+  <section style="margin-bottom:3rem;">
+    <h2 class="gl-h2">{rubrik}</h2>
+    <div>
+      {faq.map((f) => (
+        <details style="border-bottom:1px solid rgba(255,255,255,0.07);">
+          <summary class="gl-sum">
+            {f.q}<span style="color:#c4b5f4;font-size:1.25rem;flex-shrink:0;">+</span>
+          </summary>
+          <p style="color:rgba(255,255,255,0.6);font-size:0.95rem;line-height:1.75;margin:0 0 1.25rem;padding-right:2rem;">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+)}

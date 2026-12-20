@@ -3,6 +3,8 @@ import Layout from '../../../layouts/Layout.astro';
 import GuideLayout from '../../../components/GuideLayout.astro';
 import sceneData from '../../../data/scenes.json';
 import { ALLA_HOJDER, hojdText } from '../../../utils/scenHojder';
+import GuideFaq from '../../../components/GuideFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 
 const sp = (artno: string): number => (sceneData.products as any[]).find(x => x.artno === artno)?.price ?? 0;
 const sacc = (artno: string): number => (sceneData.tillbehor as any[]).find(x => x.artno === artno)?.price ?? 0;
@@ -80,5 +82,7 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '
       <h2 class="gl-h2">Tänk på underlaget</h2>
       <p>Scenen behöver stå på plant och fast underlag, till exempel asfalt, betong, trägolv eller en jämn, kortklippt gräsmatta. Det är vad vår beräknade monteringstid utgår från. Är höjdskillnaden över scenens yta mer än ca 5 cm använder vi justerbara ben så att scenen står säkert och plant.</p>
       <p style="margin-bottom:2.5rem;">Berätta om marken lutar eller är ojämn när du bokar, så tar vi med benen och räknar in det i offerten. Upptäcker vi det först på plats kan det bli en extra leverans och längre monteringstid. <a href="/vara-tjanster/hyra-scen/#underlag" style="color:#c4b5f4;">Läs mer om underlaget →</a></p>
+    <GuideFaq faq={faqUrSchema(schema)} />
+
   </GuideLayout>
 </Layout>

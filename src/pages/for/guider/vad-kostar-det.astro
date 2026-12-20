@@ -6,6 +6,8 @@ import ljusData from '../../../data/ljus.json';
 import sceneData from '../../../data/scenes.json';
 import djData from '../../../data/dj.json';
 import fraktData from '../../../data/tjanster.json';
+import GuideFaq from '../../../components/GuideFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 
 // Prisuppslag — alltid synkat med JSON
 const _lp = [
@@ -141,6 +143,8 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '
       
     
   
+
+    <GuideFaq faq={faqUrSchema(schema)} />
 
   <!-- Relaterade guider -->
   <div class="gl-rel">

@@ -2,6 +2,8 @@
 import Layout from '../../../layouts/Layout.astro';
 import GuideLayout from '../../../components/GuideLayout.astro';
 import ljusData from '../../../data/ljus.json';
+import GuideFaq from '../../../components/GuideFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 
 // Pris-helpers — alla priser från JSON
 const _rok = ljusData.rok.products as any[];
@@ -299,7 +301,9 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '
       <!-- CTA -->
       
 
-      <div class="gl-rel">
+        <GuideFaq faq={faqUrSchema(faqSchema)} />
+
+  <div class="gl-rel">
         <p class="gl-rel-rubrik">Relaterade guider</p>
         <div class="gl-rel-lista">
           <a href="/for/guider/hyra-rokmaskin/" class="gl-chip">Hyra rökmaskin</a>

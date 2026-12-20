@@ -10,6 +10,8 @@ import _tjansterData from '../../../../data/tjanster.json';
 import { fyllFaq } from '../../../../lib/tjanstpriser.mjs';
 import _elData from '../../../../data/el.json';
 import _bildData from '../../../../data/bild.json';
+import EventFaq from '../../../../components/event/EventFaq.astro';
+import { faqUrSchema } from '../../../../utils/faqUrSchema.ts';
 // Tillbehör som bor i bild.json men även hör hemma på trossen.
 // Refereras via artno så det blir EN artikel och ETT cart-ID, inte en dubblett.
 const TROSS_EXTRA_REFS = [{ source: 'bild', artno: 'SK-BLD-ACC-0026' }];
@@ -141,6 +143,8 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     <a href="/vara-tjanster/hyra-ljus/ljuseffekter/" class="border border-white/20 text-gray-300 hover:border-brand-orange hover:text-brand-orange px-5 py-3 rounded-xl text-sm font-semibold transition-all">Lösa effekter</a>
     <a href="/bokningssida/" class="sk-knapp sk-knapp-p">Boka nu</a>
   </div>
+
+  <EventFaq rubrik="Vanliga frågor om stativ och tross" faq={faqUrSchema(faqSchema)} />
 
   <KunskapBlock
     guides={[
