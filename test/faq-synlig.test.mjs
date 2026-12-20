@@ -19,8 +19,8 @@ import assert from 'node:assert/strict';
 const rot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(rot, 'dist');
 
-// Sidor där en synlig FAQ medvetet saknas tills vidare (beslut krävs).
-const UNDANTAG = new Set(['/']);
+// Sidor där en synlig FAQ medvetet saknas. Tom sedan startsidan fick sin lista 2026-12-20.
+const UNDANTAG = new Set([]);
 
 const avkoda = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 

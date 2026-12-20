@@ -1,6 +1,12 @@
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
+import { fileURLToPath } from 'url';
+import { prisPlatshallarePlugin } from './src/lib/prisplatshallare.mjs';
+
+// Priser i löptext ({pris:SK-…}, {summa:…}, {teknikerpris} …) fylls i ur datan
+// när src/data/*.json läses in — se src/lib/prisplatshallare.mjs.
+const DATA_DIR = fileURLToPath(new URL('./src/data', import.meta.url));
 
 export default defineConfig({
   site: 'https://scenkonsult.se',
@@ -25,6 +31,7 @@ export default defineConfig({
   // Aggressivare JS-minify via terser (default är esbuild)
   // Sparar ~3 KB JS per bundle vs esbuild — fixar PSI "Minifiera JavaScript"-flagga
   vite: {
+    plugins: [prisPlatshallarePlugin(DATA_DIR)],
     build: {
       minify: 'terser',
       terserOptions: {
