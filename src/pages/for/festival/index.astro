@@ -8,6 +8,8 @@ import EventFaq from '../../../components/event/EventFaq.astro';
 import SlutRuta from '../../../components/event/SlutRuta.astro';
 import EventBilder from '../../../components/EventBilder.astro';
 import ljudData from '../../../data/ljud.json';
+import { tjanstPriser } from '../../../lib/tjanstpriser.mjs';
+const _tp = tjanstPriser(tjanster as any);
 import ljusData from '../../../data/ljus.json';
 import sceneData from '../../../data/scenes.json';
 import bildData from '../../../data/bild.json';
@@ -88,7 +90,7 @@ const faq = [
   },
   {
     q: "Ingår tekniker vid festivalhyra?",
-    a: "Tekniker kan bokas som tillägg (600 kr/tim). Vid större festivaler med flera scener rekommenderar vi starkt att boka en ljudtekniker — det är skillnad på ett bra och ett fantastiskt ljud."
+    a: `Tekniker kan bokas som tillägg (${_tp.teknikerpris.toLocaleString("sv-SE")} kr/tim). Vid större festivaler med flera scener rekommenderar vi starkt att boka en ljudtekniker — det är skillnad på ett bra och ett fantastiskt ljud.`
   }
 ];
 

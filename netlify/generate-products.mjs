@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { buildSvenProducts } from '../src/lib/sven-products.mjs';
+import { fyllPriser } from '../src/lib/tjanstpriser.mjs';
 import { resolveBuilder, itemsFor, totalFor, minTotal } from '../src/lib/karaoke-builder.mjs';
 import * as LL from '../src/lib/ljud-ljus-builder.mjs';
 
@@ -350,7 +351,7 @@ const _levProducts = Object.entries(frakt.leverans||{})
 
 QUOTE_CAT['Tjänster'] = { products: [
   ..._levProducts,
-  {id:frakt.montering.artno||'SK-TJN-0001', name:'Montering & demontering (600 kr/tim)', price:frakt.montering.prisPerTimme},
+  {id:frakt.montering.artno||'SK-TJN-0001', name:`Montering & demontering (${frakt.montering.prisPerTimme} kr/tim)`, price:frakt.montering.prisPerTimme},
   ...(frakt.fakturaavgift?.options||[]).map(f=>({id:f.artno||f.id,name:f.label,price:f.pris})),
 ]};
 // Alias för bakåtkompatibilitet med äldre ordrar
@@ -418,7 +419,7 @@ svenFacts.push('');
 svenFacts.push('═══ BETALSÄTT ═══');
 const _payFaq = (site.faq || []).find(f => /betalsätt|betalning|betala/i.test(f.q || ''));
 if (_payFaq) {
-  svenFacts.push(_payFaq.a.replace(/<[^>]+>/g, ''));
+  svenFacts.push(fyllPriser(_payFaq.a, tjanster).replace(/<[^>]+>/g, ''));
 } else {
   svenFacts.push('Privatpersoner betalar via Swish, förskottsfaktura eller med kort vid hämtning. Företag faktureras normalt (5–30 dagars kredit) men kan kort-betala vid hämtning om kredit saknas. Vi tar de flesta betalkort: Visa, Mastercard, Maestro, Amex, samt Apple Pay och Google Pay.');
 }
@@ -449,7 +450,7 @@ svenFacts.push('═══ ÖVRIGA VANLIGA FRÅGOR (från sajtens FAQ) ═══'
 (site.faq || [])
   .filter(f => f.q && f.a && !/betalsätt|betalning/i.test(f.q))
   .forEach(f => {
-    const a = f.a.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const a = fyllPriser(f.a, tjanster).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     svenFacts.push(`F: ${f.q}`);
     svenFacts.push(`S: ${a}`);
   });

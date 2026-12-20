@@ -12,6 +12,7 @@ import _ljudData from '../../../../data/ljud.json';
 import _elData from '../../../../data/el.json';
 import _ljusData from '../../../../data/ljus.json';
 import _tjansterData from '../../../../data/tjanster.json';
+import { fyllFaq } from '../../../../lib/tjanstpriser.mjs';
 const _artnoAliases: Record<string,string> = {
   'XLR Multikabel 15 m, 6 kan.':          'SK-LJD-MIK-0014',
   'XLR Multikabel 25 m, 8 kan.':          'SK-LJD-MIK-0015',
@@ -50,7 +51,7 @@ const artnoByName: Record<string,string> = {..._artnoAliases, ...Object.fromEntr
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": _ljudData.event.faq.map((f: {q:string,a:string}) => ({
+  "mainEntity": fyllFaq(_ljudData.event.faq, _tjansterData).map((f: {q:string,a:string}) => ({
     "@type": "Question",
     "name": f.q,
     "acceptedAnswer": { "@type": "Answer", "text": f.a }

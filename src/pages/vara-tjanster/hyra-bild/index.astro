@@ -10,6 +10,9 @@ import EventBilder from '../../../components/EventBilder.astro';
 import KonferensAppPromo from '../../../components/KonferensAppPromo.astro';
 import StreamingPlugg from '../../../components/StreamingPlugg.astro';
 import bildData from '../../../data/bild.json';
+import _tjData from '../../../data/tjanster.json';
+import { tjanstPriser } from '../../../lib/tjanstpriser.mjs';
+const _tp = tjanstPriser(_tjData as any);
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -28,7 +31,7 @@ const faqSchema = {
 const extraFaq = [
   { q: "När ska jag välja projektor och när skärm/LED-vägg?", a: "Projektor + duk är billigast och flexibelt — passar för konferens, föreläsning och biljettmöte i nedmörkat rum. Skärm (65–75\") behövs när rummet är ljust eller när bilden ska vara skarp i full färg. LED-vägg eller mobil LED-trailer används när bilden ska synas i dagsljus eller från långt avstånd — festival, scenbakgrund, sportevent." },
   { q: "Hur stor projektorduk behöver jag?", a: "Tumregel: bredden på duken bör vara minst 1/6 av avståndet till bakersta åskådare. För 50 personer i en konferenslokal räcker en 100\"-duk. För 200+ personer rekommenderar vi 166–200\" duk eller LED-vägg." },
-  { q: "Kan ni leverera och installera?", a: "Ja — vid bokning av installation levererar vi, installerar, drar kablar och kör testbild. LED-vägg och mobil LED-trailer monteras alltid av våra tekniker; montering ingår inte i dygnspriset utan tillkommer och räknas fram i kassan. För enskilda projektorer och skärmar är installation tillval (600 kr/tim)." },
+  { q: "Kan ni leverera och installera?", a: `Ja — vid bokning av installation levererar vi, installerar, drar kablar och kör testbild. LED-vägg och mobil LED-trailer monteras alltid av våra tekniker; montering ingår inte i dygnspriset utan tillkommer och räknas fram i kassan. För enskilda projektorer och skärmar är installation tillval (${_tp.monteringspris.toLocaleString("sv-SE")} kr/tim).` },
   { q: "Kan talaren se sina bilder och sitt manus på scenen?", a: "Ja. När vår tekniker kör er konferens ingår Scenkonsult Konferens, vår egenutvecklade app. Talaren får en scenskärm med bilden publiken ser, nästa bild, manus ur PowerPoints anteckningar och en stor nedräkning. Mellan talarna visas er logga på storbildsskärmen. Läs mer på sidan om Scenkonsult Konferens." },
   { q: "Kan ni hjälpa till med hybridmöten och streaming?", a: "Ja. Vi hyr ut PTZ-kameror som följer talaren, bildmixer och en ljudmixer byggd för Teams och Zoom, så att deltagarna på distans hör salen utan eko. Det finns färdiga paket från ett hybridmöte runt ett bord till sändning med tre kameror, och en kameratekniker kan köra sändningen åt er. Se sidan om streaming och hybridmöten." },
   { q: "Klarar projektorn dagsljus utomhus?", a: "Nej — projektor behöver nedmörkat rum eller skugga. För utomhus i dagsljus krävs LED-vägg eller mobil LED-trailer. Vi har LED-trailers 7, 11 och 21 m² som klarar full sol." },
