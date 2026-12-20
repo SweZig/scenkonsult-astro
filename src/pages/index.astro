@@ -27,6 +27,8 @@ import { nyckel } from '../scripts/recensioner-live';
 import { KUNDLOGOTYPER, LOGO_KOLUMNER } from '../utils/clients';
 import { produktLank } from '../utils/produktLank';
 import { telefon, helg } from '../utils/hours';
+import EventFaq from '../components/event/EventFaq.astro';
+import { faqUrSchema } from '../utils/faqUrSchema';
 
 const fmt = (n: number) => n.toLocaleString('sv-SE');
 const inkl = (n: number) => Math.round(n * 1.25);
@@ -425,6 +427,10 @@ const homeSchema = {
   </div>
 </section>
 
+<!-- ── VANLIGA FRÅGOR ── -->
+<!-- Renderas ur homeSchema, så att synlig FAQ och FAQPage-markup alltid är samma sak. -->
+<EventFaq rubrik="Frågor om att hyra hos oss" faq={faqUrSchema(homeSchema)} />
+
 <style>
   /* ── Grund ── */
   .st-wrap { max-width: 1240px; margin: 0 auto; padding-left: clamp(1rem, 3vw, 2rem); padding-right: clamp(1rem, 3vw, 2rem); }
@@ -783,9 +789,12 @@ const homeSchema = {
   });
 
   // "Fråga Sven" öppnar chatten
-  document.querySelectorAll('[data-sven-oppna]').forEach((b) => b.addEventListener('click', () => {
-    document.getElementById('sven-toggle')?.click();
-  }));
+  // Skyddet data-sven-kopplad: aldrig två lyssnare på samma knapp (EventFaq kopplar sin egen).
+  document.querySelectorAll<HTMLElement>('[data-sven-oppna]').forEach((b) => {
+    if (b.dataset.svenKopplad) return;
+    b.dataset.svenKopplad = '1';
+    b.addEventListener('click', () => document.getElementById('sven-toggle')?.click());
+  });
 </script>
 
 </Layout>

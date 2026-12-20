@@ -9,6 +9,8 @@ import ElTillbehorCard from '../../../../components/ElTillbehorCard.astro';
 import ljusData from '../../../../data/ljus.json';
 import _elData from '../../../../data/el.json';
 import _tjansterData from '../../../../data/tjanster.json';
+import EventFaq from '../../../../components/event/EventFaq.astro';
+import { faqUrSchema } from '../../../../utils/faqUrSchema.ts';
 
 // JSON-first: alla paket kommer från ljus.json paket.products
 const WP = '/videos';
@@ -189,6 +191,8 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     <a href="/vara-tjanster/hyra-ljus/ljuseffekter/" class="border border-white/30 text-white hover:bg-white/10 px-5 py-3 rounded-xl text-sm font-semibold transition-colors">Lösa effekter →</a>
     <a href="/bokningssida/" class="bg-brand-orange hover:bg-brand-orange-light text-white px-5 py-3 rounded-xl text-sm font-semibold transition-colors">Boka nu</a>
   </div>
+
+  <EventFaq rubrik="Vanliga frågor om ljuspaket" faq={faqUrSchema(faqSchema)} />
 
   <KunskapBlock
     guides={[

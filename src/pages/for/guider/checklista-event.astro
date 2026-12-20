@@ -1,6 +1,8 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import GuideLayout from '../../../components/GuideLayout.astro';
+import GuideFaq from '../../../components/GuideFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 
 const schema = {
   "@context": "https://schema.org",
@@ -162,7 +164,9 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '
       <!-- CTA -->
       
 
-      <div class="gl-rel">
+        <GuideFaq faq={faqUrSchema(schema)} />
+
+  <div class="gl-rel">
         <p class="gl-rel-rubrik">Alla guider</p>
         <div class="gl-rel-lista">
           <a href="/for/guider/hur-stor-pa/" class="gl-chip">Hur stor PA?</a>

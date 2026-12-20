@@ -45,6 +45,16 @@ const barHeads   = allEffekter.filter(p => p.group === 'moving-head' && p.tag?.i
 // Antalet modeller räknas ur datan (stod som "9 modeller" när det fanns tio).
 const _antalMh = allEffekter.filter((p: any) => p.group === 'moving-head' && p.active !== false).length;
 const mhFaq = ljusData.movingHeads.faq;
+
+// Priser i texterna räknas ur datan (stod som "från 299" när billigaste var 249).
+const _mhAktiva = allEffekter.filter((p: any) => p.group === 'moving-head' && p.active !== false);
+const _lagst = (rader: any[]) => Math.min(...rader.map((p: any) => p.price));
+const _mhFran = _lagst(_mhAktiva);
+const _washFran = _lagst(_mhAktiva.filter((p: any) => p.tag?.includes('Wash')));
+// Volympris: lägsta styckpris vid n st bland moving heads med volumePricing — samma trappa som varukorgen.
+const _vol = (n: number) => Math.min(..._mhAktiva.filter((p: any) => (p.volumePricing ?? []).some((s: any) => s.minQty > 1 && s.minQty <= n))
+  .map((p: any) => [...p.volumePricing].filter((s: any) => s.minQty <= n).sort((a: any, b: any) => b.minQty - a.minQty)[0].unitPrice));
+const _kr = (n: number) => n.toLocaleString('sv-SE');
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -54,12 +64,12 @@ const faqSchema = {
     "acceptedAnswer": { "@type": "Answer", "text": f.a }
   }))
 };
-const _heroFranExcl = 299;
+const _heroFranExcl = _mhFran;
 const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
 ---
 <Layout
   title="Hyr Moving Heads Stockholm — Stockholms Största Utbud | Scenkonsult"
-  description={`Hyr moving heads i Stockholm från 299 kr/st/dygn. Wash, Beam/Spot och LED Bar. Stockholms största utbud — ${_antalMh} modeller. Volympriser. Leverans i hela Storstockholm.`}
+  description={`Hyr moving heads i Stockholm från ${_kr(_mhFran)} kr/st/dygn. Wash, Beam/Spot och LED Bar. Stockholms största utbud — ${_antalMh} modeller. Volympriser. Leverans i hela Storstockholm.`}
   schemaExtra={faqSchema}
 >
 
@@ -67,7 +77,7 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     eyebrow="Ljus · Moving heads"
     h1="Hyra moving heads i"
     h1Accent="Stockholm"
-    intro="Stockholms största utbud av moving heads för uthyrning. Wash, Beam/Spot och LED Bar — från 299 kr/st/dygn. Volympriser vid fler enheter. Vi levererar och hämtar i hela Storstockholm."
+    intro={`Stockholms största utbud av moving heads för uthyrning. Wash, Beam/Spot och LED Bar — från ${_kr(_mhFran)} kr/st/dygn. Volympriser vid fler enheter. Vi levererar och hämtar i hela Storstockholm.`}
     breadcrumbs={[
       { label: "Hem", href: "/" },
       { label: "Hyra ljus", href: "/vara-tjanster/hyra-ljus/" },
@@ -89,7 +99,7 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
       {[
         { icon: "🎯", title: `${_antalMh} modeller`, text: "Stockholms bredaste sortiment av moving heads för uthyrning" },
         { icon: "💡", title: "Wash & Beam/Spot", text: "Mjukt färgljus eller skarpa strålar — välj rätt huvud för ditt event" },
-        { icon: "📦", title: "Volympriser", text: "2 st från 250 kr/st · 4 st från 225 kr/st" },
+        { icon: "📦", title: "Volympriser", text: `2 st från ${_kr(_vol(2))} kr/st · 4 st från ${_kr(_vol(4))} kr/st` },
         { icon: "🚚", title: "Leverans & hämtning", text: "Vi kör ut och hämtar i hela Storstockholm" },
       ].map(u => (
         <div class="bg-brand-navy border border-white/10 rounded-xl p-4 text-center">
@@ -187,21 +197,21 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
             icon: "🎉",
             rec: "Moving Head Wash",
             why: "Mjukt, färgglatt ljus som skapar stämning. Kombinera 2–4 wash-huvuden för full effekt på dansgolv eller scen.",
-            from: "299 kr/st"
+            from: `${_kr(_washFran)} kr/st`
           },
           {
             title: "Konserter & Show",
             icon: "🎸",
             rec: "Beam/Spot + Wash",
             why: "Kombinera skarpa beam-strålar med wash-huvuden för professionell scenkänsla. Standard för liveband och artister.",
-            from: "299 kr/st"
+            from: `${_kr(_mhFran)} kr/st`
           },
           {
             title: "Konferens & Företagsevent",
             icon: "🏢",
             rec: "Moving Head Wash",
             why: "Logotypfärger och scenbelysning. Wash-huvuden är tystgående och enkla att köra i standalone-läge.",
-            from: "299 kr/st"
+            from: `${_kr(_washFran)} kr/st`
           }
         ].map(g => (
           <div class="border border-white/10 rounded-xl p-5">

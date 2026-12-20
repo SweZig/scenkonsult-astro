@@ -3,6 +3,8 @@ import Layout from '../../../layouts/Layout.astro';
 import GuideLayout from '../../../components/GuideLayout.astro';
 import ljudData from '../../../data/ljud.json';
 import { telefon } from '../../../utils/hours';
+import GuideFaq from '../../../components/GuideFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 
 // Prisuppslag från JSON — uppdateras automatiskt vid prisändring
 const _allProds = [
@@ -96,7 +98,9 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '
         ))}
       </div>
       
-      <div class="gl-rel">
+        <GuideFaq faq={faqUrSchema(schema)} />
+
+  <div class="gl-rel">
         <p class="gl-rel-rubrik">Relaterade guider</p>
         <div class="gl-rel-lista">
           <a href="/for/guider/hur-stor-scen/" class="gl-chip">Hur stor scen?</a>

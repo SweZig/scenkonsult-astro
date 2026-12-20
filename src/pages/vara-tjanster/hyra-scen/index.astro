@@ -15,6 +15,7 @@ import EventBilder from '../../../components/EventBilder.astro';
 import SlutRuta from '../../../components/event/SlutRuta.astro';
 import { HOJDER, hojdText } from '../../../utils/scenHojder';
 import { EGET_MARKE } from '../../../utils/marken';
+import EventFaq from '../../../components/event/EventFaq.astro';
 
 const pageSchema = {
   "@context": "https://schema.org",
@@ -260,6 +261,8 @@ const _skirtItems = (scenData.tillbehor as any[]).filter(t => typeof t.skirtHeig
   <EventBilder kategori="scen" />
 
 
+
+  <EventFaq rubrik="Vanliga frågor om att hyra scen" faq={scenData.faq} />
 
   <KunskapBlock
     guides={[

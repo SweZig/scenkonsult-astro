@@ -12,6 +12,8 @@ import ljudData from '../../../data/ljud.json';
 import ljusData from '../../../data/ljus.json';
 import bildData from '../../../data/bild.json';
 import elData from '../../../data/el.json';
+import EventFaq from '../../../components/event/EventFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 
 // Hjälpare: normalisera ett produktobjekt till kort-props
 const arr = (x: any): any[] => Array.isArray(x) ? x : [];
@@ -158,6 +160,8 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Tjänster', href
       )}
     </section>
   ))}
+
+  <EventFaq rubrik="Vanliga frågor om tillbehör" faq={faqUrSchema(faqSchema)} />
 
   <KunskapBlock
     intro="Vår intendent Sven hjälper dig att inte glömma något — guider och videoguider om kablar, kontakter och hur allt kopplas in."

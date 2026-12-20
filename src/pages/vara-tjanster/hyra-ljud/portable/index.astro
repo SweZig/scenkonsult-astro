@@ -11,6 +11,8 @@ import _ljudData from '../../../../data/ljud.json';
 import _elData from '../../../../data/el.json';
 import _ljusData from '../../../../data/ljus.json';
 import _tjansterData from '../../../../data/tjanster.json';
+import EventFaq from '../../../../components/event/EventFaq.astro';
+import { faqUrSchema } from '../../../../utils/faqUrSchema.ts';
 const _artnoAliases: Record<string,string> = {
   'XLR Multikabel 15 m, 6 kan.':          'SK-LJD-MIK-0014',
   'XLR Multikabel 25 m, 8 kan.':          'SK-LJD-MIK-0015',
@@ -386,6 +388,8 @@ const portableFranInkl = Math.round(portableFran * 1.25);
 </script>
 
 <!-- rebuild: 2026-05-21 GSC unstuck -->
+  <EventFaq rubrik="Vanliga frågor om portabla högtalare" faq={faqUrSchema(faqSchema)} />
+
   <KunskapBlock
     guides={[
     { href: "/for/guider/hur-stor-pa/", label: "Hur stor PA behöver jag?" },

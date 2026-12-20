@@ -7,6 +7,8 @@ import ElTillbehorCard from '../../../../components/ElTillbehorCard.astro';
 import MediaCard from '../../../../components/MediaCard.astro';
 import ljusData from '../../../../data/ljus.json';
 import _elData from '../../../../data/el.json';
+import EventFaq from '../../../../components/event/EventFaq.astro';
+import { faqUrSchema } from '../../../../utils/faqUrSchema.ts';
 
 // Volymrad-helper — läser från JSON, inga hårdkodade priser i mallen
 const _rokVolMap: Record<string, {minQty:number,unitPrice:number}[]> = Object.fromEntries(
@@ -144,6 +146,8 @@ const _heroFranInkl = Math.round(_heroFranExcl * 1.25);
     <a href="/kontakt/" class="border border-white/30 text-white hover:bg-white/10 px-5 py-3 rounded-xl text-sm font-semibold transition-colors">Fråga om offert</a>
   </div>
 
+
+  <EventFaq rubrik="Vanliga frågor om rök och effekter" faq={faqUrSchema(faqSchema)} />
 
   <KunskapBlock
     guides={[

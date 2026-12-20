@@ -3,6 +3,8 @@ import Layout from '../../../layouts/Layout.astro';
 import GuideLayout from '../../../components/GuideLayout.astro';
 import djData from '../../../data/dj.json';
 import konkData from '../../../data/dj-konkurrentdata.json';
+import GuideFaq from '../../../components/GuideFaq.astro';
+import { faqUrSchema } from '../../../utils/faqUrSchema.ts';
 
 const _dp = (djData.equipment as any[]);
 const dp = (artno: string) => _dp.find((x:any) => x.artno === artno)?.price ?? 0;
@@ -219,7 +221,9 @@ const pageBreadcrumbs = [{ label: 'Hem', href: '/' }, { label: 'Guider', href: '
 
       
 
-      <div class="gl-rel">
+        <GuideFaq faq={faqUrSchema(schema)} />
+
+  <div class="gl-rel">
         <p class="gl-rel-rubrik">Relaterade guider</p>
         <div class="gl-rel-lista">
           <a href="/for/guider/dj-eller-liveband/" class="gl-chip">DJ eller liveband?</a>
