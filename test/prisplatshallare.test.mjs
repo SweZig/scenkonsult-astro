@@ -67,3 +67,14 @@ test('inga platshållare i den byggda sajten', { skip: !fs.existsSync(dist) && '
   gå(dist);
   assert.deepEqual(traffar, []);
 });
+
+test('volympris följer produkternas volumePricing', () => {
+  const mh = [...reg.values()].filter((r) => r.active && r.group === 'moving-head' && r.volumePricing?.some((s) => s.minQty === 2));
+  assert.ok(mh.length > 0, 'inga moving heads med volympris');
+  const vid = (r, n) => [...r.volumePricing].filter((s) => s.minQty <= n).sort((a, b) => b.minQty - a.minQty)[0].unitPrice;
+  assert.equal(fyll('{volym:moving-head:2}'), Math.min(...mh.map((r) => vid(r, 2))).toLocaleString('sv-SE'));
+  const [artno, r] = [...reg.entries()].find(([, x]) => x.active && x.volumePricing?.length > 1);
+  const steg = r.volumePricing.at(-1);
+  assert.equal(fyll(`{volym:${artno}:${steg.minQty}}`), steg.unitPrice.toLocaleString('sv-SE'));
+  assert.throws(() => fyll('{volym:finns-inte:2}'), /ingen produkt i gruppen/);
+});

@@ -5,6 +5,9 @@
 //
 //   {pris:SK-LJD-MUS-0001}               → produktens pris, t.ex. "999"
 //   {summa:SK-LJS-PAR-0001*8+SK-…*2+SK-…} → summan av raderna
+//   {volym:moving-head:2}               → lägsta styckpris vid 2 st bland
+//                                         gruppens produkter med volumePricing
+//   {volym:SK-LJS-EFF-0014:4}           → en produkts styckpris vid 4 st
 //   {teknikerpris} {scenengineerpris} {monteringspris} → src/lib/tjanstpriser.mjs
 //
 // Platshållarna fylls i när datafilen läses in i bygget (Vite-pluginen i
@@ -42,7 +45,7 @@ export function prisRegister(data) {
       if (Array.isArray(x)) { st.push(...x); continue; }
       if (!x || typeof x !== 'object') continue;
       if (typeof x.artno === 'string' && typeof x.price === 'number') {
-        const rad = { price: x.price, active: x.active !== false, fil };
+        const rad = { price: x.price, active: x.active !== false, fil, group: x.group, volumePricing: x.volumePricing };
         const fore = reg.get(x.artno);
         if (fore && fore.active && rad.active && fore.price !== rad.price) {
           throw new Error(`prisplatshallare: ${x.artno} har olika pris i ${fore.fil} (${fore.price}) och ${fil} (${rad.price})`);
@@ -66,6 +69,17 @@ export function skapaFyllare(data) {
     if (!r.active) throw new Error(`prisplatshallare: ${artno} är utgången (${hel})`);
     return r.price;
   };
+  // Styckpris vid ett antal: den högsta trappsteg-gränsen som antalet når.
+  const styckVid = (r, antal) => {
+    const steg = (r.volumePricing ?? []).filter((s) => s.minQty <= antal).sort((a, b) => b.minQty - a.minQty)[0];
+    return steg ? steg.unitPrice : r.price;
+  };
+  const volym = (nyckel, antal, hel) => {
+    if (/^SK-/.test(nyckel)) { pris(nyckel, hel); return styckVid(reg.get(nyckel), antal); }
+    const rader = [...reg.values()].filter((r) => r.active && r.group === nyckel && Array.isArray(r.volumePricing) && r.volumePricing.some((s) => s.minQty <= antal && s.minQty > 1));
+    if (!rader.length) throw new Error(`prisplatshallare: ingen produkt i gruppen med volympris vid ${antal} st (${hel})`);
+    return Math.min(...rader.map((r) => styckVid(r, antal)));
+  };
   return function fyll(text) {
     if (typeof text !== 'string' || !text.includes('{')) return text;
     return text
@@ -75,8 +89,9 @@ export function skapaFyllare(data) {
           const [artno, antal = '1'] = del.trim().split('*');
           return s + pris(artno.trim(), hel) * Number(antal);
         }, 0)))
+      .replace(/\{volym:([A-Za-z0-9-]+):(\d+)\}/g, (hel, nyckel, antal) => kr(volym(nyckel, Number(antal), hel)))
       .replace(/\{(teknikerpris|scenengineerpris|monteringspris)\}/g, (_, namn) => kr(tjanst[namn]))
-      .replace(/\{(pris|summa):[^}]*\}/g, (hel) => { throw new Error(`prisplatshallare: felaktig platshållare ${hel}`); });
+      .replace(/\{(pris|summa|volym):[^}]*\}/g, (hel) => { throw new Error(`prisplatshallare: felaktig platshållare ${hel}`); });
   };
 }
 
@@ -100,7 +115,7 @@ export function prisPlatshallarePlugin(dataDir) {
     transform(code, id) {
       const fil = id.split('?')[0];
       if (!fil.endsWith('.json') || path.dirname(fil) !== dataDir) return null;
-      if (!/\{(pris:|summa:|teknikerpris|scenengineerpris|monteringspris)/.test(code)) return null;
+      if (!/\{(pris:|summa:|volym:|teknikerpris|scenengineerpris|monteringspris)/.test(code)) return null;
       const fyll = skapaFyllare(lasData(dataDir));
       return { code: JSON.stringify(fyllPlatshallare(JSON.parse(code), fyll)), map: null };
     },
