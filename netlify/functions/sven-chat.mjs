@@ -239,7 +239,6 @@ Ljud Event:   /vara-tjanster/hyra-ljud/event/
 Ljud Live:    /vara-tjanster/hyra-ljud/live/
 Ljud Portable:/vara-tjanster/hyra-ljud/portable/
 Ljud Music:   /vara-tjanster/hyra-ljud/music/
-PA-anläggning:/vara-tjanster/hyra-ljud/pa-anlaggning/
 Kolumnhögtalare:/vara-tjanster/hyra-ljud/kolumnhogtalare/
 
 — Bild
