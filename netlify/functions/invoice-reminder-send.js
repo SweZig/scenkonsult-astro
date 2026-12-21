@@ -18,6 +18,7 @@ const { isAdmin, supabase: createSupabase, logAudit } = require('./_lib');
 const PDFDocument = require('pdfkit');
 const { paminnelseAdresser, arEpost } = require('../../src/lib/faktura-mottagare.cjs');
 const MomsPdf = require('./_moms-pdf');
+const Delbetalning = require('../../src/lib/delbetalning.cjs');
 const { Moms } = MomsPdf;
 let QRCode; try { QRCode = require('qrcode'); } catch (e) { QRCode = null; }
 
@@ -40,6 +41,7 @@ function accFeeOre(level) {
   return sum;
 }
 
+function fmtOre(o) { return Delbetalning.kr(o); }
 function fmtKr(n) { return (parseInt(n) || 0).toLocaleString('sv-SE').replace(/ /g, ' ') + ' kr'; }
 function fmtDate(iso) {
   if (!iso) return '—';
@@ -63,6 +65,14 @@ function feeBreakdown(level) {
   if (level >= 4) return 'Varav 60 kr påminnelseavgift + 180 kr inkassoavgift (momsfria)';
   if (level >= 3) return 'Varav 60 kr påminnelseavgift (momsfri)';
   return '';
+}
+// Uträkningen när kunden delbetalat: fakturabelopp + avgifter − inbetalt = kvar.
+function paymentBreakdown(lage) {
+  if (!lage || !lage.inbetaltOre) return '';
+  const delar = [`Fakturabelopp ${fmtOre(lage.fakturaOre)}`];
+  if (lage.avgiftOre) delar.push(`avgifter ${fmtOre(lage.avgiftOre)}`);
+  delar.push(`inbetalt ${fmtOre(lage.inbetaltOre)}`);
+  return delar.join(' + ').replace(/ \+ inbetalt/, ' - inbetalt');  // ASCII-minus: U+2212 saknas i PDF-typsnittet
 }
 function subjectFor(level, inv) {
   switch (level) {
@@ -99,7 +109,7 @@ function bannerSub(level, dueDate, overdue, kravDate) {
 }
 
 // ── Generera påminnelse-PDF ──────────────────────────────────────────────────
-function generateReminderPdf(cart, invoiceNumber, level, overdue, totalIncl, accFeeKr, kravDate, logoBuffer, swishQrBuffer) {
+function generateReminderPdf(cart, invoiceNumber, level, overdue, lage, kravDate, logoBuffer, swishQrBuffer) {
   return new Promise((resolve, reject) => {
     const invDate = cart.invoice_date || new Date().toISOString().slice(0, 10);
     const dueDate = cart.invoice_due_date;
@@ -170,15 +180,16 @@ function generateReminderPdf(cart, invoiceNumber, level, overdue, totalIncl, acc
     if (cart.customer_ref) { doc.fontSize(9).fillColor(GRAY).text('Er ref: ' + cart.customer_ref, cx, ky); ky += 14; }
 
     // ── Belopp att betala (framträdande box) ──
-    const hasBreak = accFeeKr > 0;
-    const boxH = hasBreak ? 52 : 40;
+    const feeTxt  = lage.avgiftOre > 0 ? feeBreakdown(level) : '';
+    const payTxt  = paymentBreakdown(lage);
+    const boxH = 40 + (feeTxt ? 12 : 0) + (payTxt ? 12 : 0);
     const boxY = Math.max(infoY + 92, ky + 16);
     doc.roundedRect(50, boxY, W, boxH, 6).fill('#f4f4f7');
-    doc.fillColor(GRAY).fontSize(9).font('Helvetica').text(`Att betala (${Moms.info(cart).suffix})`, 64, boxY + 9);
-    doc.fillColor(NAVY).fontSize(18).font('Helvetica-Bold').text(fmtKr(totalIncl), 64, boxY + 19);
-    if (hasBreak) {
-      doc.fillColor(GRAY).fontSize(8).font('Helvetica').text(feeBreakdown(level), 64, boxY + 40);
-    }
+    doc.fillColor(GRAY).fontSize(9).font('Helvetica').text(`${lage.inbetaltOre ? 'Kvar att betala' : 'Att betala'} (${Moms.info(cart).suffix})`, 64, boxY + 9);
+    doc.fillColor(NAVY).fontSize(18).font('Helvetica-Bold').text(fmtOre(lage.kvarOre), 64, boxY + 19);
+    let by = boxY + 40;
+    if (payTxt) { doc.fillColor(GRAY).fontSize(8).font('Helvetica').text(payTxt, 64, by); by += 12; }
+    if (feeTxt) { doc.fillColor(GRAY).fontSize(8).font('Helvetica').text(feeTxt, 64, by); }
 
     // ── Betalningsinformation ──
     let py = boxY + boxH + 20;
@@ -263,15 +274,20 @@ function emailBodyParas(level, cart, invoiceNumber, dueDate, overdue, kravDate) 
 }
 
 // ── Skicka mail med påminnelse-PDF ────────────────────────────────────────────
-async function sendReminderEmail(apiKey, cart, invoiceNumber, level, overdue, totalIncl, accFeeKr, kravDate, pdfBuffer, toEmail, ccList) {
+async function sendReminderEmail(apiKey, cart, invoiceNumber, level, overdue, lage, kravDate, pdfBuffer, toEmail, ccList) {
   const th   = bannerTheme(level);
   const dueDate = cart.invoice_due_date;
   const paras = emailBodyParas(level, cart, invoiceNumber, dueDate, overdue, kravDate);
+  // Delbetald: tacka för inbetalningen och säg att det bara gäller resten.
+  if (lage.inbetaltOre) {
+    paras.splice(2, 0, `Tack för din inbetalning på ${fmtOre(lage.inbetaltOre)}. Påminnelsen gäller bara det som återstår: <strong>${fmtOre(lage.kvarOre)}</strong>.`);
+  }
   const heading = level >= 4 ? `Inkassokrav — faktura ${invoiceNumber}`
                 : level >= 3 ? `Betalningskrav — faktura ${invoiceNumber}`
                 : level >= 2 ? `Påminnelse 2 — faktura ${invoiceNumber}`
                 :              `Vänlig påminnelse om faktura ${invoiceNumber}`;
-  const breakdown = feeBreakdown(level);
+  const breakdown = [paymentBreakdown(lage), lage.avgiftOre ? feeBreakdown(level) : ''].filter(Boolean).join(' · ');
+  const attBetala = lage.inbetaltOre ? 'Kvar att betala' : 'Att betala';
 
   const bodyHtml = paras.map(p => `<p style="color:#444;line-height:1.7;margin:0 0 16px;">${p}</p>`).join('\n');
 
@@ -287,7 +303,7 @@ async function sendReminderEmail(apiKey, cart, invoiceNumber, level, overdue, to
   <h2 style="color:#1e1850;margin:0 0 16px;">${heading}</h2>
   ${bodyHtml}
   <div style="background:${th.bg};border:1px solid ${th.border};border-radius:10px;padding:14px 18px;margin:4px 0 20px;">
-    <div style="color:${th.title};font-weight:700;font-size:15px;">Att betala: ${totalIncl.toLocaleString('sv-SE')} kr (${Moms.info(cart).suffix})</div>
+    <div style="color:${th.title};font-weight:700;font-size:15px;">${attBetala}: ${fmtOre(lage.kvarOre)} (${Moms.info(cart).suffix})</div>
     ${breakdown ? `<div style="color:${th.text};font-size:12px;margin-top:3px;">${breakdown}</div>` : ''}
     <div style="color:${th.text};font-size:13px;margin-top:6px;">Bankgiro 5132-0646 · Swish 123 136 59 07 · ange ${invoiceNumber} som meddelande</div>
     ${kravDate ? `<div style="color:${th.title};font-size:13px;font-weight:700;margin-top:6px;">Sista betaldag: ${fmtDate(kravDate)}</div>` : ''}
@@ -303,7 +319,7 @@ async function sendReminderEmail(apiKey, cart, invoiceNumber, level, overdue, to
   // plaintext (Gmail penaljar HTML-only)
   const stripTags = s => s.replace(/<[^>]+>/g, '');
   const plain = `${heading}\n\n${paras.map(stripTags).join('\n\n')}\n\n` +
-    `Att betala: ${totalIncl.toLocaleString('sv-SE')} kr ${Moms.info(cart).suffix}${breakdown ? ` (${breakdown})` : ''}\n` +
+    `${attBetala}: ${fmtOre(lage.kvarOre)} ${Moms.info(cart).suffix}${breakdown ? ` (${breakdown})` : ''}\n` +
     `Bankgiro 5132-0646 · Swish 123 136 59 07 · ange ${invoiceNumber} som meddelande` +
     `${kravDate ? `\nSista betaldag: ${fmtDate(kravDate)}` : ''}\n\nFrågor? Ring 072-448 10 00.\n---\nScenkonsult Norden`;
 
@@ -383,8 +399,11 @@ exports.handler = async (event) => {
 
     // Ackumulerad, momsfri påminnelse-/inkassoavgift + totalt att betala
     const feeOre    = accFeeOre(level);
-    const feeKr     = Math.round(feeOre / 100);
-    const totalIncl = baseIncl + feeKr;
+    // Delbetalningar dras av — påminnelsen gäller bara det som är kvar.
+    const lage      = Delbetalning.lage(cart, baseIncl, feeOre);
+    if (lage.inbetaltOre && lage.kvarOre <= 0)
+      return { statusCode: 400, headers, body: JSON.stringify({ error: 'Registrerade inbetalningar täcker hela beloppet — markera fakturan som betald i stället' }) };
+    const kvarKr    = lage.kvarOre / 100;
 
     // Ny sista betaldag för krav/inkassokrav (nivå 3–4)
     const conf     = LEVELS[level];
@@ -399,19 +418,19 @@ exports.handler = async (event) => {
     let swishQrBuffer = null;
     if (QRCode) {
       try {
-        const amountStr = totalIncl.toFixed(2).replace('.', ',');
+        const amountStr = kvarKr.toFixed(2).replace('.', ',');
         const msg = encodeURIComponent(invoiceNumber);
         const qrPng = await QRCode.toBuffer(`C1231365907;${amountStr};${msg};0`, { type: 'png', width: 200, margin: 2, errorCorrectionLevel: 'M' });
         swishQrBuffer = qrPng;
       } catch (e) { console.error('SWISH_QR_ERROR:', e.message); }
     }
 
-    const pdfBuffer = await generateReminderPdf(cart, invoiceNumber, level, overdue, totalIncl, feeKr, kravDate, logoBuffer, swishQrBuffer);
-    await sendReminderEmail(apiKey, cart, invoiceNumber, level, overdue, totalIncl, feeKr, kravDate, pdfBuffer, toEmail, ccList);
+    const pdfBuffer = await generateReminderPdf(cart, invoiceNumber, level, overdue, lage, kravDate, logoBuffer, swishQrBuffer);
+    await sendReminderEmail(apiKey, cart, invoiceNumber, level, overdue, lage, kravDate, pdfBuffer, toEmail, ccList);
 
     // ── Uppdatera cart: nivå, ackumulerad avgift, historik, sista betaldag ──
     const nowIso = new Date().toISOString();
-    const logEntry = { level, at: nowIso, fee_ore: feeOre, due: kravDate, overdue_days: overdue, to: valda };
+    const logEntry = { level, at: nowIso, fee_ore: feeOre, due: kravDate, overdue_days: overdue, to: valda, inbetalt_ore: lage.inbetaltOre, kvar_ore: lage.kvarOre };
     const prevLog  = Array.isArray(cart.invoice_reminder_log) ? cart.invoice_reminder_log : [];
     const fullUpdate = {
       invoice_reminder_level:    level,
@@ -430,11 +449,11 @@ exports.handler = async (event) => {
     }
 
     await logAudit(db, cart_id, 'admin', 'invoice_reminder_sent', {
-      invoice_number: invoiceNumber, to: valda.join(', '), level, fee_ore: feeOre, overdue_days: overdue, due: kravDate,
+      invoice_number: invoiceNumber, to: valda.join(', '), level, fee_ore: feeOre, overdue_days: overdue, due: kravDate, inbetalt_ore: lage.inbetaltOre, kvar_ore: lage.kvarOre,
     });
 
     console.log('INVOICE_REMINDER_SENT:', JSON.stringify({ cart_id, invoice_number: invoiceNumber, to: toEmail, level, overdue, fee_ore: feeOre }));
-    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, to: valda, level, overdue_days: overdue, fee_ore: feeOre, total_incl: totalIncl, due: kravDate }) };
+    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, to: valda, level, overdue_days: overdue, fee_ore: feeOre, total_incl: kvarKr, inbetalt_ore: lage.inbetaltOre, kvar_ore: lage.kvarOre, due: kravDate }) };
 
   } catch (err) {
     console.error('INVOICE_REMINDER_ERROR:', err.message, err.stack);

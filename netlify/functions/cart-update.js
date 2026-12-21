@@ -7,6 +7,7 @@
 'use strict';
 const { supabase, isAdmin, itemsRev, ok, err, preflight, logAudit, rateLimit, htmlWrapper, sendEmail, buildPriceTable, MAIL_FROM, escapeHtml } = require('./_lib');
 const Moms = require('../../src/lib/moms.cjs');
+const Delbetalning = require('../../src/lib/delbetalning.cjs');
 const RESEND_API = 'https://api.resend.com/emails';
 
 async function sendConfirmationEmail(cart) {
@@ -185,6 +186,22 @@ exports.handler = async (event) => {
       if (body.invoice_number   !== undefined) updates.invoice_number   = body.invoice_number;
       if (body.invoice_sent_at  !== undefined) updates.invoice_sent_at  = body.invoice_sent_at;
       if (body.invoice_paid_at  !== undefined) updates.invoice_paid_at  = body.invoice_paid_at;
+      // Delbetalningar (src/lib/delbetalning.cjs). Hela listan skickas varje gång.
+      if (body.invoice_payments !== undefined) {
+        if (!cart.invoice_number) return err('Ingen faktura skapad — inbetalningar kan inte registreras än', 400);
+        const fel = Delbetalning.validera(body.invoice_payments);
+        if (fel) return err(fel, 400);
+        const fore = Delbetalning.norm(cart.invoice_payments);
+        const efter = Delbetalning.norm(body.invoice_payments);
+        updates.invoice_payments = efter;
+        const sum = l => l.reduce((s, r) => s + r.belopp_ore, 0);
+        if (sum(fore) !== sum(efter) || fore.length !== efter.length) {
+          await logAudit(db, cart.id, 'admin', 'invoice_payment_registered', {
+            invoice_number: cart.invoice_number,
+            inbetalt_fore_ore: sum(fore), inbetalt_ore: sum(efter), antal: efter.length,
+          });
+        }
+      }
       if (body.payment_terms_days  !== undefined) {
         const t = parseInt(body.payment_terms_days);
         // 0 = Förskott — giltigt värde som inte får falla tillbaka på 5.

@@ -12,6 +12,8 @@ import FraktEngine from '../../components/FraktEngine.astro';
 import momsLibSrc from '../../lib/moms.cjs?raw';
 // Vem får fakturan (Peppol, fakturaadress, beställare) → window.SkFakturaMottagare
 import mottagareLibSrc from '../../lib/faktura-mottagare.cjs?raw';
+// Delbetalningar och restbelopp → window.SkDelbetalning
+import delbetalningLibSrc from '../../lib/delbetalning.cjs?raw';
 import { utanInterna } from '../../utils/utanInterna';
 
 // Förbered data för admin-konfiguratorerna (klient-side använder window-globals)
@@ -1533,6 +1535,7 @@ const _dayConfig = tjansterData.hyresdagar || null;
   <FraktEngine />
   <script is:inline set:html={momsLibSrc}></script>
   <script is:inline set:html={mottagareLibSrc}></script>
+  <script is:inline set:html={delbetalningLibSrc}></script>
   <script is:inline define:vars={{ quoteCatalog: utanInterna(quoteCatalogData), scenConfig: utanInterna(_scenAdminConfig), ledConfig: utanInterna(_ledAdminConfig), fraktConfig: utanInterna(_fraktAdminConfig), monteringConfig: utanInterna(_monteringAdminConfig), dayConfig: utanInterna(_dayConfig) }}>
     window.__ADMIN_QUOTE_CATALOG__   = quoteCatalog;
     window.__ADMIN_SCEN_CONFIG__     = scenConfig;
@@ -2376,7 +2379,10 @@ function reqBadge(c) {
 
 // Hjälpfunktion: returnerar Betald-badge om fakturan är betald
 function paidBadge(c) {
-  return c.invoice_paid_at ? '<span class="req-badge req-paid">💚 Betald</span>' : '';
+  if (c.invoice_paid_at) return '<span class="req-badge req-paid">💚 Betald</span>';
+  // Delbetald: invoice_payments finns bara när ordern hämtats hel (panelen).
+  if (Array.isArray(c.invoice_payments) && c.invoice_payments.length) return '<span class="req-badge req-overdue-warn">💛 Delbetald</span>';
+  return '';
 }
 
 // Hjälpfunktion: returnerar förfallen-flagga för obetalda fakturor
@@ -5762,6 +5768,7 @@ function renderLogTab() {
     'invoice_contact_notified': { icon: '📧', label: 'Beställaren meddelad om fakturan', color: 'var(--text-muted)' },
     'invoice_paid':       { icon: '💚', label: 'Faktura markerad betald', color: 'var(--green)' },
     'invoice_reminder_sent': { icon: '📩', label: 'Betalningspåminnelse skickad', color: 'var(--amber)' },
+    'invoice_payment_registered': { icon: '💛', label: 'Inbetalning registrerad', color: 'var(--green)' },
     'order_confirmed':    { icon: '✅', label: 'Order bekräftad av kund', color: 'var(--green)' },
     'items_updated':      { icon: '📦', label: 'Produkter uppdaterade', color: 'var(--text-muted)' },
   };
@@ -5860,6 +5867,7 @@ function renderFakturaTab() {
       <div style="display:flex;justify-content:space-between;padding:3px 0;color:var(--text-muted)"><span>Produkter & tjänster exkl. moms</span><span>${fmt(total)} kr</span></div>
       <div style="display:flex;justify-content:space-between;padding:3px 0;color:var(--text-muted)"><span>${window.SkMoms.info(c).exempt ? 'Moms 0% — ' + window.SkMoms.info(c).notice.sv : 'Moms 25%'}</span><span>${fmt(window.SkMoms.vatOf(total, c))} kr</span></div>
       <div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:700;font-size:0.95rem;color:var(--brand-lav);border-top:1px solid var(--border);margin-top:4px"><span>${window.SkMoms.info(c).exempt ? 'Att betala (ingen svensk moms)' : 'Att betala inkl. moms'}</span><span>${fmt(window.SkMoms.inclOf(total, c))} kr</span></div>
+      ${invPaymentSummaryHTML(c, total)}
     </div>
 
     <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
@@ -5882,6 +5890,8 @@ function renderFakturaTab() {
         }).join('')}
       </div>
     ` : ''}
+
+    ${isSent ? invPaymentsHTML(c, total) : ''}
 
     ${(isSent || c.credit_invoice_number) ? `
       <!-- ═══ Kreditfaktura ═══ -->
@@ -6311,8 +6321,95 @@ async function invSaveFields() {
   return ok;
 }
 
-async function invMarkPaid() {
-  if (!confirm('Markera ordern som betald?')) return;
+// ── Delbetalningar (src/lib/delbetalning.cjs) ──────────────────────────────
+// Läget: fakturabelopp + påminnelseavgifter − inbetalt = kvar att betala.
+function invPaymentLage(c, totalExcl) {
+  return window.SkDelbetalning.lage(c, window.SkMoms.inclOf(totalExcl, c), parseInt(c.invoice_reminder_fee_ore) || 0);
+}
+
+// Raderna under "Att betala" i Belopp: avgifter, inbetalt och kvar.
+function invPaymentSummaryHTML(c, totalExcl) {
+  const L = invPaymentLage(c, totalExcl);
+  if (!L.inbetaltOre && !L.avgiftOre) return '';
+  const kr = window.SkDelbetalning.kr;
+  const rad = (t, v, stil) => `<div style="display:flex;justify-content:space-between;padding:3px 0;${stil||'color:var(--text-muted)'}"><span>${t}</span><span>${v}</span></div>`;
+  return (L.avgiftOre ? rad('Påminnelse-/inkassoavgifter (momsfria)', '+ ' + kr(L.avgiftOre)) : '')
+    + (L.inbetaltOre ? rad('Inbetalt', '− ' + kr(L.inbetaltOre), 'color:#6ee7b7') : '')
+    + rad(L.inbetaltOre ? 'Kvar att betala' : 'Att betala med avgifter', kr(L.kvarOre), 'font-weight:700;font-size:0.95rem;color:' + (L.kvarOre ? 'var(--amber)' : '#6ee7b7') + ';border-top:1px solid var(--border);margin-top:4px;padding-top:6px')
+    + (L.overskottOre ? rad('Överbetalt', kr(L.overskottOre), 'color:var(--amber)') : '');
+}
+
+// Rutan "Inbetalningar": lista + formulär för en ny inbetalning.
+function invPaymentsHTML(c, totalExcl) {
+  const rader = window.SkDelbetalning.norm(c.invoice_payments);
+  const L = invPaymentLage(c, totalExcl);
+  const kr = window.SkDelbetalning.kr;
+  const today = new Date().toISOString().slice(0, 10);
+  const inp = 'font-size:0.82rem;padding:5px 7px;background:#221f50!important;color:#f0eeff!important;color-scheme:dark;border:1px solid var(--border);border-radius:5px;font-family:inherit';
+  return `
+      <div style="margin-top:14px;padding:10px 12px;background:rgba(110,231,183,0.05);border:1px solid rgba(110,231,183,0.25);border-radius:8px">
+        <div style="font-size:0.82rem;font-weight:700;color:#6ee7b7;margin-bottom:6px">💛 Inbetalningar${rader.length ? ` · ${kr(L.inbetaltOre)} inbetalt` : ''}</div>
+        ${rader.length ? rader.map((r, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);padding:2px 0">
+            <span>${fmtDate(r.datum)} · <b style="color:var(--text)">${kr(r.belopp_ore)}</b>${r.notering ? ` · ${htmlEscape(r.notering)}` : ''}</span>
+            ${c.invoice_paid_at ? '' : `<button type="button" onclick="window.invRemovePayment(${i})" title="Ta bort inbetalningen" aria-label="Ta bort inbetalningen" style="background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:0.9rem;padding:2px 6px">✕</button>`}
+          </div>`).join('')
+          : '<div style="font-size:0.76rem;color:var(--text-faint)">Inga inbetalningar registrerade. Registrera en delbetalning så gäller påminnelser bara resten.</div>'}
+        ${c.invoice_paid_at ? '' : `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+          <input id="inv-pay-amount" type="text" inputmode="decimal" placeholder="Belopp, kr" aria-label="Inbetalt belopp i kronor" style="${inp}">
+          <input id="inv-pay-date" type="date" value="${today}" max="${today}" aria-label="Betaldatum" style="${inp}">
+          <input id="inv-pay-note" type="text" maxlength="200" placeholder="Notering (t.ex. Bankgiro, Swish)" aria-label="Notering" style="${inp};grid-column:1 / -1">
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <button type="button" class="btn-action btn-success" onclick="window.invAddPayment()" style="font-size:0.78rem">＋ Registrera inbetalning</button>
+          ${L.kvarOre ? `<button type="button" class="btn-action" onclick="document.getElementById('inv-pay-amount').value='${(L.kvarOre/100).toFixed(2).replace('.', ',').replace(',00', '')}'" style="font-size:0.74rem">Fyll i restbeloppet (${kr(L.kvarOre)})</button>` : ''}
+        </div>`}
+      </div>`;
+}
+
+async function invSavePayments(lista, total) {
+  const { ok, data } = await api('cart-update', { method: 'POST', body: JSON.stringify({ cart_id: currentCart.id, invoice_payments: lista }) });
+  if (!ok) { toast(data?.error || 'Kunde inte spara inbetalningen', 'error'); return false; }
+  currentCart.invoice_payments = window.SkDelbetalning.norm(lista);
+  return true;
+}
+
+async function invAddPayment() {
+  const c = currentCart; if (!c) return;
+  const D = window.SkDelbetalning;
+  const ore = D.tillOre(document.getElementById('inv-pay-amount')?.value || '');
+  const datum = document.getElementById('inv-pay-date')?.value || '';
+  const notering = (document.getElementById('inv-pay-note')?.value || '').trim();
+  if (!Number.isFinite(ore) || ore <= 0) { toast('Ange ett belopp större än 0', 'error'); return; }
+  if (!D.arDatum(datum)) { toast('Ange betaldatum', 'error'); return; }
+  const items = (c.items||[]).filter(i=>!i._note && i.name?.trim());
+  const totalExcl = items.reduce((s,i)=>s+((i.price||0)*(i.qty||1)),0);
+  const fore = invPaymentLage(c, totalExcl);
+  if (ore > fore.kvarOre && !confirm(`Beloppet (${D.kr(ore)}) är större än det som är kvar (${D.kr(fore.kvarOre)}). Registrera ändå?`)) return;
+  const lista = [...D.norm(c.invoice_payments), { belopp_ore: ore, datum, notering, registrerad: new Date().toISOString() }];
+  if (!(await invSavePayments(lista))) return;
+  const efter = invPaymentLage(currentCart, totalExcl);
+  toast(`💛 ${D.kr(ore)} registrerat — kvar att betala ${D.kr(efter.kvarOre)}`);
+  if (efter.kvarOre === 0 && confirm('Hela beloppet är nu inbetalt. Markera fakturan som betald?')) { await invMarkPaid(true); return; }
+  loadCarts();
+  renderTab('faktura');
+}
+
+async function invRemovePayment(i) {
+  const c = currentCart; if (!c) return;
+  const D = window.SkDelbetalning;
+  const lista = D.norm(c.invoice_payments);
+  const r = lista[i]; if (!r) return;
+  if (!confirm(`Ta bort inbetalningen ${D.kr(r.belopp_ore)} (${fmtDate(r.datum)})?`)) return;
+  lista.splice(i, 1);
+  if (!(await invSavePayments(lista))) return;
+  toast('Inbetalningen borttagen');
+  renderTab('faktura');
+}
+
+async function invMarkPaid(utanFraga) {
+  if (utanFraga !== true && !confirm('Markera ordern som betald?')) return;
   const now = new Date().toISOString();
 
   // Auto-flytt till 'Avslutade' om eventet redan passerat (>1 dag sedan).
@@ -8087,7 +8184,7 @@ const PAY_LEVELS = [
   { n: 3, name: 'Krav',         tone: 'Skärpt ton. +60 kr påminnelseavgift, 8 dagars betalfrist.', fee: 60,  color: '#ea580c' },
   { n: 4, name: 'Inkassokrav',  tone: 'Formell. +180 kr inkassoavgift, varning om Kronofogden.',    fee: 180, color: '#dc2626' },
 ];
-let _payRemSel = 0, _payRemPrev = 0, _payRemDays = 0, _payRemBase = 0;
+let _payRemSel = 0, _payRemPrev = 0, _payRemDays = 0, _payRemBase = 0, _payRemPaidOre = 0;
 let _payRemAdr = [], _payRemExtra = '';   // mottagarna: [{ adress, roll, vald }] + egen adress
 
 function payRemAccFee(level) { return (level >= 3 ? 60 : 0) + (level >= 4 ? 180 : 0); }
@@ -8118,6 +8215,11 @@ function sendPaymentReminder() {
   _payRemPrev = parseInt(c.invoice_reminder_level) || 0;
   const items = (c.items||[]).filter(i=>!i._note && i.name);
   _payRemBase = window.SkMoms.inclOf(items.reduce((s,i)=>s+((i.price||0)*(i.qty||1)),0), c);
+  // Delbetald: påminnelsen gäller bara det som är kvar (src/lib/delbetalning.cjs).
+  _payRemPaidOre = window.SkDelbetalning.inbetaltOre(c);
+  if (_payRemPaidOre && window.SkDelbetalning.lage(c, _payRemBase, payRemAccFee(_payRemPrev) * 100).kvarOre <= 0) {
+    toast('Registrerade inbetalningar täcker hela beloppet — markera fakturan som betald', 'error'); return;
+  }
   _payRemSel = payRemRecommend(_payRemDays, _payRemPrev);
 
   let ov = document.getElementById('payrem-overlay');
@@ -8165,13 +8267,13 @@ function payRemRender() {
 
   const cards = PAY_LEVELS.map(l => {
     const isSel = l.n === _payRemSel, isRec = l.n === rec;
-    const total = _payRemBase + payRemAccFee(l.n);
+    const total = window.SkDelbetalning.kr(Math.max(0, (_payRemBase + payRemAccFee(l.n)) * 100 - _payRemPaidOre));
     return `<button type="button" onclick="window.payRemPick(${l.n})" style="position:relative;text-align:left;cursor:pointer;border-radius:10px;padding:11px 12px;background:var(--surface);border:1.5px solid ${isSel?'var(--brand-lav)':'var(--border)'};${isSel?'box-shadow:0 0 0 3px rgba(196,181,244,0.18);':''}font-family:inherit;color:inherit">
       ${isRec?'<span style="position:absolute;top:-8px;right:10px;background:var(--brand-lav);color:#0c0a24;font-size:0.6rem;font-weight:700;letter-spacing:0.3px;padding:2px 7px;border-radius:20px">REKOMMENDERAS</span>':''}
       <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px"><span style="width:9px;height:9px;border-radius:50%;background:${l.color};display:inline-block"></span><span style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint)">Nivå ${l.n}</span></div>
       <div style="font-size:0.98rem;font-weight:700;color:var(--text);margin-bottom:3px">${l.name}</div>
       <div style="font-size:0.76rem;color:var(--text-muted);line-height:1.35">${l.tone}</div>
-      <div style="margin-top:7px;font-size:0.76rem;font-weight:700;color:${l.fee?'var(--amber)':'#6ee7b7'}">${l.fee?('▲ +'+l.fee+' kr'):'Ingen avgift'} · att betala ${nf(total)} kr</div>
+      <div style="margin-top:7px;font-size:0.76rem;font-weight:700;color:${l.fee?'var(--amber)':'#6ee7b7'}">${l.fee?('▲ +'+l.fee+' kr'):'Ingen avgift'} · ${_payRemPaidOre ? 'kvar' : 'att betala'} ${total}</div>
     </button>`;
   }).join('');
 
@@ -8187,7 +8289,7 @@ function payRemRender() {
     <div style="background:rgba(15,12,40,0.99);border:1px solid rgba(196,181,244,0.22);border-radius:14px;max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.55);max-height:92vh;overflow:auto">
       <div style="padding:18px 20px 4px">
         <div style="font-size:1.15rem;font-weight:700;color:#fff">Påminn om betalning — välj nivå</div>
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:5px">Faktura <b style="color:var(--brand-lav)">${c.invoice_number}</b> · ${dTxt} · ${histTxt}${c.wants_peppol ? '<br>Fakturan gick via Peppol. Påminnelsen skickas som mejl.' : ''}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:5px">Faktura <b style="color:var(--brand-lav)">${c.invoice_number}</b> · ${dTxt} · ${histTxt}${_payRemPaidOre ? `<br><span style="color:#6ee7b7">Delbetald: ${window.SkDelbetalning.kr(_payRemPaidOre)} inbetalt — påminnelsen gäller bara resten.</span>` : ''}${c.wants_peppol ? '<br>Fakturan gick via Peppol. Påminnelsen skickas som mejl.' : ''}</div>
       </div>
       <div style="padding:12px 20px 4px;display:grid;grid-template-columns:1fr 1fr;gap:9px">${cards}</div>
       <div style="padding:12px 20px 0">
@@ -9564,6 +9666,7 @@ const ACTIVITY_EVENT_LABELS = {
   'invoice_contact_notified':   { icon: '📧', label: 'Beställaren meddelad om fakturan',        color: 'var(--text-muted)' },
   'invoice_paid':               { icon: '💚', label: 'Faktura markerad betald',                 color: 'var(--green)' },
   'invoice_reminder_sent':      { icon: '📩', label: 'Betalningspåminnelse skickad',            color: 'var(--amber)' },
+  'invoice_payment_registered': { icon: '💛', label: 'Inbetalning registrerad',                 color: 'var(--green)' },
   'order_confirmed':            { icon: '✅', label: 'Order bekräftad av kund',                 color: 'var(--green)' },
   'order_confirmed_by_customer':{ icon: '✅', label: 'Order bekräftad av kund',                 color: 'var(--green)' },
   'items_updated':              { icon: '📦', label: 'Produkter uppdaterade',                   color: 'rgba(255,255,255,.55)' },
@@ -9820,6 +9923,8 @@ window.markCustomerAsReadManually = markCustomerAsReadManually;
 window.markCartAsReadFull         = markCartAsReadFull;
 window.invMarkPaid         = invMarkPaid;
 window.invUnmarkPaid       = invUnmarkPaid;
+window.invAddPayment       = invAddPayment;
+window.invRemovePayment    = invRemovePayment;
 window.invResend           = invResend;
 window.invLoadPreviewNumber= invLoadPreviewNumber;
 window.invSaveFields       = invSaveFields;
